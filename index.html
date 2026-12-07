@@ -1,615 +1,6 @@
 <!DOCTYPE html>
-<html lang="ja"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMDczNzMxODQ1MzU2Nzc0MzQyMiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2Q2ODY1NWM2NTczNDI2Y2FfZm9ybXNfcXVpei5odG1sLTEzMCJ9LCJleHAiOjE3OTY2ODI2MDgsImlhdCI6MTc5NjY3OTAwOCwiYWxnIjoiUlMyNTYifQ.adWqNY8afz4hPCnvUAiS9b8kb8BE8LdqHNNKFMaMCYO3BIoeOeLogk4OMKYy0dA3PML1iIaIKh6xTCNbnv7UHwI6zQXogJhiW2OJdbg_Qhe3R_AjI8Wk4V_hxxpk7j1ArvPGWub12ku7DiD6Sc4X2PScnWUSEMZBOLjQtRyDh50S7x6V-fJ1cgZOUNh1p9wUmMUKgSn-ECMkvbIqtlDiyv-oSfUxZB6MrJQI0q3iUmQp9p9IlZdOotYygTouXTddQJPbOAXHCbO1IOBYnHaLa3eTHPdSgg6GqQa7ck7izg39bgQVNJeh2stHKl-oBIqIvjikRsUSngbrq06tpeZGZQ","c_d68655c6573426ca_forms_quiz.html-130")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function(){'use strict';var k=typeof Object.defineProperties=="function"?Object.defineProperty:function(a,b,d){if(a==Array.prototype||a==Object.prototype)return a;a[b]=d.value;return a};function m(a){a=["object"==typeof globalThis&&globalThis,a,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var b=0;b<a.length;++b){var d=a[b];if(d&&d.Math==Math)return d}throw Error("Cannot find global object");}var q=m(this);
-function r(a,b){if(b)a:{var d=q;a=a.split(".");for(var c=0;c<a.length-1;c++){var e=a[c];if(!(e in d))break a;d=d[e]}a=a[a.length-1];c=d[a];b=b(c);b!=c&&b!=null&&k(d,a,{configurable:!0,writable:!0,value:b})}}function t(a){function b(c){return a.next(c)}function d(c){return a.throw(c)}return new Promise(function(c,e){function f(g){g.done?c(g.value):Promise.resolve(g.value).then(b,d).then(f,e)}f(a.next())})}function u(a){return t(a())}
-r("Object.values",function(a){return a?a:function(b){var d=[],c;for(c in b)Object.prototype.hasOwnProperty.call(b,c)&&d.push(b[c]);return d}});r("Array.prototype.includes",function(a){return a?a:function(b,d){var c=this;c instanceof String&&(c=String(c));var e=c.length;d=d||0;for(d<0&&(d=Math.max(d+e,0));d<e;d++){var f=c[d];if(f===b||Object.is(f,b))return!0}return!1}});/*
-
- MIT License
-
- Copyright (c) 2017-2023 W.Y.
-
- Permission is hereby granted, free of charge, to any person obtaining a copy
- of this software and associated documentation files (the "Software"), to deal
- in the Software without restriction, including without limitation the rights
- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- copies of the Software, and to permit persons to whom the Software is
- furnished to do so, subject to the following conditions:
-
- The above copyright notice and this permission notice shall be included in
- all copies or substantial portions of the Software.
-
- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- SOFTWARE.
-
-*/
-function v(a,b){var d=a.style;b.backgroundColor&&(d.backgroundColor=b.backgroundColor);b.width&&(d.width=`${b.width}px`);b.height&&(d.height=`${b.height}px`);var c=b.style;c!=null&&Object.keys(c).forEach(e=>{d[e]=c[e]})};var aa=(()=>{var a=0;return()=>{a+=1;return`u${`0000${(Math.random()*1679616<<0).toString(36)}`.slice(-4)}${a}`}})();function w(a){var b=[];for(let d=0,c=a.length;d<c;d++)b.push(a[d]);return b}let y=null;function z(a={}){return y?y:a.u?y=a.u:y=w(window.getComputedStyle(document.documentElement))}function A(a,b){return(a=(a.ownerDocument.defaultView||window).getComputedStyle(a).getPropertyValue(b))?parseFloat(a.replace("px","")):0}
-function B(a,b={}){var d;if(!(d=b.width)){d=A(a,"border-left-width");var c=A(a,"border-right-width");d=a.clientWidth+d+c}(b=b.height)||(b=A(a,"border-top-width"),c=A(a,"border-bottom-width"),b=a.clientHeight+b+c);return{width:d,height:b}}function C(a){return new Promise((b,d)=>{var c=new Image;c.onload=()=>{c.decode().then(()=>{requestAnimationFrame(()=>b(c))})};c.onerror=d;c.crossOrigin="anonymous";c.decoding="async";c.src=a})}
-function ba(a){return u(function*(){return Promise.resolve().then(()=>(new XMLSerializer).serializeToString(a)).then(encodeURIComponent).then(b=>`data:image/svg+xml;charset=utf-8,${b}`)})}
-function ca(a,b,d){return u(function*(){var c=document.createElementNS("http://www.w3.org/2000/svg","svg"),e=document.createElementNS("http://www.w3.org/2000/svg","foreignObject");c.setAttribute("width",`${b}`);c.setAttribute("height",`${d}`);c.setAttribute("viewBox",`0 0 ${b} ${d}`);e.setAttribute("width","100%");e.setAttribute("height","100%");e.setAttribute("x","0");e.setAttribute("y","0");e.setAttribute("externalResourcesRequired","true");c.appendChild(e);e.appendChild(a);return ba(c)})}
-var D=(a,b)=>{if(a instanceof b)return!0;a=Object.getPrototypeOf(a);return a===null?!1:a.constructor.name===b.name||D(a,b)};function da(a,b){return z(b).map(d=>{var c=a.getPropertyValue(d),e=a.getPropertyPriority(d);return`${d}: ${c}${e?" !important":""};`}).join(" ")}
-function E(a,b,d,c){a=window.getComputedStyle(a,d);var e=a.getPropertyValue("content");if(e!==""&&e!=="none"){var f=aa();try{b.className=`${b.className} ${f}`}catch(h){return}e=document.createElement("style");var g=e.appendChild;d=`.${f}:${d}`;a.cssText?(c=a.getPropertyValue("content"),c=`${a.cssText} content: '${c.replace(/'|"/g,"")}';`):c=da(a,c);g.call(e,document.createTextNode(`${d}{${c}}`));b.appendChild(e)}};function F(a){return a.search(/^(data:)/)!==-1}function G(a,b,d){return u(function*(){var c=yield fetch(a,b);if(c.status===404)throw Error(`Resource "${c.url}" not found`);var e=yield c.blob();return new Promise((f,g)=>{var h=new FileReader;h.onerror=g;h.onloadend=()=>{try{f(d({v:c,result:h.result}))}catch(l){g(l)}};h.readAsDataURL(e)})})}const H={};function ea(a,b,d){var c=a.replace(/\?.*/,"");d&&(c=a);/ttf|otf|eot|woff2?/i.test(c)&&(c=c.replace(/.*\//,""));return b?`[${b}]${c}`:c}
-function I(a,b,d){return u(function*(){var c=ea(a,b,d.F);if(H[c]!=null)return H[c];d.B&&(a+=(/\?/.test(a)?"&":"?")+(new Date).getTime());try{let f=yield G(a,d.l,({v:g,result:h})=>{b||(b=g.headers.get("Content-Type")||"");return h.split(/,/)[1]});var e=`data:${b};base64,${f}`}catch(f){e=d.o||""}return H[c]=e})};const J={R:"application/font-woff",S:"application/font-woff",O:"application/font-truetype",C:"application/vnd.ms-fontobject",J:"image/png",H:"image/jpeg",G:"image/jpeg",D:"image/gif",N:"image/tiff",M:"image/svg+xml",P:"image/webp"};function K(a){return(a=/\.([^./]*?)$/g.exec(a))?a[1]:""};function fa(a){return u(function*(){var b=a.toDataURL();return b==="data:,"?a.cloneNode(!1):C(b)})}function ha(a,b){return u(function*(){if(a.currentSrc){var d=document.createElement("canvas");let c=d.getContext("2d");d.width=a.clientWidth;d.height=a.clientHeight;c==null||c.drawImage(a,0,0,d.width,d.height);d=d.toDataURL();return C(d)}d=a.poster;d=yield I(d,J[K(d).toLowerCase()]||"",b);return C(d)})}
-function ia(a,b){return u(function*(){try{let d;if(a==null?0:(d=a.contentDocument)==null?0:d.body)return yield L(a.contentDocument.body,b,!0)}catch(d){}return a.cloneNode(!1)})}function ja(a,b){return u(function*(){return D(a,HTMLCanvasElement)?fa(a):D(a,HTMLVideoElement)?ha(a,b):D(a,HTMLIFrameElement)?ia(a,b):a.cloneNode(a.tagName!=null&&a.tagName.toUpperCase()==="SVG")})}
-function ka(a,b,d){return u(function*(){if(b.tagName!=null&&b.tagName.toUpperCase()==="SVG")return b;var c=[];if(a.tagName!=null&&a.tagName.toUpperCase()==="SLOT"&&a.assignedNodes)c=w(a.assignedNodes());else{let e;if(D(a,HTMLIFrameElement)&&((e=a.contentDocument)==null?0:e.body))c=w(a.contentDocument.body.childNodes);else{let f;c=w(((f=a.shadowRoot)!=null?f:a).childNodes)}}if(c.length===0||D(a,HTMLVideoElement))return b;yield c.reduce((e,f)=>e.then(()=>L(f,d)).then(g=>{g&&b.appendChild(g)}),Promise.resolve());
-return b})}function la(a,b,d){var c=b.style;if(c){var e=window.getComputedStyle(a);e.cssText?(c.cssText=e.cssText,c.transformOrigin=e.transformOrigin):z(d).forEach(f=>{var g=e.getPropertyValue(f);f==="font-size"&&g.endsWith("px")&&(g=`${Math.floor(parseFloat(g.substring(0,g.length-2)))-.1}px`);D(a,HTMLIFrameElement)&&f==="display"&&g==="inline"&&(g="block");f==="d"&&b.getAttribute("d")&&(g=`path(${b.getAttribute("d")})`);c.setProperty(f,g,e.getPropertyPriority(f))})}}
-function ma(a,b){D(a,HTMLSelectElement)&&(b=Array.from(b.children).find(d=>a.value===d.getAttribute("value")))&&b.setAttribute("selected","")}
-function na(a,b){return u(function*(){var d=a.querySelectorAll?a.querySelectorAll("use"):[];if(d.length===0)return a;var c={};for(var e=0;e<d.length;e++){var f=d[e].getAttribute("xlink:href");if(f){let g=document.querySelector(f);a.querySelector(f)||!g||c[f]||(c[f]=yield L(g,b,!0))}}d=Object.values(c);if(d.length){c=document.createElementNS("http://www.w3.org/1999/xhtml","svg");c.setAttribute("xmlns","http://www.w3.org/1999/xhtml");c.style.position="absolute";c.style.width="0";c.style.height="0";
-c.style.overflow="hidden";c.style.display="none";e=document.createElementNS("http://www.w3.org/1999/xhtml","defs");c.appendChild(e);for(f=0;f<d.length;f++)e.appendChild(d[f]);a.appendChild(c)}return a})}
-function L(a,b,d){return u(function*(){return d||!b.filter||b.filter(a)?Promise.resolve(a).then(c=>ja(c,b)).then(c=>ka(a,c,b)).then(c=>{D(c,Element)&&(la(a,c,b),E(a,c,":before",b),E(a,c,":after",b),D(a,HTMLTextAreaElement)&&(c.textContent=a.value),D(a,HTMLInputElement)&&c.setAttribute("value",a.value),ma(a,c));return c}).then(c=>na(c,b)):null})};const M=/url\((['"]?)([^'"]+?)\1\)/g,oa=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,pa=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function qa(a){var b=[];a.replace(M,(d,c,e)=>{b.push(e);return d});return b.filter(d=>!F(d))}
-function ra(a,b,d,c){return u(function*(){try{let e=d?(new URL(b,d||void 0)).toString():b,f;f=yield I(e,J[K(b).toLowerCase()]||"",c);return a.replace(new RegExp(`(url\\(['"]?)(${b.replace(/([.*+?^${}()|\[\]\/\\])/g,"\\$1")})(['"]?\\))`,"g"),`$1${f}$3`)}catch(e){}return a})}function sa(a,{K:b}){return b?a.replace(pa,d=>{for(;;){let [c,,e]=oa.exec(d)||[];if(!e)return"";if(e===b)return`src: ${c};`}}):a}
-function N(a,b,d){return u(function*(){if(a.search(M)===-1)return a;var c=sa(a,d);return qa(c).reduce((e,f)=>e.then(g=>ra(g,f,b,d)),Promise.resolve(c))})};function O(a,b,d){return u(function*(){var c,e=(c=b.style)==null?void 0:c.getPropertyValue(a);return e?(c=yield N(e,null,d),b.style.setProperty(a,c,b.style.getPropertyPriority(a)),!0):!1})}function ta(a,b){return u(function*(){(yield O("background",a,b))||(yield O("background-image",a,b));(yield O("mask",a,b))||(yield O("-webkit-mask",a,b))||(yield O("mask-image",a,b))||(yield O("-webkit-mask-image",a,b))})}
-function ua(a,b){return u(function*(){var d=D(a,HTMLImageElement);if(d&&!F(a.src)||D(a,SVGImageElement)&&!F(a.href.baseVal)){var c=d?a.src:a.href.baseVal,e=yield I(c,J[K(c).toLowerCase()]||"",b);yield new Promise((f,g)=>{a.onload=f;a.onerror=b.h?(...h)=>{try{f(b.h(...h))}catch(l){g(l)}}:g;a.decode&&(a.decode=f);a.loading==="lazy"&&(a.loading="eager");d?(a.srcset="",a.src=e):a.href.baseVal=e})}})}
-function va(a,b){return u(function*(){var d=w(a.childNodes).map(c=>P(c,b));yield Promise.all(d).then(()=>a)})}function P(a,b){return u(function*(){D(a,Element)&&(yield ta(a,b),yield ua(a,b),yield va(a,b))})};const Q={};function R(a){return u(function*(){var b=Q[a];if(b!=null)return b;b=yield(yield fetch(a)).text();b={url:a,cssText:b};return Q[a]=b})}function S(a,b){return u(function*(){var d=a.cssText,c=/url\(["']?([^"')]+)["']?\)/g,e=(d.match(/url\([^)]+\)/g)||[]).map(f=>u(function*(){var g=f.replace(c,"$1");g.startsWith("https://")||(g=(new URL(g,a.url)).href);return G(g,b.l,({result:h})=>{d=d.replace(f,`url(${h})`);return[f,h]})}));return Promise.all(e).then(()=>d)})}
-function T(a){if(a==null)return[];var b=[];a=a.replace(/(\/\*[\s\S]*?\*\/)/gi,"");for(var d=RegExp("((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})","gi");;){var c=d.exec(a);if(c===null)break;b.push(c[0])}a=a.replace(d,"");d=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi;for(c=RegExp("((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})","gi");;){let e=d.exec(a);if(e===null)if(e=c.exec(a),e===null)break;else d.lastIndex=c.lastIndex;else c.lastIndex=
-d.lastIndex;b.push(e[0])}return b}
-function wa(a,b){return u(function*(){var d=[],c=[];a.forEach(e=>{if("cssRules"in e)try{w(e.cssRules||[]).forEach((f,g)=>{if(f.type===CSSRule.IMPORT_RULE){let h=g+1;f=R(f.href).then(l=>S(l,b)).then(l=>T(l).forEach(p=>{try{e.insertRule(p,p.startsWith("@import")?h+=1:e.cssRules.length)}catch(x){}})).catch(()=>{});c.push(f)}})}catch(f){let g=a.find(h=>h.href==null)||document.styleSheets[0];e.href!=null&&c.push(R(e.href).then(h=>S(h,b)).then(h=>T(h).forEach(l=>{g.insertRule(l,g.cssRules.length)})).catch(()=>
-{}))}});return Promise.all(c).then(()=>{a.forEach(e=>{if("cssRules"in e)try{w(e.cssRules||[]).forEach(f=>{d.push(f)})}catch(f){}});return d})})}function xa(a){return a.filter(b=>b.type===CSSRule.FONT_FACE_RULE).filter(b=>b.style.getPropertyValue("src").search(M)!==-1)}function ya(a,b){return u(function*(){if(a.ownerDocument==null)throw Error("Provided element is not within a Document");var d=yield wa(w(a.ownerDocument.styleSheets),b);return xa(d)})}
-function za(a){function b(c){(c.style.fontFamily||getComputedStyle(c).fontFamily).split(",").forEach(e=>{d.add(e.trim().replace(/["']/g,""))});Array.from(c.children).forEach(e=>{e instanceof HTMLElement&&b(e)})}var d=new Set;b(a);return d}function Aa(a,b){return u(function*(){var d=yield ya(a,b),c=za(a);return(yield Promise.all(d.filter(e=>c.has(e.style.fontFamily.trim().replace(/["']/g,""))).map(e=>N(e.cssText,e.parentStyleSheet?e.parentStyleSheet.href:null,b)))).join("\n")})}
-function Ba(a,b){return u(function*(){var d=b.m!=null?b.m:b.A?null:yield Aa(a,b);if(d){let c=document.createElement("style");c.appendChild(document.createTextNode(d));a.firstChild?a.insertBefore(c,a.firstChild):a.appendChild(c)}})};function Ca(a,b={}){return u(function*(){var {width:d,height:c}=B(a,b),e=yield L(a,b,!0);yield Ba(e,b);yield P(e,b);v(e,b);return yield ca(e,d,c)})}
-function Da(a,b={}){return u(function*(){var {width:d,height:c}=B(a,b),e=yield Ca(a,b);e=yield C(e);var f=document.createElement("canvas"),g=f.getContext("2d"),h=b.I||window.devicePixelRatio||1,l=b.j||d,p=b.i||c;f.width=l*h;f.height=p*h;!b.L&&(f.width>16384||f.height>16384)&&(f.width>16384&&f.height>16384?f.width>f.height?(f.height*=16384/f.width,f.width=16384):(f.width*=16384/f.height,f.height=16384):f.width>16384?(f.height*=16384/f.width,f.width=16384):(f.width*=16384/f.height,f.height=16384));
-f.style.width=`${l}`;f.style.height=`${p}`;b.backgroundColor&&(g.fillStyle=b.backgroundColor,g.fillRect(0,0,f.width,f.height));g.drawImage(e,0,0,f.width,f.height);return f})}function Ea(a,b={}){return u(function*(){return(yield Da(a,b)).toDataURL()})};const Fa=["gemini.google.com","corp.google.com","proxy.googlers.com"];function V(a){a=Number(a.replace(/px$/,""));return Number.isFinite(a)?a:0}function W(){return document.body.querySelectorAll('[class*="animate"]').length>0}function X(a,b){var d=document.createElement("canvas");d.width=a;d.height=b;return d.toDataURL("image/png")}const Y=X(1,1);
-function Z(a,b){return u(function*(){var d=Math.max(b?b.width:a.offsetWidth,1),c=Math.max(b?b.height:a.offsetHeight,1),e=HTMLCanvasElement.prototype.toDataURL;b&&(HTMLCanvasElement.prototype.toDataURL=function(f,g){var h;if(h=this.isConnected&&a.contains(this)){{let n=this.getBoundingClientRect();if(n.width===0||n.height===0)h=!1;else if(window.getComputedStyle(this).position==="fixed")h=n.bottom>0&&n.top<b.height&&n.right>0&&n.left<b.width;else{h=a.getBoundingClientRect();var l=n.top-h.top,p=n.left-
-h.left,x=n.right-h.left;h=n.bottom-h.top>b.scrollTop&&l<b.scrollTop+b.height&&x>b.scrollLeft&&p<b.scrollLeft+b.width}}h=!h}return h?"data:,":e.call(this,f,g)});try{let f=window.getComputedStyle(a),g=b?`${V(f.marginTop)-b.scrollTop}px`:void 0,h=b?`${V(f.marginLeft)-b.scrollLeft}px`:void 0,l=`${Math.max(a.offsetWidth,d)}px`,p,x=`${Math.max(a.offsetHeight,c+((p=b==null?void 0:b.scrollTop)!=null?p:0))}px`;return yield Ea(a,Object.assign({},{width:d,height:c,j:d,i:c},b?{style:{width:l,height:x,marginTop:g,
-marginLeft:h,marginBlockStart:g,marginInlineStart:h}}:{},{A:!0,filter:n=>{if(n.tagName==="IMG"){let U=n.getAttribute("src");if(!U||U.trim()===""||n.style.display==="none")return!1}return!0},o:Y,h:()=>Y}))}catch(f){return X(d,c)}finally{HTMLCanvasElement.prototype.toDataURL=e}})}
-function Ga(){return u(function*(){var a=document.body.offsetWidth,b=document.body.offsetHeight,d=document.body.cloneNode(!0);d.querySelectorAll('[class*="animate"]').forEach(c=>{c.classList.remove(...Array.from(c.classList).filter(e=>e.startsWith("animate")))});d.style.width=`${a}px`;d.style.height=`${b}px`;return d})}
-function Ha(a){return u(function*(){var b={width:window.innerWidth||document.documentElement.clientWidth||document.body.offsetWidth,height:window.innerHeight||document.documentElement.clientHeight||document.body.offsetHeight,scrollTop:window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0,scrollLeft:window.scrollX||document.documentElement.scrollLeft||document.body.scrollLeft||0},d=document.body;if(W()){let c=yield Ga();d=c;document.body.appendChild(c)}b=yield Z(d,b);W()&&
-document.body.removeChild(d);window.parent.postMessage({type:"SEND_SCREENSHOT",image:b,topOffset:0},a.origin)})}function Ia(a){return u(function*(){var b={type:"SEND_SCREENSHOT_FOR_DATA_VISUALIZATION",image:yield Z(document.body),topOffset:0};window.parent.postMessage(b,a.origin)})}window.addEventListener("message",a=>u(function*(){if(Fa.some(d=>a.origin.includes(d))){var b=a.data;b&&(b.type==="MAKE_SCREENSHOT"&&(yield Ha(a)),b.type==="MAKE_SCREENSHOT_FOR_DATA_VISUALIZATION"&&(yield Ia(a)))}}));
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
+<html lang="ja">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Forms Quiz - テスト作成・共有アプリ</title>
@@ -620,17 +11,17 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Forms Quiz">
-    <link id="pwa-favicon" rel="icon" type="image/png" href="./icon-192.png">
-    <link id="pwa-apple-icon" rel="apple-touch-icon" href="./icon-512.png">
-    <link id="pwa-manifest" rel="manifest" href="./manifest.json">
+    <link id="pwa-favicon" rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Ccircle cx='256' cy='256' r='256' fill='%23673ab7'/%3E%3Cpath d='M202 150h-34a34 34 0 0 0-34 34v190a34 34 0 0 0 34 34h176a34 34 0 0 0 34-34V184a34 34 0 0 0-34-34h-34m-108 0a34 34 0 0 0 34 34h40a34 34 0 0 0 34-34m-108 0a34 34 0 0 1 34-34h40a34 34 0 0 1 34 34m-106 156l36 36 72-72' fill='none' stroke='%23ffffff' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23673ab7'/%3E%3Cpath d='M202 150h-34a34 34 0 0 0-34 34v190a34 34 0 0 0 34 34h176a34 34 0 0 0 34-34V184a34 34 0 0 0-34-34h-34m-108 0a34 34 0 0 0 34 34h40a34 34 0 0 0 34-34m-108 0a34 34 0 0 1 34-34h40a34 34 0 0 1 34 34m-106 156l36 36 72-72' fill='none' stroke='%23ffffff' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link id="pwa-manifest" rel="manifest">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts (Inter & Noto Sans JP) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
     <!-- LZ-String (URLパラメータを短く圧縮するためのライブラリ) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
     <style>
         body {
             font-family: 'Inter', 'Noto Sans JP', sans-serif;
@@ -675,7 +66,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             background: #673ab7;
         }
     </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-1\.5{bottom:0.375rem}.bottom-5{bottom:1.25rem}.left-1\/2{left:50%}.right-1\.5{right:0.375rem}.right-5{right:1.25rem}.top-0{top:0px}.top-1\.5{top:0.375rem}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-\[100\]{z-index:100}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.ml-2{margin-left:0.5rem}.mr-1{margin-right:0.25rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-2\.5{margin-top:0.625rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.mt-2{margin-top:0.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-16{height:4rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-16{width:4rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-auto{width:auto}.w-full{width:100%}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-none{max-width:none}.max-w-sm{max-width:24rem}.shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-4{--tw-translate-y:1rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-y-0{--tw-translate-y:0px;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize-none{resize:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-x-1 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.25rem * var(--tw-space-x-reverse));margin-left:calc(0.25rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.375rem * var(--tw-space-x-reverse));margin-left:calc(0.375rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.5rem * var(--tw-space-x-reverse));margin-left:calc(0.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.625rem * var(--tw-space-x-reverse));margin-left:calc(0.625rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-3 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.75rem * var(--tw-space-x-reverse));margin-left:calc(0.75rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.whitespace-pre-wrap{white-space:pre-wrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-t-md{border-top-left-radius:0.375rem;border-top-right-radius:0.375rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-l-8{border-left-width:8px}.border-t{border-top-width:1px}.border-t-8{border-top-width:8px}.border-dashed{border-style:dashed}.border-\[\#673ab7\]{--tw-border-opacity:1;border-color:rgb(103 58 183 / var(--tw-border-opacity, 1))}.border-\[\#673ab7\]\/50{border-color:rgb(103 58 183 / 0.5)}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-gray-100{--tw-border-opacity:1;border-color:rgb(243 244 246 / var(--tw-border-opacity, 1))}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-gray-300{--tw-border-opacity:1;border-color:rgb(209 213 219 / var(--tw-border-opacity, 1))}.border-purple-200{--tw-border-opacity:1;border-color:rgb(233 213 255 / var(--tw-border-opacity, 1))}.border-red-200{--tw-border-opacity:1;border-color:rgb(254 202 202 / var(--tw-border-opacity, 1))}.border-red-600{--tw-border-opacity:1;border-color:rgb(220 38 38 / var(--tw-border-opacity, 1))}.bg-\[\#673ab7\]{--tw-bg-opacity:1;background-color:rgb(103 58 183 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50\/80{background-color:rgb(255 251 235 / 0.8)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-black\/50{background-color:rgb(0 0 0 / 0.5)}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255 / var(--tw-bg-opacity, 1))}.bg-purple-50\/50{background-color:rgb(250 245 255 / 0.5)}.bg-red-100{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.pb-1{padding-bottom:0.25rem}.pb-16{padding-bottom:4rem}.pb-2{padding-bottom:0.5rem}.pb-3{padding-bottom:0.75rem}.pb-8{padding-bottom:2rem}.pl-1{padding-left:0.25rem}.pr-24{padding-right:6rem}.pr-4{padding-right:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-\[\#673ab7\]{--tw-text-opacity:1;color:rgb(103 58 183 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-green-600{--tw-text-opacity:1;color:rgb(22 163 74 / var(--tw-text-opacity, 1))}.text-green-700{--tw-text-opacity:1;color:rgb(21 128 61 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.opacity-100{opacity:1}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-150{transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.hover\:border-\[\#673ab7\]:hover{--tw-border-opacity:1;border-color:rgb(103 58 183 / var(--tw-border-opacity, 1))}.hover\:bg-\[\#5e35b1\]:hover{--tw-bg-opacity:1;background-color:rgb(94 53 177 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#673ab7\]:hover{--tw-bg-opacity:1;background-color:rgb(103 58 183 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-200:hover{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-50:hover{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-100:hover{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-100\/50:hover{background-color:rgb(243 232 255 / 0.5)}.hover\:bg-red-100:hover{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.hover\:text-gray-600:hover{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.hover\:text-gray-900:hover{--tw-text-opacity:1;color:rgb(17 24 39 / var(--tw-text-opacity, 1))}.hover\:text-red-600:hover{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-gray-800:hover{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.hover\:text-red-500:hover{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.hover\:shadow-lg:hover{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:shadow-xl:hover{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-\[\#673ab7\]:focus{--tw-border-opacity:1;border-color:rgb(103 58 183 / var(--tw-border-opacity, 1))}.focus\:border-transparent:focus{border-color:transparent}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-\[\#673ab7\]:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(103 58 183 / var(--tw-ring-opacity, 1))}.focus\:ring-red-600:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(220 38 38 / var(--tw-ring-opacity, 1))}.focus\:ring-green-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(34 197 94 / var(--tw-ring-opacity, 1))}.focus\:ring-offset-2:focus{--tw-ring-offset-width:2px}.group:hover .group-hover\:bg-white\/20{background-color:rgb(255 255 255 / 0.2)}.group:hover .group-hover\:text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:block{display:block}.sm\:w-auto{width:auto}.sm\:w-44{width:11rem}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.5rem * var(--tw-space-x-reverse));margin-left:calc(0.5rem * calc(1 - var(--tw-space-x-reverse)))}.sm\:self-center{align-self:center}.sm\:p-10{padding:2.5rem}.sm\:p-8{padding:2rem}.sm\:px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}</style></head>
+</head>
 <body class="min-h-screen flex flex-col">
 
     <!-- トップナビゲーションバー（管理者モード時のみタブを表示） -->
@@ -692,16 +83,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <div>
                         <div class="flex items-center space-x-2">
                             <h1 class="text-lg font-bold text-gray-800 leading-tight">Forms Quiz</h1>
-                            <span id="admin-badge" class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full border border-amber-300">管理者モード</span>
+                            <span id="admin-badge" class="hidden px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full border border-amber-300">管理者モード</span>
                         </div>
                         <p class="text-xs text-gray-500 hidden sm:block">URLで共有できるテスト作成ツール</p>
                     </div>
                 </div>
 
                 <!-- モード切替タブ（管理者モード時のみ表示：回答者画面 / 問題作成画面 / 設定画面） -->
-                <div id="admin-nav" class="flex items-center space-x-1 sm:space-x-2">
+                <div id="admin-nav" class="hidden flex items-center space-x-1 sm:space-x-2">
                     <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg">
-                        <button id="tab-answer" onclick="switchMode('answer')" class="px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all duration-200 flex items-center space-x-1 text-gray-600 hover:text-gray-900">
+                        <button id="tab-answer" onclick="switchMode('answer')" class="px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all duration-200 flex items-center space-x-1 bg-white text-[#673ab7] shadow-sm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
                             </svg>
@@ -713,7 +104,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             </svg>
                             <span>問題作成画面</span>
                         </button>
-                        <button id="tab-settings" onclick="switchMode('settings')" class="px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all duration-200 flex items-center space-x-1 bg-white text-[#673ab7] shadow-sm">
+                        <button id="tab-settings" onclick="switchMode('settings')" class="px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-all duration-200 flex items-center space-x-1 text-gray-600 hover:text-gray-900">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -727,14 +118,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         </svg>
                     </button>
                 </div>
-
-                <!-- PWA アプリインストールボタン（対応ブラウザでインストール可能な場合のみ表示） -->
-                <button id="pwa-install-btn" onclick="installPWA()" class="hidden ml-2 px-3 py-1.5 bg-[#673ab7] hover:bg-[#5e35b1] text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center space-x-1.5 shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                    </svg>
-                    <span>アプリをインストール</span>
-                </button>
             </div>
         </div>
     </header>
@@ -745,26 +128,69 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <!-- ========================================== -->
         <!-- 1. 回答者画面 (初期表示)                   -->
         <!-- ========================================== -->
-        <section id="view-answer" class="space-y-4 hidden">
+        <section id="view-answer" class="space-y-4">
             <!-- テストタイトル・説明カード -->
-            <div class="g-card g-header-border p-6 sm:p-8">
+            <div id="ans-header-card" class="g-card g-header-border p-6 sm:p-8">
                 <div id="shared-badge" class="hidden mb-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-[#673ab7]">
                     <svg class="w-3.5 h-3.5 mr-1" fill="currentColor" viewBox="0 0 20 20"><path d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z"></path></svg>
                     共有URLから読み込まれたテスト
                 </div>
-                <h2 id="ans-quiz-title" class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">無題のテスト</h2>
-                <p id="ans-quiz-desc" class="text-sm sm:text-base text-gray-600 whitespace-pre-wrap"></p>
+                <h2 id="ans-quiz-title" class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">テストのタイトル</h2>
+                <p id="ans-quiz-desc" class="text-sm sm:text-base text-gray-600 whitespace-pre-wrap">テストの説明文がここに表示されます。</p>
                 <div class="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
                     <span>* 必須の質問</span>
                     <div class="flex items-center space-x-3">
-                        <span id="ans-question-count" class="font-medium text-gray-600">全 1 問</span>
-                        <span id="ans-total-points" class="font-medium text-[#673ab7]">合計: 10 点</span>
+                        <span id="ans-question-count" class="font-medium text-gray-600">全 0 問</span>
+                        <span id="ans-total-points" class="font-medium text-[#673ab7]">合計: 0 点</span>
                     </div>
                 </div>
             </div>
 
+            <!-- テスト開始前のntfyトピック名入力画面（一般回答者向け・最初のステップ） -->
+            <div id="ans-ntfy-gate-screen" class="hidden g-card p-6 sm:p-8 space-y-5">
+                <div class="flex items-start justify-between border-b border-gray-100 pb-3">
+                    <div class="flex items-center space-x-2 text-[#673ab7]">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                        <h3 class="text-base sm:text-lg font-bold text-gray-900">通知用トピック名（合言葉）の入力</h3>
+                    </div>
+                    <button type="button" onclick="closeNtfyGateScreen()" title="閉じる" class="text-gray-400 hover:text-gray-600 p-1 rounded-full transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                    管理者から指定された <strong>ntfy のトピック名（合言葉）</strong> がある場合は入力してください。入力しない場合は「閉じる」ボタンから次へ進めます。
+                </p>
+
+                <form onsubmit="submitNtfyGateForm(event)" class="space-y-4">
+                    <div>
+                        <label for="ans-ntfy-topic-input" class="block text-xs font-bold text-gray-700 mb-1.5">トピック名（合言葉）</label>
+                        <input type="text" id="ans-ntfy-topic-input" placeholder="例: my-secret-quiz-2026"
+                            oninput="document.getElementById('ans-ntfy-gate-error').classList.add('hidden')"
+                            class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#673ab7] focus:border-transparent">
+                        <p id="ans-ntfy-gate-error" class="hidden text-xs text-red-600 font-bold mt-1.5">未入力です。</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-end gap-2.5 pt-2">
+                        <button type="button" onclick="closeNtfyGateScreen()" class="w-full sm:w-auto px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-sm rounded-lg transition">
+                            閉じる
+                        </button>
+                        <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-[#673ab7] hover:bg-[#5e35b1] text-white font-bold text-sm rounded-lg shadow-sm transition flex items-center justify-center space-x-1.5">
+                            <span>設定して次へ</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
             <!-- テスト開始前の注意事項＆スタート画面（一般回答者向け） -->
-            <div id="ans-start-screen" class="g-card p-6 sm:p-8 space-y-6">
+            <div id="ans-start-screen" class="hidden g-card p-6 sm:p-8 space-y-6">
                 <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-5 space-y-3">
                     <div class="flex items-center space-x-2 text-amber-800 font-bold text-sm sm:text-base">
                         <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -772,14 +198,24 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         </svg>
                         <span>テストに関する注意事項</span>
                     </div>
-                    <div id="ans-precautions-text" class="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-wrap pl-1">・テストを開始すると自動的に全画面表示に切り替わります。
-・テスト中に別タブへの移動、別アプリの操作、全画面の解除など（ページからの離脱）を行うと不正行為とみなされ画面がロックされます。
-・ロックされた場合は、管理者に解除用パスワードの入力を依頼しない限り回答・提出ができなくなります。
-・準備ができたら下の「テストを開始する」ボタンを押してください。</div>
+                    <div id="ans-precautions-text" class="text-xs sm:text-sm text-gray-700 leading-relaxed whitespace-pre-wrap pl-1">
+                        <!-- JSで注意事項を表示 -->
+                    </div>
+                </div>
+
+                <!-- 回答者名入力（必須） -->
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-5 space-y-2">
+                    <label for="ans-respondent-name" class="block text-sm font-bold text-gray-800">
+                        お名前（フルネーム・出席番号など） <span class="text-red-500">*</span>
+                    </label>
+                    <p class="text-xs text-gray-500">テストを開始するにはお名前の入力が必須です。</p>
+                    <input type="text" id="ans-respondent-name" placeholder="例: 山田 太郎" required
+                        class="w-full bg-white border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#673ab7] focus:border-transparent">
+                    <p id="ans-name-error" class="hidden text-xs text-red-600 font-bold">お名前を入力してから「テストを開始する」を押してください。</p>
                 </div>
 
                 <div class="flex flex-col items-center justify-center pt-2">
-                    <button id="ans-start-btn" onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 bg-[#673ab7] hover:bg-[#5e35b1] text-white font-bold text-base rounded-lg shadow-md hover:shadow-lg transition-all duration-150 flex items-center justify-center space-x-2 cursor-pointer">
+                    <button id="ans-start-btn" onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 bg-[#673ab7] hover:bg-[#5e35b1] text-white font-bold text-base rounded-lg shadow-md hover:shadow-lg transition-all duration-150 flex items-center justify-center space-x-2">
                         <span id="ans-start-btn-text">テストを開始する</span>
                         <svg id="ans-start-btn-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
@@ -822,12 +258,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
 
             <!-- 問題リスト（回答用） -->
-            <div id="ans-questions-container" class="space-y-4 hidden">
+            <div id="ans-questions-container" class="space-y-4">
                 <!-- JSで動的に問題カードを生成 -->
             </div>
 
             <!-- 送信・クリアボタン -->
-            <div id="ans-actions" class="flex items-center justify-between pt-2 pb-8 hidden">
+            <div id="ans-actions" class="flex items-center justify-between pt-2 pb-8">
                 <button onclick="submitQuiz()" class="px-6 py-2.5 bg-[#673ab7] hover:bg-[#5e35b1] text-white font-medium rounded-md shadow-sm transition duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#673ab7]">
                     送信して採点する
                 </button>
@@ -841,7 +277,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <!-- ========================================== -->
         <!-- 2. 問題作成画面                            -->
         <!-- ========================================== -->
-        <section id="view-create" class="space-y-4 pb-16 hidden">
+        <section id="view-create" class="hidden space-y-4 pb-16">
             
             <!-- 共有URL発行アクションバー -->
             <div class="g-card p-4 bg-white flex flex-col sm:flex-row items-center justify-between gap-3 border-l-4 border-[#673ab7]">
@@ -849,7 +285,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <span class="font-bold text-gray-900">テストが完成しましたか？</span>
                     <p class="text-xs text-gray-500">問題データをすべて含んだ専用URLを発行できます。</p>
                 </div>
-                <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                    <button onclick="downloadTestJson()" class="px-3 py-2 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-md border border-emerald-200 transition flex items-center space-x-1" title="何百問でも保存できるJSONファイルとして書き出し">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>test.json 出力</span>
+                    </button>
+                    <label class="px-3 py-2 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-md border border-blue-200 transition flex items-center space-x-1 cursor-pointer" title="保存したtest.jsonを読み込み">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span>test.json 読込</span>
+                        <input type="file" accept=".json,application/json" onchange="uploadTestJson(event)" class="hidden">
+                    </label>
                     <button onclick="loadSampleQuiz()" class="px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-md border border-gray-200 transition">
                         サンプル読込
                     </button>
@@ -873,80 +318,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </div>
 
             <!-- 問題エディタリスト -->
-            <div id="create-questions-container" class="space-y-4"><div class="g-card g-active-card p-6 space-y-4 transition-all">
-                    <!-- ページ番号表示 -->
-                    <div class="flex items-center justify-between text-xs font-medium text-[#673ab7]">
-                        <span>問題 1 / 1 枚目</span>
-                    </div>
-
-                    <!-- 問題文と形式選択 -->
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <div class="flex-grow">
-                            <input type="text" value="" oninput="updateQuestionField(0, 'text', this.value)" placeholder="質問文を入力してください" class="w-full bg-gray-50 px-3 py-2.5 rounded-t-md g-input text-base font-medium text-gray-900">
-                        </div>
-                        <div class="sm:w-44 shrink-0">
-                            <select onchange="changeQuestionType(0, this.value)" class="w-full bg-white border border-gray-300 rounded-md px-3 py-2.5 text-sm text-gray-700 focus:outline-none focus:border-[#673ab7]">
-                                <option value="radio" selected="">ラジオボタン (単一)</option>
-                                <option value="checkbox">チェックボックス (複数)</option>
-                                <option value="text">記述式 (テキスト)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- 選択肢・正解設定エリア -->
-                    
-                        <div class="space-y-2.5">
-                            <p class="text-xs font-medium text-gray-500">選択肢（左のボタンにチェックを入れると「正解」に設定されます）</p>
-                            
-                                    <div class="flex items-center space-x-2">
-                                        <input type="radio" name="correct_q_1796679015651" checked="" onchange="toggleCorrectOption(0, 0)" title="正解として設定" class="w-4 h-4 text-green-600 focus:ring-green-500 cursor-pointer">
-                                        <input type="text" value="" oninput="updateOptionText(0, 0, this.value)" placeholder="選択肢 1" class="flex-grow g-input py-1 text-sm text-gray-800 font-bold text-green-700">
-                                        
-                                            <button onclick="removeOption(0, 0)" class="text-gray-400 hover:text-red-500 p-1" title="選択肢を削除">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                            </button>
-                                        
-                                    </div>
-                                
-                                    <div class="flex items-center space-x-2">
-                                        <input type="radio" name="correct_q_1796679015651" onchange="toggleCorrectOption(0, 1)" title="正解として設定" class="w-4 h-4 text-green-600 focus:ring-green-500 cursor-pointer">
-                                        <input type="text" value="" oninput="updateOptionText(0, 1, this.value)" placeholder="選択肢 2" class="flex-grow g-input py-1 text-sm text-gray-800 ">
-                                        
-                                            <button onclick="removeOption(0, 1)" class="text-gray-400 hover:text-red-500 p-1" title="選択肢を削除">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                            </button>
-                                        
-                                    </div>
-                                
-                            <button onclick="addOption(0)" class="mt-2 text-xs font-medium text-[#673ab7] hover:underline flex items-center space-x-1">
-                                <span>+ 選択肢を追加</span>
-                            </button>
-                        </div>
-                    
-
-                    <!-- 解説入力 -->
-                    <div class="pt-2">
-                        <input type="text" value="" oninput="updateQuestionField(0, 'explanation', this.value)" placeholder="解説文（任意・採点後に表示されます）" class="w-full g-input py-1 text-xs text-gray-600">
-                    </div>
-
-                    <!-- カードフッター（配点・複製・削除） -->
-                    <div class="pt-3 border-t border-gray-100 flex items-center justify-between">
-                        <div class="flex items-center space-x-2">
-                            <label class="text-xs font-medium text-gray-600">配点:</label>
-                            <input type="number" min="0" max="1000" value="10" oninput="updateQuestionField(0, 'points', Number(this.value))" class="w-16 border border-gray-300 rounded px-2 py-1 text-sm text-right focus:outline-none focus:border-[#673ab7]">
-                            <span class="text-xs text-gray-500">点</span>
-                        </div>
-
-                        <div class="flex items-center space-x-1">
-                            <button onclick="duplicateQuestion(0)" class="p-2 text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-full transition" title="問題を複製">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                            </button>
-                            <button onclick="deleteQuestion(0)" class="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-full transition" title="問題を削除">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                            </button>
-                        </div>
-                    </div>
-                </div></div>
+            <div id="create-questions-container" class="space-y-4">
+                <!-- JSで動的にエディタカードを生成 -->
+            </div>
 
             <!-- 質問を追加ボタン -->
             <div class="flex justify-center pt-2">
@@ -963,7 +337,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <!-- ========================================== -->
         <!-- 3. 設定画面（管理者モード専用）            -->
         <!-- ========================================== -->
-        <section id="view-settings" class="space-y-4 pb-16">
+        <section id="view-settings" class="hidden space-y-4 pb-16">
             <div class="g-card g-header-border p-6 sm:p-8 space-y-6">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-bold text-gray-900">テスト・管理者設定</h2>
@@ -1003,10 +377,28 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         <label class="block text-sm font-bold text-gray-800 mb-1">テスト開始時刻の指定（任意）</label>
                         <p class="text-xs text-gray-500 mb-2">指定した時刻になるまで回答者は「テストを開始する」ボタンを押せなくなります（空欄の場合はいつでも開始可能）。</p>
                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-md">
-                            <span id="setting-start-date-display" class="px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 shrink-0 text-center">2026年12月08日（火）</span>
+                            <span id="setting-start-date-display" class="px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 shrink-0 text-center"></span>
                             <input type="time" id="setting-start-time" onchange="saveSettings(true)" class="flex-grow border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:border-[#673ab7]">
                             <button type="button" onclick="clearStartTime()" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-medium rounded-lg transition shrink-0">
                                 指定をクリア
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ntfy プッシュ通知連携設定 -->
+                    <div class="pt-2 space-y-2">
+                        <div class="flex items-center space-x-2">
+                            <label class="block text-sm font-bold text-gray-800">ntfy プッシュ通知連携（トピック名・合言葉）</label>
+                            <span class="px-2 py-0.5 text-[10px] font-bold bg-purple-100 text-[#673ab7] rounded-full">リアルタイム通知</span>
+                        </div>
+                        <p class="text-xs text-gray-500">スマホやPCの「ntfy」アプリで購読しているトピック名（合言葉）を入力すると、テスト開始・提出完了・画面離脱やコピー/貼り付け等の不正検知時にプッシュ通知が届きます（空欄で無効）。</p>
+                        <div class="flex flex-col sm:flex-row gap-2 max-w-lg">
+                            <input type="text" id="setting-ntfy-topic" oninput="saveSettings(true)" placeholder="例: my-secret-quiz-2026" class="flex-grow border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#673ab7]">
+                            <button type="button" onclick="sendTestNtfyNotification()" class="px-3.5 py-2 bg-purple-50 hover:bg-purple-100 text-[#673ab7] border border-purple-200 text-xs font-bold rounded-lg transition shrink-0">
+                                テスト通知を送信
+                            </button>
+                            <button type="button" onclick="saveSettings()" class="px-4 py-2 bg-[#673ab7] hover:bg-[#5e35b1] text-white text-xs sm:text-sm font-medium rounded-lg transition shadow-sm shrink-0">
+                                設定を保存
                             </button>
                         </div>
                     </div>
@@ -1031,8 +423,19 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 <!-- PWAファイル・アイコンダウンロード -->
                 <div class="pt-4 border-t border-gray-200 space-y-3">
                     <div>
-                        <h3 class="text-sm font-bold text-gray-800">PWAアプリファイル・アイコンのダウンロード</h3>
-                        <p class="text-xs text-gray-500 mt-1">サーバー公開やローカル配置用に <code class="bg-gray-100 px-1 py-0.5 rounded">.html</code>、<code class="bg-gray-100 px-1 py-0.5 rounded">.json</code>、<code class="bg-gray-100 px-1 py-0.5 rounded">.js</code> およびAndroid/ChromeOS丸型表示対応のアプリアイコンを個別にダウンロードできます。</p>
+                        <h3 class="text-sm font-bold text-gray-800">テストデータ (test.json) &amp; PWAファイルの管理</h3>
+                        <p class="text-xs text-gray-500 mt-1">何百問もの問題を作成した場合は、URL共有ではなく <code class="bg-gray-100 px-1 py-0.5 rounded">test.json</code> にダウンロード保存し、アップロードやサーバー配置で読み込むことでURLの長さ制限によるパンクを防げます。</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <button type="button" onclick="downloadTestJson()" class="px-3 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-lg transition flex items-center justify-center space-x-1.5">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span>test.json をダウンロード</span>
+                        </button>
+                        <label class="px-3 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold rounded-lg transition flex items-center justify-center space-x-1.5 cursor-pointer">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            <span>test.json をアップロードして読込</span>
+                            <input type="file" accept=".json,application/json" onchange="uploadTestJson(event)" class="hidden">
+                        </label>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
                         <button type="button" onclick="downloadPwaHtml()" class="px-3 py-2.5 bg-purple-50 hover:bg-purple-100 text-[#673ab7] border border-purple-200 text-xs font-bold rounded-lg transition flex items-center justify-center space-x-1.5">
@@ -1072,7 +475,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <!-- ========================================== -->
     <!-- 右下の丸いカード：「管理者はこちら」ボタン -->
     <!-- ========================================== -->
-    <div id="admin-floating-card" class="fixed bottom-5 right-5 z-40 hidden">
+    <div id="admin-floating-card" class="fixed bottom-5 right-5 z-40">
         <button onclick="openAdminLoginModal()" class="group bg-white/95 backdrop-blur-sm hover:bg-[#673ab7] text-gray-700 hover:text-white border border-gray-200 hover:border-[#673ab7] rounded-full px-5 py-3 shadow-lg hover:shadow-xl transition-all duration-200 flex items-center space-x-2.5">
             <span class="w-7 h-7 rounded-full bg-purple-100 group-hover:bg-white/20 text-[#673ab7] group-hover:text-white flex items-center justify-center transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1086,7 +489,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <!-- ========================================== -->
     <!-- 管理者パスワード入力モーダル               -->
     <!-- ========================================== -->
-    <div id="admin-login-modal" class="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div id="admin-login-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl transform transition-all">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <div class="flex items-center space-x-2 text-[#673ab7]">
@@ -1105,7 +508,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     問題作成画面・設定画面へアクセスするには、管理者パスワードを入力してください。
                 </p>
                 <div>
-                    <input type="password" id="admin-password-input" placeholder="パスワードを入力 (初期値: admin1234)" required="" class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#673ab7] focus:border-transparent">
+                    <input type="password" id="admin-password-input" placeholder="パスワードを入力 (初期値: admin1234)" required
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#673ab7] focus:border-transparent">
                     <p id="admin-login-error" class="hidden text-xs text-red-600 font-medium mt-1.5">パスワードが正しくありません。</p>
                 </div>
                 <div class="flex justify-end space-x-2 pt-2">
@@ -1145,7 +549,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <form onsubmit="handleCheatingUnlock(event)" class="space-y-4 text-left pt-2">
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">管理者解除パスワード</label>
-                    <input type="password" id="cheating-unlock-input" placeholder="解除パスワードを入力" required="" class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-transparent">
+                    <input type="password" id="cheating-unlock-input" placeholder="解除パスワードを入力" required
+                        class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-transparent">
                     <p id="cheating-unlock-error" class="hidden text-xs text-red-600 font-bold mt-1.5">パスワードが正しくありません。管理者に確認してください。</p>
                 </div>
                 <button type="submit" class="w-full py-3 px-6 bg-red-600 hover:bg-red-700 text-white font-bold text-sm rounded-lg shadow-md transition">
@@ -1179,7 +584,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
                 <!-- URL表示ボックス -->
                 <div class="relative">
-                    <input type="text" id="share-url-input" readonly="" class="w-full bg-gray-50 border border-gray-300 text-gray-700 text-xs sm:text-sm rounded-lg p-3 pr-24 focus:outline-none focus:border-[#673ab7]">
+                    <input type="text" id="share-url-input" readonly class="w-full bg-gray-50 border border-gray-300 text-gray-700 text-xs sm:text-sm rounded-lg p-3 pr-24 focus:outline-none focus:border-[#673ab7]">
                     <button onclick="copyShareUrl()" class="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-[#673ab7] hover:bg-[#5e35b1] text-white text-xs font-medium rounded-md transition flex items-center space-x-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
                         <span>コピー</span>
@@ -1205,10 +610,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     </div>
 
     <!-- トースト通知（メッセージボックス） -->
-    <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none">
+    <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
         <div class="bg-gray-900 text-white text-sm px-5 py-3 rounded-lg shadow-lg flex items-center space-x-2">
-            <span id="toast-icon">🔓</span>
-            <span id="toast-message">管理者モードに切り替えました</span>
+            <span id="toast-icon">✅</span>
+            <span id="toast-message">通知メッセージ</span>
         </div>
     </div>
 
@@ -1218,12 +623,14 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         // ==========================================
         let currentMode = 'answer'; // 'answer' | 'create' | 'settings'
         let isAdminMode = false;    // 管理者モード認証状態
+        let isNtfyGatePassed = false; // 一般回答者が最初のトピック名入力画面を通過したかどうか
         let isQuizStarted = false;  // 一般回答者が「テストを開始する」を押したかどうか
         let isCheatingLocked = false; // 不正行為検知によるロック状態
         let isSubmitted = false;
+        let respondentName = '';    // 回答者の名前
         let userAnswers = {}; // { questionId: answerValue }
         let isLoadedFromUrl = false; // 共有URLから読み込まれたかどうかのフラグ
-        let currentQuizHashKey = ''; // テスト固有の識別キー（回答済みロック保存用）
+        let currentQuizHashKey = ''; // 現在のテストを一意に識別するためのキー
         let startTimerInterval = null; // 開始時刻監視タイマー
 
         const DEFAULT_PRECAUTIONS = "・テストを開始すると自動的に全画面表示に切り替わります。\n・テスト中に別タブへの移動、別アプリの操作、全画面の解除など（ページからの離脱）を行うと不正行為とみなされ画面がロックされます。\n・ロックされた場合は、管理者に解除用パスワードの入力を依頼しない限り回答・提出ができなくなります。\n・準備ができたら下の「テストを開始する」ボタンを押してください。";
@@ -1234,6 +641,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 title: "",
                 desc: "",
                 startTime: "",
+                ntfyTopic: "",
                 precautions: DEFAULT_PRECAUTIONS,
                 adminPassword: "admin1234",
                 cheatingPassword: "unlock1234",
@@ -1246,6 +654,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                         options: ["", ""],
                         correct: [0],
                         points: 10,
+                        required: true,
                         explanation: ""
                     }
                 ]
@@ -1257,6 +666,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             title: "一般常識・IT基礎クイズ",
             desc: "共有URL機能のデモ用サンプルテストです。\n「問題作成画面」から自由に問題を編集し、「共有URLを作成」で専用リンクを発行できます！",
             startTime: "",
+            ntfyTopic: "",
             precautions: DEFAULT_PRECAUTIONS,
             adminPassword: "admin1234",
             cheatingPassword: "unlock1234",
@@ -1269,6 +679,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     options: ["Python", "HTML", "SQL", "C++"],
                     correct: [1],
                     points: 10,
+                    required: true,
                     explanation: "HTML（HyperText Markup Language）はWebページの構造を定義する言語です。"
                 },
                 {
@@ -1278,6 +689,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     options: ["JavaScript", "Ruby", "JPEG", "Java"],
                     correct: [0, 1, 3],
                     points: 20,
+                    required: true,
                     explanation: "JPEGは画像ファイルフォーマットであり、プログラミング言語ではありません。"
                 },
                 {
@@ -1287,6 +699,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     options: [],
                     correct: ["東京", "東京都"],
                     points: 10,
+                    required: true,
                     explanation: "日本の首都は東京（東京都）です。"
                 }
             ]
@@ -1296,10 +709,13 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         let quizData = createEmptyQuizData();
 
         // ==========================================
-        // 初期化処理 (URLハッシュからデータ復元)
+        // 初期化処理 (URLハッシュ / test.json からデータ復元)
         // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
-            loadFromUrlHash();
+        window.addEventListener('DOMContentLoaded', async () => {
+            const loadedFromHash = loadFromUrlHash();
+            if (!loadedFromHash) {
+                await loadFromExternalJsonIfPresent();
+            }
             updateAdminUI();
             // 起動直後は必ず回答者画面を表示
             switchMode('answer');
@@ -1323,7 +739,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 const hash = window.location.hash;
                 if (!hash || !hash.includes('q=')) {
                     currentQuizHashKey = '';
-                    return;
+                    return false;
                 }
 
                 const params = new URLSearchParams(hash.substring(1));
@@ -1345,6 +761,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             isLoadedFromUrl = true;
                             document.getElementById('shared-badge').classList.remove('hidden');
                             showToast('共有URLからテストデータを読み込みました', '🔗');
+                            return true;
                         }
                     }
                 }
@@ -1352,6 +769,111 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 console.error("URLデータの解析に失敗しました:", error);
                 showToast('URLデータの読み込みに失敗しました', '⚠️');
             }
+            return false;
+        }
+
+        // サーバー上の test.json または ?file=xxx.json からの自動読み込み（大容量問題対応）
+        async function loadFromExternalJsonIfPresent() {
+            const protocol = window.location.protocol;
+            if (protocol !== 'http:' && protocol !== 'https:') return false;
+
+            try {
+                const searchParams = new URLSearchParams(window.location.search);
+                const fileParam = searchParams.get('file');
+                const targetFile = fileParam || './test.json';
+
+                const res = await fetch(targetFile, { cache: 'no-store' });
+                if (!res.ok) return false;
+                const parsed = await res.json();
+                if (parsed && Array.isArray(parsed.questions)) {
+                    quizData = {
+                        startTime: "",
+                        adminPassword: "admin1234",
+                        cheatingPassword: "unlock1234",
+                        submittedLock: true,
+                        ...parsed
+                    };
+                    currentQuizHashKey = 'file_' + targetFile + '_' + (parsed.title || '') + '_' + parsed.questions.length;
+                    isLoadedFromUrl = true;
+                    const badge = document.getElementById('shared-badge');
+                    if (badge) {
+                        badge.classList.remove('hidden');
+                        badge.lastChild.textContent = ` ${targetFile} から読み込まれたテスト (${parsed.questions.length}問)`;
+                    }
+                    showToast(`${targetFile} からテスト（全${parsed.questions.length}問）を読み込みました`, '📂');
+                    return true;
+                }
+            } catch (e) {
+                // test.json が配置されていない場合は通常の初期状態として続行
+            }
+            return false;
+        }
+
+        // test.json のダウンロード（何百問でもURL制限なしで保存可能）
+        function downloadTestJson() {
+            try {
+                const jsonStr = JSON.stringify(quizData, null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+                triggerFileDownload(blob, 'test.json');
+                showToast(`test.json をダウンロードしました（全 ${quizData.questions.length} 問）`, '💾');
+            } catch (e) {
+                console.error(e);
+                showToast('test.json の書き出しに失敗しました', '❌');
+            }
+        }
+
+        // test.json のアップロード（ファイルからテストデータを復元）
+        function uploadTestJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.questions)) {
+                        showToast('無効な test.json ファイルです（問題データが見つかりません）', '⚠️');
+                        return;
+                    }
+                    quizData = {
+                        title: "",
+                        desc: "",
+                        startTime: "",
+                        precautions: DEFAULT_PRECAUTIONS,
+                        adminPassword: quizData.adminPassword || "admin1234",
+                        cheatingPassword: quizData.cheatingPassword || "unlock1234",
+                        submittedLock: true,
+                        ...parsed
+                    };
+                    currentQuizHashKey = 'uploaded_' + (quizData.title || '') + '_' + quizData.questions.length;
+                    isLoadedFromUrl = true;
+                    isSubmitted = false;
+                    isNtfyGatePassed = false;
+                    isQuizStarted = false;
+                    userAnswers = {};
+
+                    const badge = document.getElementById('shared-badge');
+                    if (badge) {
+                        badge.classList.remove('hidden');
+                        badge.lastChild.textContent = ` JSONファイルから読み込まれたテスト (${quizData.questions.length}問)`;
+                    }
+
+                    if (currentMode === 'create') {
+                        renderCreateView();
+                    } else if (currentMode === 'settings') {
+                        renderSettingsView();
+                    } else {
+                        renderAnswerView();
+                    }
+                    showToast(`${file.name} を読み込みました（全 ${quizData.questions.length} 問）`, '📂');
+                } catch (err) {
+                    console.error(err);
+                    showToast('JSONファイルの解析に失敗しました', '❌');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
         }
 
         function getSubmissionStorageKey() {
@@ -1415,11 +937,59 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             if (isAdminMode || !isQuizStarted || isSubmitted || isCheatingLocked) return;
 
             isCheatingLocked = true;
+            const who = respondentName ? `回答者: ${respondentName}\n` : '';
+            sendNtfyNotification('🚨 不正行為・画面離脱検知', `${who}${reason}`, 'high', 'rotating_light,warning');
             document.getElementById('cheating-reason-text').textContent = reason;
             document.getElementById('cheating-unlock-input').value = '';
             document.getElementById('cheating-unlock-error').classList.add('hidden');
             document.getElementById('cheating-lock-modal').classList.remove('hidden');
             setTimeout(() => document.getElementById('cheating-unlock-input').focus(), 50);
+        }
+
+        // ntfy.sh プッシュ通知送信ヘルパー
+        async function sendNtfyNotification(title, message, priority = 'default', tags = 'memo') {
+            const topic = (quizData.ntfyTopic || '').trim();
+            if (!topic) return false;
+
+            const quizTitle = quizData.title || '無題のテスト';
+            const fullMessage = `【${quizTitle}】\n${message}`;
+
+            try {
+                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Title': encodeURIComponent(title),
+                        'Priority': priority,
+                        'Tags': tags
+                    },
+                    body: fullMessage
+                });
+                return res.ok;
+            } catch (e) {
+                console.warn('ntfy通知の送信に失敗しました:', e);
+                return false;
+            }
+        }
+
+        async function sendTestNtfyNotification() {
+            const topicInput = document.getElementById('setting-ntfy-topic').value.trim();
+            if (!topicInput) {
+                showToast('先にntfyのトピック名（合言葉）を入力してください', '⚠️');
+                return;
+            }
+            quizData.ntfyTopic = topicInput;
+            showToast('テスト通知を送信中...', '📡');
+            const ok = await sendNtfyNotification(
+                '✅ Forms Quiz テスト通知',
+                `トピック「${topicInput}」との連携テストに成功しました！`,
+                'default',
+                'white_check_mark,bell'
+            );
+            if (ok) {
+                showToast(`ntfy (${topicInput}) にテスト通知を送信しました！`, '🔔');
+            } else {
+                showToast('ntfy通知の送信に失敗しました。ネットワークやトピック名を確認してください。', '❌');
+            }
         }
 
         function handleCheatingUnlock(e) {
@@ -1432,6 +1002,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 document.getElementById('cheating-lock-modal').classList.add('hidden');
                 // 再開時に再び全画面表示にする
                 requestFullscreenSafely();
+                const who = respondentName ? `回答者: ${respondentName}\n` : '';
+                sendNtfyNotification('🔓 ロック解除・テスト再開', `${who}管理者パスワードによりロックが解除され、テストが再開されました。`, 'default', 'unlock');
                 showToast('ロックが解除されました。テストを再開してください。', '🔓');
             } else {
                 document.getElementById('cheating-unlock-error').classList.remove('hidden');
@@ -1459,6 +1031,26 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         document.addEventListener('webkitfullscreenchange', () => {
             if (!document.webkitFullscreenElement && isQuizStarted && !isSubmitted && !isAdminMode) {
                 triggerCheatingLock('全画面表示の解除が検知されました。');
+            }
+        });
+
+        // 4. コピー・切り取り・貼り付け検知 (copy / cut / paste)
+        document.addEventListener('copy', (e) => {
+            if (!isAdminMode && isQuizStarted && !isSubmitted) {
+                e.preventDefault();
+                triggerCheatingLock('テスト中のコピー操作（Ctrl+C等）が検知されました。');
+            }
+        });
+        document.addEventListener('cut', (e) => {
+            if (!isAdminMode && isQuizStarted && !isSubmitted) {
+                e.preventDefault();
+                triggerCheatingLock('テスト中の切り取り操作（Ctrl+X等）が検知されました。');
+            }
+        });
+        document.addEventListener('paste', (e) => {
+            if (!isAdminMode && isQuizStarted && !isSubmitted) {
+                e.preventDefault();
+                triggerCheatingLock('テスト中の貼り付け操作（Ctrl+V等）が検知されました。');
             }
         });
 
@@ -1494,6 +1086,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         function logoutAdmin() {
             isAdminMode = false;
+            isNtfyGatePassed = false;
             isQuizStarted = false;
             updateAdminUI();
             switchMode('answer');
@@ -1556,12 +1149,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 // 問題作成画面を開いたときはURLパラメータ(#q=...)と前の問題データをすべてリセット
                 const currentPwd = quizData.adminPassword || "admin1234";
                 const currentCheatPwd = quizData.cheatingPassword || "unlock1234";
+                const currentNtfy = quizData.ntfyTopic || "";
                 quizData = createEmptyQuizData();
                 quizData.adminPassword = currentPwd;
                 quizData.cheatingPassword = currentCheatPwd;
+                quizData.ntfyTopic = currentNtfy;
                 currentQuizHashKey = '';
                 isLoadedFromUrl = false;
                 isSubmitted = false;
+                isNtfyGatePassed = false;
                 isQuizStarted = false;
                 userAnswers = {};
                 if (window.location.hash) {
@@ -1591,6 +1187,39 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         // ==========================================
         // 1. 回答者画面のレンダリング & ロジック
         // ==========================================
+        function submitNtfyGateForm(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('ans-ntfy-topic-input');
+            const errorEl = document.getElementById('ans-ntfy-gate-error');
+            const inputVal = inputEl.value.trim();
+            if (!inputVal) {
+                if (errorEl) errorEl.classList.remove('hidden');
+                if (inputEl) inputEl.focus();
+                showToast('未入力です。', '⚠️');
+                return;
+            }
+            if (errorEl) errorEl.classList.add('hidden');
+            quizData.ntfyTopic = inputVal;
+            showToast(`トピック名「${inputVal}」を設定しました`, '🔔');
+            isNtfyGatePassed = true;
+            renderAnswerView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeNtfyGateScreen() {
+            const errorEl = document.getElementById('ans-ntfy-gate-error');
+            if (errorEl) errorEl.classList.add('hidden');
+            isNtfyGatePassed = true;
+            renderAnswerView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeNtfyGateScreen() {
+            isNtfyGatePassed = true;
+            renderAnswerView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function updateStartButtonState() {
             const btn = document.getElementById('ans-start-btn');
             const btnText = document.getElementById('ans-start-btn-text');
@@ -1638,6 +1267,22 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     return;
                 }
             }
+
+            // 名前の必須入力チェック（一般回答者画面）
+            if (!isAdminMode) {
+                const nameInput = document.getElementById('ans-respondent-name');
+                const nameError = document.getElementById('ans-name-error');
+                const enteredName = nameInput ? nameInput.value.trim() : '';
+                if (!enteredName) {
+                    if (nameError) nameError.classList.remove('hidden');
+                    if (nameInput) nameInput.focus();
+                    showToast('お名前の入力は必須です', '⚠️');
+                    return;
+                }
+                if (nameError) nameError.classList.add('hidden');
+                respondentName = enteredName;
+            }
+
             if (startTimerInterval) {
                 clearInterval(startTimerInterval);
                 startTimerInterval = null;
@@ -1646,6 +1291,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             // 一般回答者の場合は全画面表示を開始
             if (!isAdminMode) {
                 requestFullscreenSafely();
+                sendNtfyNotification('▶️ テスト開始', `回答者「${respondentName}」がテストを開始しました（全 ${quizData.questions.length} 問）。`, 'default', 'arrow_forward,memo');
             }
             updateAdminUI();
             renderAnswerView();
@@ -1660,6 +1306,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             document.getElementById('ans-question-count').textContent = `全 ${quizData.questions.length} 問`;
             document.getElementById('ans-total-points').textContent = `合計: ${totalPoints} 点`;
 
+            const headerCard = document.getElementById('ans-header-card');
+            const ntfyGateScreen = document.getElementById('ans-ntfy-gate-screen');
             const startScreen = document.getElementById('ans-start-screen');
             const completedScreen = document.getElementById('ans-completed-screen');
             const container = document.getElementById('ans-questions-container');
@@ -1667,6 +1315,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             // 回答済みロックがONで、一般回答者がすでに回答済みの場合は問題を表示せずメッセージのみ表示
             if (!isAdminMode && !isSubmitted && isAlreadySubmittedInBrowser()) {
+                headerCard.classList.remove('hidden');
+                ntfyGateScreen.classList.add('hidden');
                 startScreen.classList.add('hidden');
                 container.innerHTML = '';
                 container.classList.add('hidden');
@@ -1682,6 +1332,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             // 送信完了直後は問題文と選択肢をすべて消去し、「回答が完了しました」のみ表示
             if (isSubmitted) {
+                headerCard.classList.remove('hidden');
+                ntfyGateScreen.classList.add('hidden');
                 startScreen.classList.add('hidden');
                 container.innerHTML = '';
                 container.classList.add('hidden');
@@ -1700,6 +1352,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             }
 
             completedScreen.classList.add('hidden');
+
+            // 一般回答者の場合、まず最初にトピック名入力画面を表示する（この間は無題のテスト等のヘッダーカードは非表示）
+            if (!isAdminMode && !isNtfyGatePassed && !isQuizStarted) {
+                const topicInput = document.getElementById('ans-ntfy-topic-input');
+                if (topicInput && !topicInput.value && quizData.ntfyTopic) {
+                    topicInput.value = quizData.ntfyTopic;
+                }
+                headerCard.classList.add('hidden');
+                ntfyGateScreen.classList.remove('hidden');
+                startScreen.classList.add('hidden');
+                container.classList.add('hidden');
+                actions.classList.add('hidden');
+                return;
+            }
+
+            headerCard.classList.remove('hidden');
+            ntfyGateScreen.classList.add('hidden');
 
             // 管理者モードではなく、まだ「テストを開始する」ボタンを押していない場合は注意事項＆スタート画面を表示
             if (!isAdminMode && !isQuizStarted) {
@@ -1721,6 +1390,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             }
 
             // テスト開始後または管理者モードの場合は問題一覧を表示
+            headerCard.classList.remove('hidden');
+            ntfyGateScreen.classList.add('hidden');
             startScreen.classList.add('hidden');
             container.classList.remove('hidden');
             if (!isSubmitted) {
@@ -1743,6 +1414,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             quizData.questions.forEach((q, index) => {
                 const card = document.createElement('div');
                 card.className = "g-card p-6 sm:p-7 transition-all";
+                const isRequired = q.required !== false;
 
                 // 採点後の正誤判定スタイル
                 let isCorrect = false;
@@ -1753,12 +1425,17 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 }
 
                 // ヘッダー部分（問題番号・問題文・配点）
+                const multiBadge = q.type === 'checkbox'
+                    ? `<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-purple-50 text-[#673ab7] border border-purple-200">複数選択可</span>`
+                    : '';
+
                 let headerHtml = `
                     <div class="flex items-start justify-between gap-4 mb-4">
                         <div class="text-base sm:text-lg font-medium text-gray-900">
                             <span class="text-[#673ab7] font-bold mr-1.5">Q${index + 1}.</span>
                             <span>${escapeHtml(q.text || '（質問文が未入力です）')}</span>
-                            <span class="text-red-500 ml-1">*</span>
+                            ${isRequired ? '<span class="text-red-500 ml-1" title="必須">*</span>' : ''}
+                            ${multiBadge}
                         </div>
                         <span class="shrink-0 text-xs font-medium bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full">
                             ${q.points} 点
@@ -1916,15 +1593,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 return;
             }
 
-            // 未回答チェック
+            // 必須問題の未回答チェック（任意問題は未回答でも提出可能）
             const unanswered = quizData.questions.filter(q => {
+                if (q.required === false) return false;
                 const ans = userAnswers[q.id];
                 if (q.type === 'checkbox') return !Array.isArray(ans) || ans.length === 0;
                 return ans === undefined || ans === null || String(ans).trim() === '';
             });
 
             if (unanswered.length > 0) {
-                showToast(`未回答の問題が ${unanswered.length} 問あります。すべて回答してください。`, '⚠️');
+                showToast(`必須の未回答問題が ${unanswered.length} 問あります。回答してください。`, '⚠️');
                 return;
             }
 
@@ -1932,6 +1610,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             // 一般回答者の場合は回答済み状態をブラウザに保存
             if (!isAdminMode) {
                 markAsSubmittedInBrowser();
+
+                // 採点結果を計算してntfy通知に添付
+                let earned = 0;
+                let max = 0;
+                quizData.questions.forEach(q => {
+                    const pts = Number(q.points) || 0;
+                    max += pts;
+                    if (checkQuestionCorrect(q, userAnswers[q.id])) {
+                        earned += pts;
+                    }
+                });
+                sendNtfyNotification(
+                    '✅ テスト提出完了',
+                    `回答者「${respondentName || '未入力'}」がテストを送信・提出しました。\n採点結果: ${earned} / ${max} 点`,
+                    'default',
+                    'white_check_mark,tada'
+                );
             }
             // 提出完了後は全画面を解除
             exitFullscreenSafely();
@@ -1968,6 +1663,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     options: ['', ''],
                     correct: [0],
                     points: 10,
+                    required: true,
                     explanation: ''
                 });
             }
@@ -1978,14 +1674,18 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             quizData.questions.forEach((q, qIndex) => {
                 const card = document.createElement('div');
                 card.className = "g-card g-active-card p-6 space-y-4 transition-all";
+                const isRequired = q.required !== false;
 
                 // 選択肢または正解入力エリアの構築
                 let editorBodyHtml = '';
                 if (q.type === 'radio' || q.type === 'checkbox') {
                     const inputType = q.type === 'radio' ? 'radio' : 'checkbox';
+                    const helperText = q.type === 'checkbox'
+                        ? '選択肢（複数回答：正解となる選択肢すべてにチェックを入れてください）'
+                        : '選択肢（単一回答：左のボタンにチェックを入れると「正解」に設定されます）';
                     editorBodyHtml = `
                         <div class="space-y-2.5">
-                            <p class="text-xs font-medium text-gray-500">選択肢（左のボタンにチェックを入れると「正解」に設定されます）</p>
+                            <p class="text-xs font-medium text-gray-500">${helperText}</p>
                             ${q.options.map((opt, optIdx) => {
                                 const isCorrect = q.correct.includes(optIdx);
                                 return `
@@ -2027,6 +1727,10 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                     <!-- ページ番号表示 -->
                     <div class="flex items-center justify-between text-xs font-medium text-[#673ab7]">
                         <span>問題 ${qIndex + 1} / ${quizData.questions.length} 枚目</span>
+                        <div class="flex items-center space-x-1.5">
+                            ${q.type === 'checkbox' ? '<span class="px-2 py-0.5 rounded bg-purple-100 text-[#673ab7] text-[11px] font-bold">複数回答</span>' : ''}
+                            ${isRequired ? '<span class="px-2 py-0.5 rounded bg-red-50 text-red-600 text-[11px] font-bold">必須</span>' : '<span class="px-2 py-0.5 rounded bg-gray-100 text-gray-500 text-[11px]">任意</span>'}
+                        </div>
                     </div>
 
                     <!-- 問題文と形式選択 -->
@@ -2037,11 +1741,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                                 placeholder="質問文を入力してください"
                                 class="w-full bg-gray-50 px-3 py-2.5 rounded-t-md g-input text-base font-medium text-gray-900">
                         </div>
-                        <div class="sm:w-44 shrink-0">
+                        <div class="sm:w-48 shrink-0">
                             <select onchange="changeQuestionType(${qIndex}, this.value)"
                                 class="w-full bg-white border border-gray-300 rounded-md px-3 py-2.5 text-sm text-gray-700 focus:outline-none focus:border-[#673ab7]">
-                                <option value="radio" ${q.type === 'radio' ? 'selected' : ''}>ラジオボタン (単一)</option>
-                                <option value="checkbox" ${q.type === 'checkbox' ? 'selected' : ''}>チェックボックス (複数)</option>
+                                <option value="radio" ${q.type === 'radio' ? 'selected' : ''}>単一回答 (ラジオボタン)</option>
+                                <option value="checkbox" ${q.type === 'checkbox' ? 'selected' : ''}>複数回答 (チェックボックス)</option>
                                 <option value="text" ${q.type === 'text' ? 'selected' : ''}>記述式 (テキスト)</option>
                             </select>
                         </div>
@@ -2058,8 +1762,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             class="w-full g-input py-1 text-xs text-gray-600">
                     </div>
 
-                    <!-- カードフッター（配点・複製・削除） -->
-                    <div class="pt-3 border-t border-gray-100 flex items-center justify-between">
+                    <!-- カードフッター（配点・必須・複数回答切替・複製・削除） -->
+                    <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center space-x-2">
                             <label class="text-xs font-medium text-gray-600">配点:</label>
                             <input type="number" min="0" max="1000" value="${q.points}"
@@ -2068,7 +1772,23 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                             <span class="text-xs text-gray-500">点</span>
                         </div>
 
-                        <div class="flex items-center space-x-1">
+                        <div class="flex items-center space-x-3">
+                            ${q.type !== 'text' ? `
+                                <label class="inline-flex items-center space-x-1.5 cursor-pointer select-none border-r border-gray-200 pr-3">
+                                    <span class="text-xs font-medium text-gray-600">複数回答</span>
+                                    <input type="checkbox" ${q.type === 'checkbox' ? 'checked' : ''}
+                                        onchange="changeQuestionType(${qIndex}, this.checked ? 'checkbox' : 'radio')"
+                                        class="w-4 h-4 text-[#673ab7] rounded focus:ring-[#673ab7] cursor-pointer">
+                                </label>
+                            ` : ''}
+
+                            <label class="inline-flex items-center space-x-1.5 cursor-pointer select-none border-r border-gray-200 pr-3">
+                                <span class="text-xs font-medium text-gray-600">必須</span>
+                                <input type="checkbox" ${isRequired ? 'checked' : ''}
+                                    onchange="toggleQuestionRequired(${qIndex}, this.checked)"
+                                    class="w-4 h-4 text-[#673ab7] rounded focus:ring-[#673ab7] cursor-pointer">
+                            </label>
+
                             <button onclick="duplicateQuestion(${qIndex})" class="p-2 text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-full transition" title="問題を複製">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                             </button>
@@ -2091,17 +1811,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             quizData.questions[qIndex][field] = value;
         }
 
-        function changeQuestionType(qIndex, newType) {
-            const q = quizData.questions[qIndex];
-            q.type = newType;
-            if (newType === 'text') {
-                q.correct = [""];
-            } else {
-                if (!q.options || q.options.length === 0) {
-                    q.options = ["", ""];
-                }
-                q.correct = [0];
-            }
+        function toggleQuestionRequired(qIndex, isReq) {
+            quizData.questions[qIndex].required = isReq;
             renderCreateView();
         }
 
@@ -2156,6 +1867,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 options: ['', ''],
                 correct: [0],
                 points: 10,
+                required: true,
                 explanation: ''
             });
             resetAnswers();
@@ -2183,10 +1895,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             const currentPwd = quizData.adminPassword || "admin1234";
             const currentCheatPwd = quizData.cheatingPassword || "unlock1234";
             const currentLock = quizData.submittedLock !== false;
+            const currentNtfy = quizData.ntfyTopic || "";
             quizData = JSON.parse(JSON.stringify(sampleQuizData));
             quizData.adminPassword = currentPwd;
             quizData.cheatingPassword = currentCheatPwd;
             quizData.submittedLock = currentLock;
+            quizData.ntfyTopic = currentNtfy;
             resetAnswers();
             renderCreateView();
             showToast('サンプル問題を読み込みました', '✨');
@@ -2231,6 +1945,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             document.getElementById('setting-precautions').value = quizData.precautions !== undefined ? quizData.precautions : DEFAULT_PRECAUTIONS;
             document.getElementById('setting-submitted-lock').checked = quizData.submittedLock !== false;
+            document.getElementById('setting-ntfy-topic').value = quizData.ntfyTopic || "";
         }
 
         function clearStartTime() {
@@ -2261,6 +1976,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             quizData.precautions = document.getElementById('setting-precautions').value;
             quizData.submittedLock = document.getElementById('setting-submitted-lock').checked;
+            quizData.ntfyTopic = document.getElementById('setting-ntfy-topic').value.trim();
             if (!silent) showToast('設定を保存しました', '✅');
         }
 
@@ -2268,10 +1984,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             const currentPwd = quizData.adminPassword || "admin1234";
             const currentCheatPwd = quizData.cheatingPassword || "unlock1234";
             const currentLock = quizData.submittedLock !== false;
+            const currentNtfy = quizData.ntfyTopic || "";
             quizData = createEmptyQuizData();
             quizData.adminPassword = currentPwd;
             quizData.cheatingPassword = currentCheatPwd;
             quizData.submittedLock = currentLock;
+            quizData.ntfyTopic = currentNtfy;
             resetAnswers();
             renderSettingsView();
             showToast('すべての問題データを初期化しました', '🗑️');
@@ -2371,158 +2089,157 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         // ==========================================
         // PWA (Manifest / Service Worker / インストール) 設定
         // ==========================================
-        let deferredInstallPrompt = null;
+        // PWA (Manifest / Service Worker) 設定
+        // ==========================================
         let generatedIcon192DataUrl = '';
         let generatedIcon512DataUrl = '';
+        let generatedRoundFaviconDataUrl = '';
 
-        // Android / ChromeOS の丸型(Maskable)表示でも図柄が切れないセーフゾーン設計のPNGアイコンを生成
-        function createAppIconDataUrl(size, isCircleShape = false) {
+        function renderPwaIconDataUrl(size, isRound = false) {
             const canvas = document.createElement('canvas');
             canvas.width = size;
             canvas.height = size;
             const ctx = canvas.getContext('2d');
 
-            ctx.save();
-            if (isCircleShape) {
-                // ブラウザのファビコン用に丸型クリップ
+            // 背景描画（Webファビコンは丸型、Android/ChromeOS用Maskableアイコンは全面塗りつぶし＋セーフゾーン配置）
+            ctx.fillStyle = '#673ab7';
+            if (isRound) {
                 ctx.beginPath();
                 ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-                ctx.closePath();
-                ctx.clip();
+                ctx.fill();
+            } else {
+                ctx.fillRect(0, 0, size, size);
             }
 
-            // 背景塗りつぶし（MaskableアイコンはAndroid/ChromeOSが自動で円形マスクするため全面塗りつぶしが必須）
-            ctx.fillStyle = '#673ab7';
-            ctx.fillRect(0, 0, size, size);
+            // Android/ChromeOSの円形トリミング（セーフゾーン内側80%）でも切れないよう中央に配置
+            const s = size / 512;
+            ctx.save();
+            ctx.translate(size * 0.5, size * 0.5);
+            ctx.scale(0.84, 0.84);
+            ctx.translate(-size * 0.5, -size * 0.5);
 
-            // 中央のチェックリストアイコン描画（Maskable安全領域 80% 以内に配置）
-            const scale = size / 512;
-            ctx.scale(scale, scale);
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 30;
+            ctx.lineWidth = 30 * s;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
 
             // クリップボード本体
+            const x = 134 * s;
+            const y = 150 * s;
+            const w = 244 * s;
+            const h = 258 * s;
+            const r = 34 * s;
+
             ctx.beginPath();
-            ctx.moveTo(202, 150);
-            ctx.lineTo(168, 150);
-            ctx.arcTo(134, 150, 134, 184, 34);
-            ctx.lineTo(134, 374);
-            ctx.arcTo(134, 408, 168, 408, 34);
-            ctx.lineTo(344, 408);
-            ctx.arcTo(378, 408, 378, 374, 34);
-            ctx.lineTo(378, 184);
-            ctx.arcTo(378, 150, 344, 150, 34);
-            ctx.lineTo(310, 150);
+            ctx.moveTo(x + 68 * s, y);
+            ctx.lineTo(x + r, y);
+            ctx.quadraticCurveTo(x, y, x, y + r);
+            ctx.lineTo(x, y + h - r);
+            ctx.quadraticCurveTo(x, y + h, x + r, y + h);
+            ctx.lineTo(x + w - r, y + h);
+            ctx.quadraticCurveTo(x + w, y + h, x + w, y + h - r);
+            ctx.lineTo(x + w, y + r);
+            ctx.quadraticCurveTo(x + w, y, x + w - r, y);
+            ctx.lineTo(x + w - 68 * s, y);
             ctx.stroke();
 
-            // クリップボード上部金具
+            // クリップ上部
+            const cx = 202 * s;
+            const cy = 116 * s;
+            const cw = 108 * s;
+            const ch = 68 * s;
+            const cr = 26 * s;
             ctx.beginPath();
-            ctx.moveTo(202, 150);
-            ctx.arcTo(202, 184, 236, 184, 34);
-            ctx.lineTo(276, 184);
-            ctx.arcTo(310, 184, 310, 150, 34);
-            ctx.arcTo(310, 116, 276, 116, 34);
-            ctx.lineTo(236, 116);
-            ctx.arcTo(202, 116, 202, 150, 34);
-            ctx.closePath();
+            ctx.moveTo(cx + cr, cy);
+            ctx.lineTo(cx + cw - cr, cy);
+            ctx.quadraticCurveTo(cx + cw, cy, cx + cw, cy + cr);
+            ctx.lineTo(cx + cw, cy + ch - cr);
+            ctx.quadraticCurveTo(cx + cw, cy + ch, cx + cw - cr, cy + ch);
+            ctx.lineTo(cx + cr, cy + ch);
+            ctx.quadraticCurveTo(cx, cy + ch, cx, cy + ch - cr);
+            ctx.lineTo(cx, cy + cr);
+            ctx.quadraticCurveTo(cx, cy, cx + cr, cy);
             ctx.stroke();
 
             // チェックマーク
             ctx.beginPath();
-            ctx.moveTo(204, 306);
-            ctx.lineTo(240, 342);
-            ctx.lineTo(312, 270);
+            ctx.moveTo(202 * s, 296 * s);
+            ctx.lineTo(240 * s, 334 * s);
+            ctx.lineTo(316 * s, 258 * s);
             ctx.stroke();
 
             ctx.restore();
             return canvas.toDataURL('image/png');
         }
 
-        function getServiceWorkerScriptText() {
-            return `const CACHE_NAME = 'forms-quiz-pwa-v1';
-const ASSETS_TO_CACHE = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
-];
+        function getPwaManifestObject(useExternalIconFiles = false) {
+            const icons = useExternalIconFiles
+                ? [
+                    { src: "./icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+                    { src: "./icon-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+                    { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+                    { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+                ]
+                : [
+                    { src: generatedIcon192DataUrl, sizes: "192x192", type: "image/png", purpose: "any" },
+                    { src: generatedIcon192DataUrl, sizes: "192x192", type: "image/png", purpose: "maskable" },
+                    { src: generatedIcon512DataUrl, sizes: "512x512", type: "image/png", purpose: "any" },
+                    { src: generatedIcon512DataUrl, sizes: "512x512", type: "image/png", purpose: "maskable" }
+                ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS_TO_CACHE).catch(() => {}))
-      .then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response && response.status === 200) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request))
-  );
-});
-`;
-        }
-
-        function getManifestObject(useExternalIconFiles = false, startUrl = './') {
-            const icon192 = useExternalIconFiles ? './icon-192.png' : generatedIcon192DataUrl;
-            const icon512 = useExternalIconFiles ? './icon-512.png' : generatedIcon512DataUrl;
             return {
                 name: "Forms Quiz - テスト作成・共有アプリ",
                 short_name: "Forms Quiz",
-                description: "URLで共有できるテスト作成・共有PWAアプリ",
-                start_url: startUrl,
+                description: "URLやtest.jsonで共有できるテスト作成・回答PWAアプリ",
+                start_url: "./index.html",
                 scope: "./",
                 display: "standalone",
-                orientation: "any",
                 background_color: "#f0ebf8",
                 theme_color: "#673ab7",
-                icons: [
-                    {
-                        src: icon192,
-                        sizes: "192x192",
-                        type: "image/png",
-                        purpose: "any"
-                    },
-                    {
-                        src: icon192,
-                        sizes: "192x192",
-                        type: "image/png",
-                        purpose: "maskable"
-                    },
-                    {
-                        src: icon512,
-                        sizes: "512x512",
-                        type: "image/png",
-                        purpose: "any"
-                    },
-                    {
-                        src: icon512,
-                        sizes: "512x512",
-                        type: "image/png",
-                        purpose: "maskable"
-                    }
-                ]
+                orientation: "any",
+                icons
             };
+        }
+
+        function getServiceWorkerScriptText() {
+            return `const CACHE_NAME = 'forms-quiz-pwa-v1';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+    );
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches.keys().then((keys) => Promise.all(
+            keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        ))
+    );
+    self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+    if (event.request.method !== 'GET') return;
+    const url = new URL(event.request.url);
+    if (url.pathname.endsWith('.json') && !url.pathname.endsWith('manifest.json')) {
+        event.respondWith(
+            fetch(event.request).catch(() => caches.match(event.request))
+        );
+        return;
+    }
+    event.respondWith(
+        fetch(event.request)
+            .then((response) => {
+                const clone = response.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+                return response;
+            })
+            .catch(() => caches.match(event.request))
+    );
+});`;
         }
 
         function triggerFileDownload(blob, filename) {
@@ -2536,92 +2253,77 @@ self.addEventListener('fetch', (event) => {
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
+        function downloadPwaHtml() {
+            const docClone = document.documentElement.cloneNode(true);
+            const manifestLink = docClone.querySelector('#pwa-manifest');
+            if (manifestLink) manifestLink.setAttribute('href', './manifest.json');
+            const faviconLink = docClone.querySelector('#pwa-favicon');
+            if (faviconLink) faviconLink.setAttribute('href', './icon-192.png');
+            const appleLink = docClone.querySelector('#pwa-apple-icon');
+            if (appleLink) appleLink.setAttribute('href', './icon-512.png');
+
+            const htmlStr = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            triggerFileDownload(new Blob([htmlStr], { type: 'text/html;charset=utf-8' }), 'index.html');
+            showToast('index.html をダウンロードしました', '📄');
+        }
+
         function downloadPwaManifest() {
-            const manifestJson = JSON.stringify(getManifestObject(true, './index.html'), null, 2);
-            const blob = new Blob([manifestJson], { type: 'application/manifest+json' });
-            triggerFileDownload(blob, 'manifest.json');
-            showToast('manifest.json をダウンロードしました', '📄');
+            const jsonStr = JSON.stringify(getPwaManifestObject(true), null, 2);
+            triggerFileDownload(new Blob([jsonStr], { type: 'application/manifest+json;charset=utf-8' }), 'manifest.json');
+            showToast('manifest.json をダウンロードしました', '📋');
         }
 
         function downloadPwaSw() {
-            const blob = new Blob([getServiceWorkerScriptText()], { type: 'application/javascript' });
-            triggerFileDownload(blob, 'sw.js');
+            triggerFileDownload(new Blob([getServiceWorkerScriptText()], { type: 'application/javascript;charset=utf-8' }), 'sw.js');
             showToast('sw.js をダウンロードしました', '⚙️');
         }
 
+        function dataUrlToBlob(dataUrl) {
+            const parts = dataUrl.split(',');
+            const mime = parts[0].match(/:(.*?);/)[1];
+            const binary = atob(parts[1]);
+            const len = binary.length;
+            const u8 = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                u8[i] = binary.charCodeAt(i);
+            }
+            return new Blob([u8], { type: mime });
+        }
+
         function downloadPwaIcons() {
-            const icon192 = generatedIcon192DataUrl || createAppIconDataUrl(192, false);
-            const icon512 = generatedIcon512DataUrl || createAppIconDataUrl(512, false);
+            if (!generatedIcon192DataUrl) generatedIcon192DataUrl = renderPwaIconDataUrl(192, false);
+            if (!generatedIcon512DataUrl) generatedIcon512DataUrl = renderPwaIconDataUrl(512, false);
 
-            const dataUrlToBlob = (dataUrl) => {
-                const parts = dataUrl.split(',');
-                const byteString = atob(parts[1]);
-                const ab = new ArrayBuffer(byteString.length);
-                const ia = new Uint8Array(ab);
-                for (let i = 0; i < byteString.length; i++) {
-                    ia[i] = byteString.charCodeAt(i);
-                }
-                return new Blob([ab], { type: 'image/png' });
-            };
-
-            triggerFileDownload(dataUrlToBlob(icon192), 'icon-192.png');
+            triggerFileDownload(dataUrlToBlob(generatedIcon192DataUrl), 'icon-192.png');
             setTimeout(() => {
-                triggerFileDownload(dataUrlToBlob(icon512), 'icon-512.png');
+                triggerFileDownload(dataUrlToBlob(generatedIcon512DataUrl), 'icon-512.png');
             }, 300);
-            showToast('アプリアイコン (icon-192.png / icon-512.png) をダウンロードしました', '🖼️');
+            showToast('icon-192.png と icon-512.png をダウンロードしました', '🖼️');
         }
 
-        function downloadPwaHtml() {
-            // 現在のDOMから本番配信用のクリーンなHTML（manifest.json と sw.js 参照版）を生成
-            const cloneDoc = document.documentElement.cloneNode(true);
-            const manifestEl = cloneDoc.querySelector('#pwa-manifest');
-            if (manifestEl) {
-                manifestEl.setAttribute('href', './manifest.json');
-            }
-            const faviconEl = cloneDoc.querySelector('#pwa-favicon');
-            if (faviconEl) {
-                faviconEl.setAttribute('href', './icon-192.png');
-            }
-            const appleIconEl = cloneDoc.querySelector('#pwa-apple-icon');
-            if (appleIconEl) {
-                appleIconEl.setAttribute('href', './icon-512.png');
-            }
-            const htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
-            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-            triggerFileDownload(blob, 'index.html');
-            showToast('index.html をダウンロードしました', '🌐');
-        }
-
-        (function setupPWA() {
+        (function initPwa() {
             try {
-                // Webブラウザのタブでも丸型アイコンが綺麗に表示されるようPNG生成して設定
-                const browserCircleIcon = createAppIconDataUrl(192, true);
-                generatedIcon192DataUrl = createAppIconDataUrl(192, false);
-                generatedIcon512DataUrl = createAppIconDataUrl(512, false);
+                generatedRoundFaviconDataUrl = renderPwaIconDataUrl(192, true);
+                generatedIcon192DataUrl = renderPwaIconDataUrl(192, false);
+                generatedIcon512DataUrl = renderPwaIconDataUrl(512, false);
 
-                const faviconLink = document.getElementById('pwa-favicon');
-                if (faviconLink) {
-                    faviconLink.setAttribute('href', browserCircleIcon);
+                const faviconEl = document.getElementById('pwa-favicon');
+                if (faviconEl && generatedRoundFaviconDataUrl) {
+                    faviconEl.href = generatedRoundFaviconDataUrl;
                 }
-                const appleIconLink = document.getElementById('pwa-apple-icon');
-                if (appleIconLink) {
-                    appleIconLink.setAttribute('href', generatedIcon512DataUrl);
+                const appleEl = document.getElementById('pwa-apple-icon');
+                if (appleEl && generatedIcon512DataUrl) {
+                    appleEl.href = generatedIcon512DataUrl;
                 }
 
-                const isHttpProtocol = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-                const startUrl = isHttpProtocol ? window.location.href.split('#')[0] : './';
-                const manifestData = getManifestObject(false, startUrl);
-
-                const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+                const manifestBlob = new Blob([JSON.stringify(getPwaManifestObject(false))], { type: 'application/manifest+json' });
                 const manifestUrl = URL.createObjectURL(manifestBlob);
-                const manifestLink = document.getElementById('pwa-manifest');
-                if (manifestLink) {
-                    manifestLink.setAttribute('href', manifestUrl);
+                const manifestEl = document.getElementById('pwa-manifest');
+                if (manifestEl) {
+                    manifestEl.href = manifestUrl;
                 }
 
-                // Service Worker 登録（http/https環境で有効化）
-                if ('serviceWorker' in navigator && isHttpProtocol) {
-                    // 外部 sw.js が存在する場合は優先し、単一HTML運用の場合はインラインSWをフォールバック登録
+                if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
                     navigator.serviceWorker.register('./sw.js').catch(() => {
                         const swBlob = new Blob([getServiceWorkerScriptText()], { type: 'application/javascript' });
                         const swUrl = URL.createObjectURL(swBlob);
@@ -2632,34 +2334,6 @@ self.addEventListener('fetch', (event) => {
                 // プレビュー環境などの制限時は無視
             }
         })();
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredInstallPrompt = e;
-            const installBtn = document.getElementById('pwa-install-btn');
-            if (installBtn) {
-                installBtn.classList.remove('hidden');
-            }
-        });
-
-        window.addEventListener('appinstalled', () => {
-            deferredInstallPrompt = null;
-            const installBtn = document.getElementById('pwa-install-btn');
-            if (installBtn) {
-                installBtn.classList.add('hidden');
-            }
-            showToast('アプリが端末にインストールされました！', '📲');
-        });
-
-        async function installPWA() {
-            if (!deferredInstallPrompt) return;
-            deferredInstallPrompt.prompt();
-            const { outcome } = await deferredInstallPrompt.userChoice;
-            if (outcome === 'accepted') {
-                deferredInstallPrompt = null;
-                document.getElementById('pwa-install-btn').classList.add('hidden');
-            }
-        }
     </script>
-
-</body></html>
+</body>
+</html>
