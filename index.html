@@ -877,7 +877,10 @@
         }
 
         function getSubmissionStorageKey() {
-            const keySource = currentQuizHashKey || (quizData.title + '_' + quizData.questions.map(q => q.id).join('_'));
+            const stableQuestionsSig = (quizData.questions || [])
+                .map(q => `${q.type}:${q.text || ''}:${(q.options || []).join('|')}`)
+                .join(';;');
+            const keySource = currentQuizHashKey || `${quizData.title || ''}__${stableQuestionsSig}`;
             let hash = 0;
             for (let i = 0; i < keySource.length; i++) {
                 hash = ((hash << 5) - hash) + keySource.charCodeAt(i);
@@ -946,23 +949,29 @@
             setTimeout(() => document.getElementById('cheating-unlock-input').focus(), 50);
         }
 
-        // ntfy.sh プッシュ通知送信ヘルパー
-        async function sendNtfyNotification(title, message, priority = 'default', tags = 'memo') {
+        // ntfy.sh プッシュ通知送信ヘルパー（日本語・絵文字がそのまま表示されるJSON形式で送信）
+        async function sendNtfyNotification(title, message, priority = 3, tags = ['memo']) {
             const topic = (quizData.ntfyTopic || '').trim();
             if (!topic) return false;
 
             const quizTitle = quizData.title || '無題のテスト';
             const fullMessage = `【${quizTitle}】\n${message}`;
+            const priorityNum = priority === 'high' ? 4 : (typeof priority === 'number' ? priority : 3);
+            const tagsArr = Array.isArray(tags) ? tags : String(tags).split(',').map(s => s.trim()).filter(Boolean);
 
             try {
-                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+                const res = await fetch('https://ntfy.sh', {
                     method: 'POST',
                     headers: {
-                        'Title': encodeURIComponent(title),
-                        'Priority': priority,
-                        'Tags': tags
+                        'Content-Type': 'application/json; charset=utf-8'
                     },
-                    body: fullMessage
+                    body: JSON.stringify({
+                        topic: topic,
+                        title: title,
+                        message: fullMessage,
+                        priority: priorityNum,
+                        tags: tagsArr
+                    })
                 });
                 return res.ok;
             } catch (e) {
@@ -982,8 +991,8 @@
             const ok = await sendNtfyNotification(
                 '✅ Forms Quiz テスト通知',
                 `トピック「${topicInput}」との連携テストに成功しました！`,
-                'default',
-                'white_check_mark,bell'
+                3,
+                ['white_check_mark', 'bell']
             );
             if (ok) {
                 showToast(`ntfy (${topicInput}) にテスト通知を送信しました！`, '🔔');
