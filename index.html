@@ -610,7 +610,7 @@
     </div>
 
     <!-- トースト通知（メッセージボックス） -->
-    <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+    <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-[120] transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
         <div class="bg-gray-900 text-white text-sm px-5 py-3 rounded-lg shadow-lg flex items-center space-x-2">
             <span id="toast-icon">✅</span>
             <span id="toast-message">通知メッセージ</span>
@@ -948,8 +948,7 @@
             document.getElementById('cheating-lock-modal').classList.remove('hidden');
             setTimeout(() => document.getElementById('cheating-unlock-input').focus(), 50);
         }
-
-        // ntfy.sh プッシュ通知送信ヘルパー（日本語・絵文字がそのまま表示されるJSON形式で送信）
+        // ntfy.sh プッシュ通知送信ヘルパー（全画面切替時・画面離脱時でも確実に届く keepalive & text/plain 形式）
         async function sendNtfyNotification(title, message, priority = 3, tags = ['memo']) {
             const topic = (quizData.ntfyTopic || '').trim();
             if (!topic) return false;
@@ -962,8 +961,9 @@
             try {
                 const res = await fetch('https://ntfy.sh', {
                     method: 'POST',
+                    keepalive: true,
                     headers: {
-                        'Content-Type': 'application/json; charset=utf-8'
+                        'Content-Type': 'text/plain; charset=utf-8'
                     },
                     body: JSON.stringify({
                         topic: topic,
