@@ -425,6 +425,9 @@
                                     <button id="btn-create-peer-room" type="button" onclick="createTeacherPeerRoom()" class="px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold rounded-lg shadow-xs transition">
                                         配信部屋を作る（PeerJS）
                                     </button>
+                                    <button id="btn-sync-peer-settings" type="button" onclick="broadcastSettingsToAllStudents()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-lg shadow-xs transition">
+                                        設定を全員に反映
+                                    </button>
                                     <button id="btn-close-peer-room" type="button" onclick="closeTeacherPeerRoom()" class="hidden px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs sm:text-sm font-bold rounded-lg transition">
                                         配信終了
                                     </button>
@@ -942,11 +945,92 @@
             showToast('ライブ配信部屋を終了しました');
         }
 
+        function broadcastSettingsToAllStudents() {
+            if (currentMode === 'edit') updateQuizMeta();
+            saveSettingsFromUI();
+
+            if (!teacherRoomCode) {
+                showToast('先に「配信部屋を作る（PeerJS）」を押して部屋を作成してください', 'error');
+                return;
+            }
+
+            let sentCount = 0;
+            Object.values(teacherStudentConns).forEach(entry => {
+                if (entry && entry.conn && entry.conn.open) {
+                    try {
+                        entry.conn.send({
+                            type: 'SETTINGS_UPDATE',
+                            payload: quizData
+                        });
+                        sentCount++;
+                    } catch (e) {}
+                }
+            });
+
+            if (teacherLocalChannel) {
+                try {
+                    teacherLocalChannel.postMessage({
+                        type: 'SETTINGS_UPDATE',
+                        payload: quizData
+                    });
+                    sentCount++;
+                } catch (e) {}
+            }
+
+            try {
+                localStorage.setItem(LOCAL_ROOM_STORAGE_PREFIX + teacherRoomCode, JSON.stringify({
+                    updatedAt: Date.now(),
+                    quizData: quizData
+                }));
+            } catch (e) {}
+
+            showToast('最新の設定・問題データを接続中の全員にリアルタイム反映しました', 'success');
+        }
+
+        function applyRealtimeSettingsUpdateFromTeacher(newPayload) {
+            if (!newPayload || typeof newPayload !== 'object') return;
+            const prevTopic = quizData.ntfyTopic || '';
+            const defaults = createEmptyQuizData();
+
+            quizData.title = newPayload.title !== undefined ? newPayload.title : defaults.title;
+            quizData.description = newPayload.description !== undefined ? newPayload.description : defaults.description;
+            quizData.adminPassword = newPayload.adminPassword !== undefined ? newPayload.adminPassword : defaults.adminPassword;
+            quizData.cheatingPassword = newPayload.cheatingPassword !== undefined ? newPayload.cheatingPassword : defaults.cheatingPassword;
+            quizData.lockAfterSubmit = newPayload.lockAfterSubmit !== undefined ? Boolean(newPayload.lockAfterSubmit) : defaults.lockAfterSubmit;
+            quizData.startDateTime = newPayload.startDateTime !== undefined ? newPayload.startDateTime : defaults.startDateTime;
+            quizData.minSubmitMinutes = newPayload.minSubmitMinutes !== undefined ? Number(newPayload.minSubmitMinutes) || 0 : defaults.minSubmitMinutes;
+            quizData.ntfyTopic = newPayload.ntfyTopic !== undefined ? newPayload.ntfyTopic : prevTopic;
+            quizData.preNotice = newPayload.preNotice !== undefined ? newPayload.preNotice : defaults.preNotice;
+
+            if (Array.isArray(newPayload.questions)) {
+                quizData.questions = newPayload.questions.map((q, idx) => ({
+                    id: q.id || ('q_' + Date.now() + '_' + idx),
+                    type: q.type || 'radio',
+                    title: q.title || '',
+                    required: Boolean(q.required),
+                    points: Number(q.points) || 0,
+                    options: Array.isArray(q.options) ? q.options : [],
+                    correctAnswers: Array.isArray(q.correctAnswers) ? q.correctAnswers : [],
+                    explanation: q.explanation || ''
+                }));
+            }
+
+            persistQuizStateToStorage();
+
+            // 回答途中でない場合は現在入力中の名前・回答状態を保持したまま画面をリアルタイム再描画
+            if (!isAdminMode && currentMode === 'answer') {
+                const nameEl = document.getElementById('ans-respondent-name');
+                if (nameEl) respondentName = nameEl.value;
+                renderAnswerView();
+            }
+            showToast('先生によって最新の設定がリアルタイム反映されました', 'info');
+        }
+
         function remoteUnlockStudent(peerId) {
             const entry = teacherStudentConns[peerId];
             if (!entry) return;
             try {
-                if (entry.conn) {
+                if (entry.conn && entry.conn.open) {
                     entry.conn.send({ type: 'REMOTE_UNLOCK' });
                 }
                 if (teacherLocalChannel) {
@@ -1001,6 +1085,8 @@
                         if (err) err.classList.add('hidden');
                         requestFullscreenSafely();
                         showToast('先生によってロックが遠隔解除されました', 'success');
+                    } else if (msg.type === 'SETTINGS_UPDATE' && msg.payload) {
+                        applyRealtimeSettingsUpdateFromTeacher(msg.payload);
                     }
                 };
                 studentLocalChannel.postMessage({
@@ -1092,6 +1178,8 @@
                                 requestFullscreenSafely();
                                 showToast('先生によってロックが遠隔解除されました', 'success');
                             }
+                        } else if (msg.type === 'SETTINGS_UPDATE' && msg.payload) {
+                            applyRealtimeSettingsUpdateFromTeacher(msg.payload);
                         }
                     });
                     conn.on('error', () => {
