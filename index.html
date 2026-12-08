@@ -123,7 +123,7 @@
     </header>
 
     <!-- メインコンテンツエリア -->
-    <main class="flex-grow max-w-3xl w-full mx-auto px-4 py-6 sm:py-8">
+    <main id="main-container" class="flex-grow max-w-3xl w-full mx-auto px-4 py-6 sm:py-8">
 
         <!-- ========================================== -->
         <!-- 1. 回答者画面 (初期表示)                   -->
@@ -176,6 +176,13 @@
                     </div>
 
                     <div class="flex flex-col sm:flex-row items-center justify-end gap-2.5 pt-2">
+                        <label class="w-full sm:w-auto sm:mr-auto px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-medium text-xs sm:text-sm rounded-lg transition flex items-center justify-center space-x-1.5 cursor-pointer">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                            <span>.jsonファイルをアップロード</span>
+                            <input type="file" accept=".json,application/json" onchange="uploadTestJsonFromGate(event)" class="hidden">
+                        </label>
                         <button type="button" onclick="closeNtfyGateScreen()" class="w-full sm:w-auto px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-sm rounded-lg transition">
                             閉じる
                         </button>
@@ -262,9 +269,26 @@
                 <!-- JSで動的に問題カードを生成 -->
             </div>
 
+            <!-- ページネーション操作エリア（10問ごとにページ切り替え） -->
+            <div id="ans-pagination" class="hidden g-card p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <button type="button" id="ans-prev-page-btn" onclick="prevAnswerPage()" class="w-full sm:w-auto px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 font-medium text-sm rounded-md transition flex items-center justify-center space-x-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                    <span>前のページ</span>
+                </button>
+
+                <button type="button" id="ans-next-page-btn" onclick="nextAnswerPage()" class="w-full sm:w-auto px-5 py-2 bg-[#673ab7] hover:bg-[#5e35b1] text-white font-medium text-sm rounded-md shadow-sm transition flex items-center justify-center space-x-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                    <span>次のページ</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
+            </div>
+
             <!-- 送信・クリアボタン -->
             <div id="ans-actions" class="flex items-center justify-between pt-2 pb-8">
-                <button onclick="submitQuiz()" class="px-6 py-2.5 bg-[#673ab7] hover:bg-[#5e35b1] text-white font-medium rounded-md shadow-sm transition duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#673ab7]">
+                <button id="ans-submit-btn" onclick="submitQuiz()" class="px-6 py-2.5 bg-[#673ab7] hover:bg-[#5e35b1] text-white font-medium rounded-md shadow-sm transition duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#673ab7]">
                     送信して採点する
                 </button>
                 <button onclick="resetAnswers()" class="text-sm font-medium text-[#673ab7] hover:bg-purple-100/50 px-3 py-2 rounded-md transition">
@@ -297,6 +321,10 @@
                     </label>
                     <button onclick="loadSampleQuiz()" class="px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-md border border-gray-200 transition">
                         サンプル読込
+                    </button>
+                    <button onclick="createNewQuiz()" class="px-3 py-2 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-md border border-red-200 transition flex items-center space-x-1" title="URLと問題データをリセットして新規作成">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        <span>新規作成</span>
                     </button>
                     <button onclick="generateShareUrl()" class="px-4 py-2 bg-[#673ab7] hover:bg-[#5e35b1] text-white text-sm font-medium rounded-md shadow-sm transition flex items-center space-x-1.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -338,97 +366,149 @@
         <!-- 3. 設定画面（管理者モード専用）            -->
         <!-- ========================================== -->
         <section id="view-settings" class="hidden space-y-4 pb-16">
-            <div class="g-card g-header-border p-6 sm:p-8 space-y-6">
-                <div>
+            <div class="g-card g-header-border overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-gray-200">
                     <h2 class="text-xl sm:text-2xl font-bold text-gray-900">テスト・管理者設定</h2>
-                    <p class="text-sm text-gray-500 mt-1">管理者パスワードやテストの動作設定を変更できます。変更内容は「共有URLを作成」で発行するURLにも保存されます。</p>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1">左の項目を選択すると、右側に詳細設定が表示されます。変更内容は共有URLやtest.jsonにも保存されます。</p>
                 </div>
 
-                <!-- 管理者パスワード設定 -->
-                <div class="pt-4 border-t border-gray-200 space-y-3">
-                    <label class="block text-sm font-bold text-gray-800">管理者パスワード</label>
-                    <p class="text-xs text-gray-500">「管理者はこちら」ボタンから管理者モードへ入る際に必要なパスワードです（初期値: <code class="bg-gray-100 px-1.5 py-0.5 rounded text-gray-800">admin1234</code>）。</p>
-                    <div class="flex flex-col sm:flex-row gap-3 max-w-md">
-                        <input type="text" id="setting-admin-password" placeholder="新しいパスワードを入力" class="flex-grow border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#673ab7]">
-                        <button onclick="saveSettings()" class="px-4 py-2 bg-[#673ab7] hover:bg-[#5e35b1] text-white text-sm font-medium rounded-lg transition shadow-sm shrink-0">
-                            設定を保存
+                <!-- 左：項目リスト / 右：詳細パネル -->
+                <div class="flex flex-col md:flex-row min-h-[380px]">
+                    <!-- 左側メニュー -->
+                    <nav class="w-full md:w-60 shrink-0 bg-gray-50/80 border-b md:border-b-0 md:border-r border-gray-200 p-3 flex md:flex-col gap-1.5 overflow-x-auto">
+                        <button type="button" id="settings-nav-security" onclick="selectSettingsTab('security')"
+                            class="settings-nav-btn text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center space-x-2 shrink-0 bg-purple-100 text-[#673ab7]">
+                            <span>パスワード・ロック設定</span>
                         </button>
-                    </div>
-                </div>
-
-                <!-- 不正行為解除用パスワード設定 -->
-                <div class="pt-4 border-t border-gray-200 space-y-3">
-                    <div class="flex items-center space-x-2">
-                        <label class="block text-sm font-bold text-gray-800">不正行為解除用パスワード</label>
-                        <span class="px-2 py-0.5 text-[10px] font-bold bg-red-100 text-red-700 rounded-full">回答者専用</span>
-                    </div>
-                    <p class="text-xs text-gray-500">回答者がテスト開始後に全画面を解除したり別タブ・別アプリへ移動（離脱）した場合に画面をロックし、再開するために必要なパスワードです（初期値: <code class="bg-gray-100 px-1.5 py-0.5 rounded text-gray-800">unlock1234</code>）。</p>
-                    <div class="flex flex-col sm:flex-row gap-3 max-w-md">
-                        <input type="text" id="setting-cheating-password" placeholder="不正行為解除用パスワードを入力" class="flex-grow border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#673ab7]">
-                        <button onclick="saveSettings()" class="px-4 py-2 bg-[#673ab7] hover:bg-[#5e35b1] text-white text-sm font-medium rounded-lg transition shadow-sm shrink-0">
-                            設定を保存
+                        <button type="button" id="settings-nav-time" onclick="selectSettingsTab('time')"
+                            class="settings-nav-btn text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 transition flex items-center space-x-2 shrink-0">
+                            <span>開始時刻・送信禁止時間</span>
                         </button>
-                    </div>
-                </div>
+                        <button type="button" id="settings-nav-ntfy" onclick="selectSettingsTab('ntfy')"
+                            class="settings-nav-btn text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 transition flex items-center space-x-2 shrink-0">
+                            <span>ntfy プッシュ通知連携</span>
+                        </button>
+                        <button type="button" id="settings-nav-precautions" onclick="selectSettingsTab('precautions')"
+                            class="settings-nav-btn text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 transition flex items-center space-x-2 shrink-0">
+                            <span>テスト開始前の注意事項</span>
+                        </button>
+                        <button type="button" id="settings-nav-reset" onclick="selectSettingsTab('reset')"
+                            class="settings-nav-btn text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-red-600 hover:bg-red-50 transition flex items-center space-x-2 shrink-0 md:mt-auto">
+                            <span>データ初期化</span>
+                        </button>
+                    </nav>
 
-                <!-- テスト開始前の注意事項・開始時刻設定 -->
-                <div class="pt-4 border-t border-gray-200 space-y-4">
-                    <div>
-                        <label class="block text-sm font-bold text-gray-800 mb-1">テスト開始時刻の指定（任意）</label>
-                        <p class="text-xs text-gray-500 mb-2">指定した時刻になるまで回答者は「テストを開始する」ボタンを押せなくなります（空欄の場合はいつでも開始可能）。</p>
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-md">
-                            <span id="setting-start-date-display" class="px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 shrink-0 text-center"></span>
-                            <input type="time" id="setting-start-time" onchange="saveSettings(true)" class="flex-grow border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:border-[#673ab7]">
-                            <button type="button" onclick="clearStartTime()" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-medium rounded-lg transition shrink-0">
-                                指定をクリア
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- ntfy プッシュ通知連携設定 -->
-                    <div class="pt-2 space-y-2">
-                        <div class="flex items-center space-x-2">
-                            <label class="block text-sm font-bold text-gray-800">ntfy プッシュ通知連携（トピック名・合言葉）</label>
-                            <span class="px-2 py-0.5 text-[10px] font-bold bg-purple-100 text-[#673ab7] rounded-full">リアルタイム通知</span>
-                        </div>
-                        <p class="text-xs text-gray-500">スマホやPCの「ntfy」アプリで購読しているトピック名（合言葉）を入力すると、テスト開始・提出完了・画面離脱やコピー/貼り付け等の不正検知時にプッシュ通知が届きます（空欄で無効）。</p>
-                        <div class="flex flex-col sm:flex-row gap-2 max-w-lg">
-                            <input type="text" id="setting-ntfy-topic" oninput="saveSettings(true)" placeholder="例: my-secret-quiz-2026" class="flex-grow border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#673ab7]">
-                            <button type="button" onclick="sendTestNtfyNotification()" class="px-3.5 py-2 bg-purple-50 hover:bg-purple-100 text-[#673ab7] border border-purple-200 text-xs font-bold rounded-lg transition shrink-0">
-                                テスト通知を送信
-                            </button>
-                            <button type="button" onclick="saveSettings()" class="px-4 py-2 bg-[#673ab7] hover:bg-[#5e35b1] text-white text-xs sm:text-sm font-medium rounded-lg transition shadow-sm shrink-0">
-                                設定を保存
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="pt-2">
-                        <label class="flex items-center justify-between p-3.5 rounded-lg bg-gray-50 border border-gray-200 cursor-pointer">
-                            <div class="pr-4">
-                                <span class="text-sm font-bold text-gray-800 block">回答済みロック（再回答・再読み込み防止）</span>
-                                <span class="text-xs text-gray-500">ONにすると、回答者画面の人が一度送信した後に再度アクセスや再読み込みをした場合、「このテストはすでに回答済みです」と表示して問題を見られないようにします。</span>
+                    <!-- 右側詳細エリア -->
+                    <div class="flex-grow p-5 sm:p-7">
+                        <!-- 1. パスワード・ロック設定 -->
+                        <div id="settings-panel-security" class="settings-panel space-y-6">
+                            <div class="space-y-2.5">
+                                <label class="block text-sm font-bold text-gray-800">管理者パスワード</label>
+                                <p class="text-xs text-gray-500">「管理者はこちら」ボタンから管理者モードへ入る際に必要なパスワードです（初期値: <code class="bg-gray-100 px-1.5 py-0.5 rounded text-gray-800">admin1234</code>）。</p>
+                                <div class="flex flex-col sm:flex-row gap-2.5 max-w-md">
+                                    <input type="text" id="setting-admin-password" placeholder="新しいパスワードを入力" class="flex-grow border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#673ab7]">
+                                    <button onclick="saveSettings()" class="px-4 py-2 bg-[#673ab7] hover:bg-[#5e35b1] text-white text-sm font-medium rounded-lg transition shadow-sm shrink-0">
+                                        設定を保存
+                                    </button>
+                                </div>
                             </div>
-                            <input type="checkbox" id="setting-submitted-lock" onchange="saveSettings(true)" class="w-5 h-5 text-[#673ab7] rounded focus:ring-[#673ab7] shrink-0">
-                        </label>
-                    </div>
 
-                    <div>
-                        <label class="block text-sm font-bold text-gray-800 mb-1">テスト開始前の注意事項</label>
-                        <p class="text-xs text-gray-500 mb-2">回答者が「テストを開始する」ボタンを押す前の画面に表示される注意事項です。</p>
-                        <textarea id="setting-precautions" rows="4" oninput="saveSettings(true)" placeholder="注意事項を入力してください" class="w-full border border-gray-300 rounded-lg p-3 text-xs sm:text-sm text-gray-700 focus:outline-none focus:border-[#673ab7]"></textarea>
-                    </div>
-                </div>
+                            <div class="pt-5 border-t border-gray-200 space-y-2.5">
+                                <div class="flex items-center space-x-2">
+                                    <label class="block text-sm font-bold text-gray-800">不正行為解除用パスワード</label>
+                                    <span class="px-2 py-0.5 text-[10px] font-bold bg-red-100 text-red-700 rounded-full">回答者専用</span>
+                                </div>
+                                <p class="text-xs text-gray-500">回答者がテスト開始後に全画面解除・画面離脱・コピー/貼り付け等を行った際のロック解除用パスワードです（初期値: <code class="bg-gray-100 px-1.5 py-0.5 rounded text-gray-800">unlock1234</code>）。</p>
+                                <div class="flex flex-col sm:flex-row gap-2.5 max-w-md">
+                                    <input type="text" id="setting-cheating-password" placeholder="不正行為解除用パスワードを入力" class="flex-grow border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#673ab7]">
+                                    <button onclick="saveSettings()" class="px-4 py-2 bg-[#673ab7] hover:bg-[#5e35b1] text-white text-sm font-medium rounded-lg transition shadow-sm shrink-0">
+                                        設定を保存
+                                    </button>
+                                </div>
+                            </div>
 
-                <!-- データ初期化 -->
-                <div class="pt-4 border-t border-gray-200 flex items-center justify-between">
-                    <div>
-                        <span class="text-sm font-bold text-red-600 block">テスト内容のリセット</span>
-                        <span class="text-xs text-gray-500">現在のタイトル・問題データをすべて消去し、空白の1枚目の状態に戻します。</span>
+                            <div class="pt-5 border-t border-gray-200">
+                                <label class="flex items-center justify-between p-4 rounded-lg bg-gray-50 border border-gray-200 cursor-pointer">
+                                    <div class="pr-4">
+                                        <span class="text-sm font-bold text-gray-800 block">回答済みロック（再回答・再読み込み防止）</span>
+                                        <span class="text-xs text-gray-500 mt-0.5 block">ONにすると、回答者が一度送信した後に再読み込みや再アクセスをしても「このテストはすでに回答済みです」と表示して問題を見られないようにします。</span>
+                                    </div>
+                                    <input type="checkbox" id="setting-submitted-lock" onchange="saveSettings(true)" class="w-5 h-5 text-[#673ab7] rounded focus:ring-[#673ab7] shrink-0">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 2. 開始時刻・送信禁止時間 -->
+                        <div id="settings-panel-time" class="settings-panel hidden space-y-6">
+                            <div class="space-y-2.5">
+                                <label class="block text-sm font-bold text-gray-800">テスト開始時刻の指定（任意）</label>
+                                <p class="text-xs text-gray-500">指定した時刻になるまで回答者は「テストを開始する」ボタンを押せなくなります（空欄の場合はいつでも開始可能）。</p>
+                                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-md">
+                                    <span id="setting-start-date-display" class="px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 shrink-0 text-center"></span>
+                                    <input type="time" id="setting-start-time" onchange="saveSettings(true)" class="flex-grow border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:border-[#673ab7]">
+                                    <button type="button" onclick="clearStartTime()" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-medium rounded-lg transition shrink-0">
+                                        指定をクリア
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="pt-5 border-t border-gray-200 space-y-2.5">
+                                <label for="setting-min-submit-minutes" class="block text-sm font-bold text-gray-800">送信禁止時間（テスト開始後何分まで送信不可にするか）</label>
+                                <p class="text-xs text-gray-500">テストを開始してから選択した分数が経過するまで「送信して採点する」ボタンを押せなくなります（残り時間は画面に表示されず裏側でカウントされます）。</p>
+                                <select id="setting-min-submit-minutes" onchange="saveSettings(true)" class="w-full max-w-xs border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white focus:outline-none focus:border-[#673ab7]">
+                                    <option value="0">制限なし（すぐ送信可能）</option>
+                                    <option value="5">5分</option>
+                                    <option value="10">10分</option>
+                                    <option value="20">20分</option>
+                                    <option value="30">30分</option>
+                                    <option value="40">40分</option>
+                                    <option value="45">45分</option>
+                                    <option value="50">50分</option>
+                                    <option value="60">60分</option>
+                                    <option value="70">70分</option>
+                                    <option value="80">80分</option>
+                                    <option value="90">90分</option>
+                                    <option value="100">100分</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 3. ntfy プッシュ通知連携 -->
+                        <div id="settings-panel-ntfy" class="settings-panel hidden space-y-4">
+                            <div class="flex items-center space-x-2">
+                                <label class="block text-sm font-bold text-gray-800">ntfy プッシュ通知連携（トピック名・合言葉）</label>
+                                <span class="px-2 py-0.5 text-[10px] font-bold bg-purple-100 text-[#673ab7] rounded-full">リアルタイム通知</span>
+                            </div>
+                            <p class="text-xs text-gray-500 leading-relaxed">スマホやPCの「ntfy」アプリで購読しているトピック名（合言葉）を入力すると、テスト開始・提出完了・画面離脱やコピー/貼り付け等の不正検知時にプッシュ通知が届きます（空欄で無効）。</p>
+                            <div class="flex flex-col sm:flex-row gap-2 max-w-lg pt-1">
+                                <input type="text" id="setting-ntfy-topic" oninput="saveSettings(true)" placeholder="例: my-secret-quiz-2026" class="flex-grow border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#673ab7]">
+                                <button type="button" onclick="sendTestNtfyNotification()" class="px-3.5 py-2 bg-purple-50 hover:bg-purple-100 text-[#673ab7] border border-purple-200 text-xs font-bold rounded-lg transition shrink-0">
+                                    テスト通知を送信
+                                </button>
+                                <button type="button" onclick="saveSettings()" class="px-4 py-2 bg-[#673ab7] hover:bg-[#5e35b1] text-white text-xs sm:text-sm font-medium rounded-lg transition shadow-sm shrink-0">
+                                    設定を保存
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4. テスト開始前の注意事項 -->
+                        <div id="settings-panel-precautions" class="settings-panel hidden space-y-3">
+                            <label class="block text-sm font-bold text-gray-800">テスト開始前の注意事項</label>
+                            <p class="text-xs text-gray-500">回答者が「テストを開始する」ボタンを押す前の画面に表示される注意事項です。</p>
+                            <textarea id="setting-precautions" rows="7" oninput="saveSettings(true)" placeholder="注意事項を入力してください" class="w-full border border-gray-300 rounded-lg p-3 text-xs sm:text-sm text-gray-700 focus:outline-none focus:border-[#673ab7]"></textarea>
+                        </div>
+
+                        <!-- 5. データ初期化 -->
+                        <div id="settings-panel-reset" class="settings-panel hidden space-y-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-red-600">テスト内容のリセット</h3>
+                                <p class="text-xs text-gray-500 mt-1">現在のタイトル・説明文・すべての問題データを消去し、空白の1枚目の状態に戻します。</p>
+                            </div>
+                            <button onclick="resetAllQuizData()" class="px-4 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs sm:text-sm font-bold rounded-lg transition">
+                                すべての問題データを初期化
+                            </button>
+                        </div>
                     </div>
-                    <button onclick="resetAllQuizData()" class="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs sm:text-sm font-medium rounded-lg transition">
-                        すべて初期化
-                    </button>
                 </div>
             </div>
         </section>
@@ -594,6 +674,10 @@
         let isLoadedFromUrl = false; // 共有URLから読み込まれたかどうかのフラグ
         let currentQuizHashKey = ''; // 現在のテストを一意に識別するためのキー
         let startTimerInterval = null; // 開始時刻監視タイマー
+        let quizStartedTimestamp = null; // テスト開始時刻のタイムスタンプ（ms）
+        let submitUnlockTimerInterval = null; // 送信解禁監視タイマー（裏側カウント用）
+        const QUESTIONS_PER_PAGE = 10; // 1ページあたりの表示問題数
+        let currentAnswerPage = 1;     // 回答者画面の現在ページ番号（1始まり）
 
         const DEFAULT_PRECAUTIONS = "・テストを開始すると自動的に全画面表示に切り替わります。\n・テスト中に別タブへの移動、別アプリの操作、全画面の解除など（ページからの離脱）を行うと不正行為とみなされ画面がロックされます。\n・ロックされた場合は、管理者に解除用パスワードの入力を依頼しない限り回答・提出ができなくなります。\n・準備ができたら下の「テストを開始する」ボタンを押してください。";
 
@@ -603,6 +687,7 @@
                 title: "",
                 desc: "",
                 startTime: "",
+                minSubmitMinutes: 0,
                 ntfyTopic: "",
                 precautions: DEFAULT_PRECAUTIONS,
                 adminPassword: "admin1234",
@@ -616,7 +701,7 @@
                         options: ["", ""],
                         correct: [0],
                         points: 10,
-                        required: true,
+                        required: false,
                         explanation: ""
                     }
                 ]
@@ -628,6 +713,7 @@
             title: "一般常識・IT基礎クイズ",
             desc: "共有URL機能のデモ用サンプルテストです。\n「問題作成画面」から自由に問題を編集し、「共有URLを作成」で専用リンクを発行できます！",
             startTime: "",
+            minSubmitMinutes: 0,
             ntfyTopic: "",
             precautions: DEFAULT_PRECAUTIONS,
             adminPassword: "admin1234",
@@ -750,6 +836,9 @@
                 if (parsed && Array.isArray(parsed.questions)) {
                     quizData = {
                         startTime: "",
+                        minSubmitMinutes: 0,
+                        ntfyTopic: "",
+                        precautions: DEFAULT_PRECAUTIONS,
                         adminPassword: "admin1234",
                         cheatingPassword: "unlock1234",
                         submittedLock: true,
@@ -760,31 +849,87 @@
                     const badge = document.getElementById('shared-badge');
                     if (badge) {
                         badge.classList.remove('hidden');
-                        badge.lastChild.textContent = ` ${targetFile} から読み込まれたテスト (${parsed.questions.length}問)`;
+                        badge.lastChild.textContent = ` JSONファイルから読み込まれたテスト (${parsed.questions.length}問)`;
                     }
-                    showToast(`${targetFile} からテスト（全${parsed.questions.length}問）を読み込みました`);
                     return true;
                 }
             } catch (e) {
-                // test.json が配置されていない場合は通常の初期状態として続行
+                // test.json が存在しない場合は通常起動
             }
             return false;
         }
 
-        // test.json のダウンロード（何百問でもURL制限なしで保存可能）
+        // test.json のダウンロード（問題・正解・回答設定・管理者設定などすべてを保存）
         function downloadTestJson() {
             try {
-                const jsonStr = JSON.stringify(quizData, null, 2);
+                // 画面上の最新の入力値（問題タイトル・説明および設定画面の全項目）を quizData に同期してから出力
+                const createTitleEl = document.getElementById('create-title');
+                const createDescEl = document.getElementById('create-desc');
+                if (createTitleEl) quizData.title = createTitleEl.value;
+                if (createDescEl) quizData.desc = createDescEl.value;
+
+                const adminPwdEl = document.getElementById('setting-admin-password');
+                const cheatPwdEl = document.getElementById('setting-cheating-password');
+                const startTimeEl = document.getElementById('setting-start-time');
+                const minSubmitEl = document.getElementById('setting-min-submit-minutes');
+                const precautionsEl = document.getElementById('setting-precautions');
+                const submittedLockEl = document.getElementById('setting-submitted-lock');
+                const ntfyTopicEl = document.getElementById('setting-ntfy-topic');
+
+                if (adminPwdEl && adminPwdEl.value.trim()) {
+                    quizData.adminPassword = adminPwdEl.value.trim();
+                }
+                if (cheatPwdEl && cheatPwdEl.value.trim()) {
+                    quizData.cheatingPassword = cheatPwdEl.value.trim();
+                }
+                if (startTimeEl) {
+                    const timeVal = startTimeEl.value;
+                    if (timeVal) {
+                        const datePart = (quizData.startTime && quizData.startTime.includes('T'))
+                            ? quizData.startTime.split('T')[0]
+                            : getAutoDateInfo(new Date()).isoDate;
+                        quizData.startTime = `${datePart}T${timeVal}`;
+                    } else {
+                        quizData.startTime = "";
+                    }
+                }
+                if (minSubmitEl) {
+                    quizData.minSubmitMinutes = Number(minSubmitEl.value) || 0;
+                }
+                if (precautionsEl) {
+                    quizData.precautions = precautionsEl.value;
+                }
+                if (submittedLockEl) {
+                    quizData.submittedLock = submittedLockEl.checked;
+                }
+                if (ntfyTopicEl) {
+                    quizData.ntfyTopic = ntfyTopicEl.value.trim();
+                }
+
+                const exportPayload = {
+                    title: quizData.title || "",
+                    desc: quizData.desc || "",
+                    startTime: quizData.startTime || "",
+                    minSubmitMinutes: Number(quizData.minSubmitMinutes) || 0,
+                    ntfyTopic: quizData.ntfyTopic || "",
+                    precautions: quizData.precautions !== undefined ? quizData.precautions : DEFAULT_PRECAUTIONS,
+                    adminPassword: quizData.adminPassword || "admin1234",
+                    cheatingPassword: quizData.cheatingPassword || "unlock1234",
+                    submittedLock: quizData.submittedLock !== false,
+                    questions: quizData.questions || []
+                };
+
+                const jsonStr = JSON.stringify(exportPayload, null, 2);
                 const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
                 triggerFileDownload(blob, 'test.json');
-                showToast(`test.json をダウンロードしました（全 ${quizData.questions.length} 問）`);
+                showToast(`問題と全設定を test.json に出力しました（全 ${exportPayload.questions.length} 問）`);
             } catch (e) {
                 console.error(e);
                 showToast('test.json の書き出しに失敗しました');
             }
         }
 
-        // test.json のアップロード（ファイルからテストデータを復元）
+        // test.json のアップロード（ファイルからテストデータ・全設定を復元）
         function uploadTestJson(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
@@ -801,6 +946,8 @@
                         title: "",
                         desc: "",
                         startTime: "",
+                        minSubmitMinutes: 0,
+                        ntfyTopic: "",
                         precautions: DEFAULT_PRECAUTIONS,
                         adminPassword: quizData.adminPassword || "admin1234",
                         cheatingPassword: quizData.cheatingPassword || "unlock1234",
@@ -838,16 +985,65 @@
             reader.readAsText(file, 'UTF-8');
         }
 
+        // 回答者画面のトピック名入力画面から .json ファイルをアップロードして問題・正解・設定を反映
+        function uploadTestJsonFromGate(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.questions)) {
+                        showToast('無効なJSONファイルです（問題データが見つかりません）');
+                        return;
+                    }
+                    const currentInputTopic = (document.getElementById('ans-ntfy-topic-input')?.value || '').trim();
+                    quizData = {
+                        title: "",
+                        desc: "",
+                        startTime: "",
+                        minSubmitMinutes: 0,
+                        ntfyTopic: "",
+                        precautions: DEFAULT_PRECAUTIONS,
+                        adminPassword: quizData.adminPassword || "admin1234",
+                        cheatingPassword: quizData.cheatingPassword || "unlock1234",
+                        submittedLock: true,
+                        ...parsed
+                    };
+                    if (currentInputTopic) {
+                        quizData.ntfyTopic = currentInputTopic;
+                    } else if (quizData.ntfyTopic) {
+                        const topicInput = document.getElementById('ans-ntfy-topic-input');
+                        if (topicInput) topicInput.value = quizData.ntfyTopic;
+                    }
+
+                    currentQuizHashKey = 'uploaded_' + (quizData.title || '') + '_' + quizData.questions.length;
+                    isLoadedFromUrl = true;
+                    isSubmitted = false;
+                    isQuizStarted = false;
+                    currentAnswerPage = 1;
+                    userAnswers = {};
+
+                    const badge = document.getElementById('shared-badge');
+                    if (badge) {
+                        badge.classList.remove('hidden');
+                        badge.lastChild.textContent = ` JSONファイルから読み込まれたテスト (${quizData.questions.length}問)`;
+                    }
+
+                    showToast(`${file.name} を読み込みました（全 ${quizData.questions.length} 問）`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('JSONファイルの解析に失敗しました');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
         function getSubmissionStorageKey() {
-            const stableQuestionsSig = (quizData.questions || [])
-                .map(q => `${q.type}:${q.text || ''}:${(q.options || []).join('|')}`)
-                .join(';;');
-            const keySource = currentQuizHashKey || `${quizData.title || ''}__${stableQuestionsSig}`;
-            let hash = 0;
-            for (let i = 0; i < keySource.length; i++) {
-                hash = ((hash << 5) - hash) + keySource.charCodeAt(i);
-                hash |= 0;
-            }
+            const hash = currentQuizHashKey || 'default_quiz';
             return 'forms_quiz_submitted_' + hash;
         }
 
@@ -1093,9 +1289,19 @@
             const viewAnswer = document.getElementById('view-answer');
             const viewCreate = document.getElementById('view-create');
             const viewSettings = document.getElementById('view-settings');
+            const mainContainer = document.getElementById('main-container');
             const tabAnswer = document.getElementById('tab-answer');
             const tabCreate = document.getElementById('tab-create');
             const tabSettings = document.getElementById('tab-settings');
+
+            // 設定画面のみ画面幅いっぱい（全画面幅）で表示し、それ以外は読みやすい中央幅にする
+            if (mainContainer) {
+                if (mode === 'settings') {
+                    mainContainer.className = "flex-grow w-full px-4 sm:px-8 py-6 sm:py-8";
+                } else {
+                    mainContainer.className = "flex-grow max-w-3xl w-full mx-auto px-4 py-6 sm:py-8";
+                }
+            }
 
             // すべて非表示にリセット
             viewAnswer.classList.add('hidden');
@@ -1114,42 +1320,45 @@
                 tabAnswer.className = activeClass;
                 renderAnswerView();
             } else if (mode === 'create') {
-                // 問題作成画面を開いたときはURLパラメータ(#q=...)と前の問題データをすべてリセット
-                const currentPwd = quizData.adminPassword || "admin1234";
-                const currentCheatPwd = quizData.cheatingPassword || "unlock1234";
-                const currentNtfy = quizData.ntfyTopic || "";
-                quizData = createEmptyQuizData();
-                quizData.adminPassword = currentPwd;
-                quizData.cheatingPassword = currentCheatPwd;
-                quizData.ntfyTopic = currentNtfy;
-                currentQuizHashKey = '';
-                isLoadedFromUrl = false;
-                isSubmitted = false;
-                isNtfyGatePassed = false;
-                isQuizStarted = false;
-                userAnswers = {};
-                if (window.location.hash) {
-                    try {
-                        window.history.replaceState(null, '', '#');
-                    } catch (e) {
-                        window.location.hash = '';
-                    }
-                }
-                const sharedBadge = document.getElementById('shared-badge');
-                if (sharedBadge) sharedBadge.classList.add('hidden');
-                const scoreBanner = document.getElementById('score-banner');
-                if (scoreBanner) scoreBanner.classList.add('hidden');
-
                 viewCreate.classList.remove('hidden');
                 tabCreate.className = activeClass;
                 renderCreateView();
-                showToast('問題データとURLをリセットしました。新しい問題を作成できます。');
             } else if (mode === 'settings') {
                 viewSettings.classList.remove('hidden');
                 tabSettings.className = activeClass;
                 renderSettingsView();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function createNewQuiz() {
+            const currentPwd = quizData.adminPassword || "admin1234";
+            const currentCheatPwd = quizData.cheatingPassword || "unlock1234";
+            const currentNtfy = quizData.ntfyTopic || "";
+            quizData = createEmptyQuizData();
+            quizData.adminPassword = currentPwd;
+            quizData.cheatingPassword = currentCheatPwd;
+            quizData.ntfyTopic = currentNtfy;
+            currentQuizHashKey = '';
+            isLoadedFromUrl = false;
+            isSubmitted = false;
+            isNtfyGatePassed = false;
+            isQuizStarted = false;
+            userAnswers = {};
+            if (window.location.hash) {
+                try {
+                    window.history.replaceState(null, '', '#');
+                } catch (e) {
+                    window.location.hash = '';
+                }
+            }
+            const sharedBadge = document.getElementById('shared-badge');
+            if (sharedBadge) sharedBadge.classList.add('hidden');
+            const scoreBanner = document.getElementById('score-banner');
+            if (scoreBanner) scoreBanner.classList.add('hidden');
+
+            renderCreateView();
+            showToast('URLと問題データをリセットしました。新しい問題を作成できます。');
         }
 
         // ==========================================
@@ -1249,7 +1458,9 @@
                 clearInterval(startTimerInterval);
                 startTimerInterval = null;
             }
+            currentAnswerPage = 1;
             isQuizStarted = true;
+            quizStartedTimestamp = Date.now();
             const who = respondentName ? `回答者「${respondentName}」` : '回答者';
             sendNtfyNotification('テスト開始', `${who}がテストを開始しました（全 ${quizData.questions.length} 問）。`, 'default');
             // 一般回答者の場合は全画面表示を開始
@@ -1259,6 +1470,31 @@
             updateAdminUI();
             renderAnswerView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function isSubmitTimeUnlocked() {
+            if (isAdminMode) return true;
+            const waitMins = Number(quizData.minSubmitMinutes) || 0;
+            if (waitMins <= 0) return true;
+            if (!quizStartedTimestamp) return false;
+            return (Date.now() - quizStartedTimestamp) >= waitMins * 60 * 1000;
+        }
+
+        function updateSubmitButtonLockState() {
+            const btn = document.getElementById('ans-submit-btn');
+            if (!btn) return;
+
+            if (isSubmitTimeUnlocked()) {
+                btn.disabled = false;
+                btn.className = "px-6 py-2.5 bg-[#673ab7] hover:bg-[#5e35b1] text-white font-medium rounded-md shadow-sm transition duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#673ab7] cursor-pointer";
+                if (submitUnlockTimerInterval) {
+                    clearInterval(submitUnlockTimerInterval);
+                    submitUnlockTimerInterval = null;
+                }
+            } else {
+                btn.disabled = true;
+                btn.className = "px-6 py-2.5 bg-gray-300 text-gray-500 font-medium rounded-md shadow-none cursor-not-allowed";
+            }
         }
 
         function renderAnswerView() {
@@ -1274,6 +1510,7 @@
             const startScreen = document.getElementById('ans-start-screen');
             const completedScreen = document.getElementById('ans-completed-screen');
             const container = document.getElementById('ans-questions-container');
+            const pagination = document.getElementById('ans-pagination');
             const actions = document.getElementById('ans-actions');
 
             // 回答済みロックがONで、一般回答者がすでに回答済みの場合は問題を表示せずメッセージのみ表示
@@ -1283,6 +1520,7 @@
                 startScreen.classList.add('hidden');
                 container.innerHTML = '';
                 container.classList.add('hidden');
+                if (pagination) pagination.classList.add('hidden');
                 actions.classList.add('hidden');
                 document.getElementById('score-banner').classList.add('hidden');
 
@@ -1300,6 +1538,7 @@
                 startScreen.classList.add('hidden');
                 container.innerHTML = '';
                 container.classList.add('hidden');
+                if (pagination) pagination.classList.add('hidden');
                 actions.classList.add('hidden');
                 document.getElementById('score-banner').classList.add('hidden');
 
@@ -1326,6 +1565,7 @@
                 ntfyGateScreen.classList.remove('hidden');
                 startScreen.classList.add('hidden');
                 container.classList.add('hidden');
+                if (pagination) pagination.classList.add('hidden');
                 actions.classList.add('hidden');
                 return;
             }
@@ -1339,6 +1579,7 @@
                     quizData.precautions !== undefined ? quizData.precautions : DEFAULT_PRECAUTIONS;
                 startScreen.classList.remove('hidden');
                 container.classList.add('hidden');
+                if (pagination) pagination.classList.add('hidden');
                 actions.classList.add('hidden');
 
                 updateStartButtonState();
@@ -1352,14 +1593,11 @@
                 startTimerInterval = null;
             }
 
-            // テスト開始後または管理者モードの場合は問題一覧を表示
+            // テスト開始後または管理者モードの場合は問題一覧（1ページ10問ずつ）を表示
             headerCard.classList.remove('hidden');
             ntfyGateScreen.classList.add('hidden');
             startScreen.classList.add('hidden');
             container.classList.remove('hidden');
-            if (!isSubmitted) {
-                actions.classList.remove('hidden');
-            }
 
             container.innerHTML = '';
 
@@ -1370,11 +1608,61 @@
                         ${isAdminMode ? `<button onclick="switchMode('create')" class="text-[#673ab7] font-medium underline">「問題作成画面」から問題を追加する</button>` : ''}
                     </div>
                 `;
+                if (pagination) pagination.classList.add('hidden');
                 actions.classList.add('hidden');
                 return;
             }
 
-            quizData.questions.forEach((q, index) => {
+            const totalQuestions = quizData.questions.length;
+            const totalPages = Math.max(1, Math.ceil(totalQuestions / QUESTIONS_PER_PAGE));
+            if (currentAnswerPage < 1) currentAnswerPage = 1;
+            if (currentAnswerPage > totalPages) currentAnswerPage = totalPages;
+
+            const startIdx = (currentAnswerPage - 1) * QUESTIONS_PER_PAGE;
+            const endIdx = Math.min(startIdx + QUESTIONS_PER_PAGE, totalQuestions);
+            const pageQuestions = quizData.questions.slice(startIdx, endIdx);
+
+            // ページネーションUIの更新（11問以上ある場合に表示）
+            if (pagination) {
+                if (totalPages > 1) {
+                    pagination.classList.remove('hidden');
+                    const prevBtn = document.getElementById('ans-prev-page-btn');
+                    const nextBtn = document.getElementById('ans-next-page-btn');
+
+                    if (prevBtn) prevBtn.disabled = currentAnswerPage <= 1;
+                    if (nextBtn) {
+                        if (currentAnswerPage >= totalPages) {
+                            nextBtn.classList.add('hidden');
+                        } else {
+                            nextBtn.classList.remove('hidden');
+                            nextBtn.disabled = false;
+                        }
+                    }
+                } else {
+                    pagination.classList.add('hidden');
+                }
+            }
+
+            // 送信ボタンは最終ページ到達時に表示（途中ページでは次のページへ誘導）
+            if (!isSubmitted) {
+                actions.classList.remove('hidden');
+                const submitBtn = document.getElementById('ans-submit-btn');
+                if (submitBtn) {
+                    if (currentAnswerPage < totalPages) {
+                        submitBtn.classList.add('hidden');
+                    } else {
+                        submitBtn.classList.remove('hidden');
+                        updateSubmitButtonLockState();
+                        if (submitUnlockTimerInterval) clearInterval(submitUnlockTimerInterval);
+                        if (!isSubmitTimeUnlocked()) {
+                            submitUnlockTimerInterval = setInterval(updateSubmitButtonLockState, 1000);
+                        }
+                    }
+                }
+            }
+
+            pageQuestions.forEach((q, pageOffset) => {
+                const index = startIdx + pageOffset;
                 const card = document.createElement('div');
                 card.className = "g-card p-6 sm:p-7 transition-all";
                 const isRequired = q.required !== false;
@@ -1515,6 +1803,23 @@
             });
         }
 
+        function prevAnswerPage() {
+            if (currentAnswerPage > 1) {
+                currentAnswerPage--;
+                renderAnswerView();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function nextAnswerPage() {
+            const totalPages = Math.max(1, Math.ceil(quizData.questions.length / QUESTIONS_PER_PAGE));
+            if (currentAnswerPage < totalPages) {
+                currentAnswerPage++;
+                renderAnswerView();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
         function recordRadioAnswer(qId, optIdx) {
             userAnswers[qId] = optIdx;
         }
@@ -1553,6 +1858,11 @@
         function submitQuiz() {
             if (isCheatingLocked) {
                 showToast('画面がロックされているため提出できません。管理者に解除を依頼してください。');
+                return;
+            }
+
+            if (!isSubmitTimeUnlocked()) {
+                showToast('まだ送信できる時間になっていません。');
                 return;
             }
 
@@ -1599,14 +1909,17 @@
             showToast('回答が完了しました！');
         }
 
-        function resetAnswers() {
+        function resetAnswers(shouldScrollTop = true) {
             isSubmitted = false;
+            currentAnswerPage = 1;
             userAnswers = {};
             document.getElementById('score-banner').classList.add('hidden');
             document.getElementById('ans-completed-screen').classList.add('hidden');
             document.getElementById('ans-actions').classList.remove('hidden');
             renderAnswerView();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (shouldScrollTop) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
 
         // ==========================================
@@ -1625,7 +1938,7 @@
                     options: ['', ''],
                     correct: [0],
                     points: 10,
-                    required: true,
+                    required: false,
                     explanation: ''
                 });
             }
@@ -1773,6 +2086,22 @@
             quizData.questions[qIndex][field] = value;
         }
 
+        function changeQuestionType(qIndex, newType) {
+            const q = quizData.questions[qIndex];
+            const oldType = q.type;
+            q.type = newType;
+            if (newType === 'text') {
+                q.options = [];
+                q.correct = [''];
+            } else if (oldType === 'text') {
+                q.options = ['', ''];
+                q.correct = [0];
+            } else if (newType === 'radio' && q.correct.length > 1) {
+                q.correct = [q.correct[0]];
+            }
+            renderCreateView();
+        }
+
         function toggleQuestionRequired(qIndex, isReq) {
             quizData.questions[qIndex].required = isReq;
             renderCreateView();
@@ -1829,10 +2158,10 @@
                 options: ['', ''],
                 correct: [0],
                 points: 10,
-                required: true,
+                required: false,
                 explanation: ''
             });
-            resetAnswers();
+            resetAnswers(false);
             renderCreateView();
             showToast(`問題を追加しました（現在 ${quizData.questions.length} 枚目）`);
         }
@@ -1841,14 +2170,14 @@
             const copy = JSON.parse(JSON.stringify(quizData.questions[qIndex]));
             copy.id = 'q_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
             quizData.questions.splice(qIndex + 1, 0, copy);
-            resetAnswers();
+            resetAnswers(false);
             renderCreateView();
             showToast('問題を複製しました');
         }
 
         function deleteQuestion(qIndex) {
             quizData.questions.splice(qIndex, 1);
-            resetAnswers();
+            resetAnswers(false);
             renderCreateView();
             showToast('問題を削除しました');
         }
@@ -1871,6 +2200,32 @@
         // ==========================================
         // 設定画面のレンダリング & ロジック
         // ==========================================
+        let currentSettingsTab = 'security';
+
+        function selectSettingsTab(tabKey) {
+            currentSettingsTab = tabKey;
+            const panels = document.querySelectorAll('.settings-panel');
+            panels.forEach(p => p.classList.add('hidden'));
+
+            const activePanel = document.getElementById(`settings-panel-${tabKey}`);
+            if (activePanel) activePanel.classList.remove('hidden');
+
+            const navBtns = document.querySelectorAll('.settings-nav-btn');
+            navBtns.forEach(btn => {
+                const isReset = btn.id === 'settings-nav-reset';
+                btn.className = isReset
+                    ? 'settings-nav-btn text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-red-600 hover:bg-red-50 transition flex items-center space-x-2 shrink-0 md:mt-auto'
+                    : 'settings-nav-btn text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-gray-600 hover:bg-gray-100 transition flex items-center space-x-2 shrink-0';
+            });
+
+            const activeBtn = document.getElementById(`settings-nav-${tabKey}`);
+            if (activeBtn) {
+                activeBtn.className = tabKey === 'reset'
+                    ? 'settings-nav-btn text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-red-100 text-red-700 transition flex items-center space-x-2 shrink-0 md:mt-auto'
+                    : 'settings-nav-btn text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-purple-100 text-[#673ab7] transition flex items-center space-x-2 shrink-0';
+            }
+        }
+
         function getAutoDateInfo(baseDate = new Date()) {
             const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
             const yyyy = baseDate.getFullYear();
@@ -1904,10 +2259,12 @@
             const dateInfo = getAutoDateInfo(targetDate);
             document.getElementById('setting-start-date-display').textContent = dateInfo.label;
             document.getElementById('setting-start-time').value = timeVal;
+            document.getElementById('setting-min-submit-minutes').value = String(Number(quizData.minSubmitMinutes) || 0);
 
             document.getElementById('setting-precautions').value = quizData.precautions !== undefined ? quizData.precautions : DEFAULT_PRECAUTIONS;
             document.getElementById('setting-submitted-lock').checked = quizData.submittedLock !== false;
             document.getElementById('setting-ntfy-topic').value = quizData.ntfyTopic || "";
+            selectSettingsTab(currentSettingsTab || 'security');
         }
 
         function clearStartTime() {
@@ -1936,6 +2293,7 @@
                 quizData.startTime = "";
             }
 
+            quizData.minSubmitMinutes = Number(document.getElementById('setting-min-submit-minutes').value) || 0;
             quizData.precautions = document.getElementById('setting-precautions').value;
             quizData.submittedLock = document.getElementById('setting-submitted-lock').checked;
             quizData.ntfyTopic = document.getElementById('setting-ntfy-topic').value.trim();
