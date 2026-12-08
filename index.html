@@ -412,18 +412,6 @@
                 </div>
             </div>
 
-            <!-- 編集中の問題カード一覧（10問ずつ1ページに表示） -->
-            <div id="edit-questions-container" class="space-y-4"></div>
-
-            <!-- 下部コントロールバー：10問ページ切り替え ＆ 新しい問題を追加 -->
-            <div class="pt-2 space-y-3">
-                <div class="flex items-center justify-between gap-3">
-                    <button type="button" id="btn-edit-prev" onclick="prevEditPage()" class="px-4 py-2.5 bg-white hover:bg-gray-100 text-gray-700 font-bold text-xs sm:text-sm rounded-xl border border-gray-300 shadow-2xs transition flex items-center gap-1.5">
-                        <span>←</span>
-                        <span>前のページ</span>
-                    </button>
-
-                    <button type="button" id="btn-edit-next" onclick="nextEditPage()" class="px-4 py-2.5 bg-white hover:bg-gray-100 text-gray-700 font-bold text-xs sm:text-sm rounded-xl border border-gray-300 shadow-2xs transition flex items-center gap-1.5">
             <!-- 編集中の問題カード一覧（全問を1ページに一覧表示） -->
             <div id="edit-questions-container" class="space-y-4"></div>
 
@@ -531,7 +519,7 @@
 
     <!-- 事前設定完了時の確認モーダル（画面中央にわかりやすく表示） -->
     <div id="setup-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-purple-200 animate-fade-in">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-purple-200">
             <!-- 上部アクセントバー -->
             <div class="h-2.5 bg-purple-700 w-full"></div>
             <div class="p-6 sm:p-8 space-y-6 text-center">
@@ -924,6 +912,13 @@
             updateAuthUI();
             setupEl.classList.toggle('hidden', respondentStep !== 'setup');
             readyEl.classList.toggle('hidden', respondentStep !== 'ready');
+
+            if (respondentStep === 'setup') {
+                const respTopicEl = document.getElementById('respondent-topic-input');
+                if (respTopicEl && quizData.settings.ntfyTopic) {
+                    respTopicEl.value = quizData.settings.ntfyTopic;
+                }
+            }
 
             if (respondentStep === 'ready') {
                 document.getElementById('ready-quiz-title').textContent = quizData.title || '無題のテスト';
@@ -1579,10 +1574,13 @@
 
         // ==================== test.json 出力・読込・サンプル・新規作成・共有URL ====================
         function syncSettingsInputsBeforeExport() {
-            // 出力やURL生成の直前に、設定画面の入力欄の値を確実に quizData.settings へ同期
+            // 出力やURL生成の直前に、設定画面や回答者画面の入力欄の値を確実に quizData.settings へ同期
             const settingTopicEl = document.getElementById('setting-ntfy-topic');
+            const respTopicEl = document.getElementById('respondent-topic-input');
             if (settingTopicEl && settingTopicEl.value.trim() !== '') {
                 quizData.settings.ntfyTopic = settingTopicEl.value.trim();
+            } else if (respTopicEl && respTopicEl.value.trim() !== '') {
+                quizData.settings.ntfyTopic = respTopicEl.value.trim();
             }
         }
 
@@ -1611,15 +1609,18 @@
             const file = event.target.files?.[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = (ev) => {
                 try {
-                    const parsed = JSON.parse(e.target.result);
+                    const parsed = JSON.parse(ev.target.result);
                     if (!parsed || !Array.isArray(parsed.questions)) {
                         throw new Error('無効なテストデータ形式です');
                     }
-                    const loadedTopic = typeof parsed.settings?.ntfyTopic === 'string'
-                        ? parsed.settings.ntfyTopic.trim()
-                        : '';
+
+                    const loadedTopic = (
+                        parsed.settings?.ntfyTopic ??
+                        parsed.ntfyTopic ??
+                        ''
+                    ).toString().trim();
 
                     quizData = {
                         title: parsed.title || '読み込まれたテスト',
@@ -1638,17 +1639,26 @@
                     isReviewingSubmitted = false;
                     currentAnswerPage = 0;
 
-                    // 読み込んだトピック名を回答者画面・設定画面の両方の入力欄に自動反映
+                    // 読み込んだトピック名を回答者画面「通知トピック名（先生から指示された場合に入力）」直下の入力欄へ即座にセット
                     const respTopicEl = document.getElementById('respondent-topic-input');
                     const settingTopicEl = document.getElementById('setting-ntfy-topic');
-                    if (respTopicEl) respTopicEl.value = loadedTopic;
-                    if (settingTopicEl) settingTopicEl.value = loadedTopic;
+                    if (respTopicEl) {
+                        respTopicEl.value = loadedTopic;
+                        respTopicEl.setAttribute('value', loadedTopic);
+                    }
+                    if (settingTopicEl) {
+                        settingTopicEl.value = loadedTopic;
+                        settingTopicEl.setAttribute('value', loadedTopic);
+                    }
 
                     if (currentMode === 'edit') renderEditView();
                     else if (currentMode === 'settings') renderSettingsView();
                     else renderAnswerFlow();
 
-                    showToast(`「${file.name}」を読み込みました`);
+                    showToast(loadedTopic
+                        ? `「${file.name}」を読み込みました（トピック: ${loadedTopic}）`
+                        : `「${file.name}」を読み込みました`
+                    );
                 } catch (err) {
                     showToast('JSONファイルの読み込みに失敗しました', 'error');
                 }
@@ -1687,14 +1697,14 @@
                         points: 50,
                         required: true,
                         explanation: 'JavaScriptとPythonはプログラミング言語です。JPEGとPNGは画像ファイル形式です。'
-                }
-            ]
-        };
-        renderEditView();
-        showToast('サンプル問題を読み込みました');
-    }
+                    }
+                ]
+            };
+            renderEditView();
+            showToast('サンプル問題を読み込みました');
+        }
 
-    function createNewBlankQuiz() {
+        function createNewBlankQuiz() {
             quizData = {
                 title: '無題のテスト',
                 description: '',
@@ -1715,14 +1725,14 @@
                         points: 10,
                         required: true,
                         explanation: ''
-                }
-            ]
-        };
-        renderEditView();
-        showToast('新規テストを作成しました');
-    }
+                    }
+                ]
+            };
+            renderEditView();
+            showToast('新規テストを作成しました');
+        }
 
-    function generateShareUrl() {
+        function generateShareUrl() {
             syncSettingsInputsBeforeExport();
             const encoded = encodeDataToHash(quizData);
             const baseUrl = window.location.href.split('#')[0];
