@@ -3,7 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#673ab7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Forms Quiz">
     <title>Forms Quiz - テスト作成・共有アプリ</title>
+    <link id="app-favicon" rel="icon" type="image/png">
+    <link id="app-apple-icon" rel="apple-touch-icon">
+    <link id="app-manifest" rel="manifest">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Noto Sans JP -->
@@ -1787,8 +1793,113 @@
         }
 
         // ---------------------------------------------------------
+        // 丸形アプリアイコン＆PWAマニフェスト動的生成
+        // ---------------------------------------------------------
+        function createRoundAppIconDataUrl(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return '';
+
+            const center = size / 2;
+            const radius = size * 0.48;
+
+            // 外側の丸形背景（紫グラデーション）
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#7e57c2');
+            grad.addColorStop(1, '#5e35b1');
+            ctx.beginPath();
+            ctx.arc(center, center, radius, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // 白いクリップボードアイコン描画
+            const scale = size / 24;
+            ctx.save();
+            ctx.scale(scale, scale);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // クリップボード本体
+            ctx.beginPath();
+            ctx.moveTo(9, 5);
+            ctx.lineTo(7, 5);
+            ctx.arcTo(5, 5, 5, 7, 2);
+            ctx.lineTo(5, 19);
+            ctx.arcTo(5, 21, 7, 21, 2);
+            ctx.lineTo(17, 21);
+            ctx.arcTo(19, 21, 19, 19, 2);
+            ctx.lineTo(19, 7);
+            ctx.arcTo(19, 5, 17, 5, 2);
+            ctx.lineTo(15, 5);
+            ctx.stroke();
+
+            // 上部クリップ部分
+            ctx.beginPath();
+            ctx.roundRect(9, 3, 6, 4, 1.5);
+            ctx.stroke();
+
+            // チェックマーク
+            ctx.beginPath();
+            ctx.moveTo(9, 14);
+            ctx.lineTo(11, 16);
+            ctx.lineTo(15, 12);
+            ctx.stroke();
+
+            ctx.restore();
+            return canvas.toDataURL('image/png');
+        }
+
+        function setupPwaManifestAndIcons() {
+            try {
+                const icon192 = createRoundAppIconDataUrl(192);
+                const icon512 = createRoundAppIconDataUrl(512);
+                if (!icon192) return;
+
+                const faviconEl = document.getElementById('app-favicon');
+                const appleIconEl = document.getElementById('app-apple-icon');
+                const manifestEl = document.getElementById('app-manifest');
+
+                if (faviconEl) faviconEl.href = icon192;
+                if (appleIconEl) appleIconEl.href = icon192;
+
+                const manifestObj = {
+                    name: "Forms Quiz - テスト作成・共有アプリ",
+                    short_name: "Forms Quiz",
+                    start_url: window.location.href,
+                    display: "standalone",
+                    background_color: "#f0ebf8",
+                    theme_color: "#673ab7",
+                    icons: [
+                        {
+                            src: icon192,
+                            sizes: "192x192",
+                            type: "image/png",
+                            purpose: "any"
+                        },
+                        {
+                            src: icon512,
+                            sizes: "512x512",
+                            type: "image/png",
+                            purpose: "any"
+                        }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                if (manifestEl) manifestEl.href = manifestUrl;
+            } catch (e) {}
+        }
+
+        // ---------------------------------------------------------
         // 初期化実行
         // ---------------------------------------------------------
+        setupPwaManifestAndIcons();
+
         window.onload = async function() {
             const loadedFromUrl = loadFromUrlQueryIfPresent();
             if (!loadedFromUrl) {
