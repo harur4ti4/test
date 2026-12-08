@@ -583,18 +583,76 @@
         let startTimerInterval = null;        // 開始時刻監視タイマー
         let quizStartedTimestamp = null;      // テスト開始時刻のタイムスタンプ（ms）
         let submitUnlockTimerInterval = null; // 送信解禁監視タイマー（裏側カウント用）
-        let completedReturnTimer = null;      // 回答完了後20分でトピック名入力画面へ戻すタイマー
+        let completedReturnTimer = null;      // 回答完了後、送信禁止時間の経過時刻でトピック名入力画面へ戻すタイマー
         const QUESTIONS_PER_PAGE = 10;        // 1ページあたりの表示問題数
         let currentAnswerPage = 1;            // 回答者画面の現在ページ番号（1始まり）
+        const LOCAL_QUIZ_STORAGE_KEY = 'forms_quiz_saved_state_v1';
+        const LOCAL_COMPLETION_DEADLINE_KEY = 'forms_quiz_completion_deadline_v1';
 
         // ---------------------------------------------------------
-        // 完了後20分自動リセットタイマー管理
+        // ブラウザ自動保存・復元（再読み込み対策）
+        // ---------------------------------------------------------
+        function persistQuizStateToStorage() {
+            try {
+                localStorage.setItem(LOCAL_QUIZ_STORAGE_KEY, JSON.stringify(quizData));
+            } catch (e) {}
+        }
+
+        function loadQuizStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(LOCAL_QUIZ_STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                applyLoadedQuizObject(parsed);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function scheduleReturnToGateAtDeadline(deadlineMs) {
+            clearCompletedReturnTimer();
+            try {
+                localStorage.setItem(LOCAL_COMPLETION_DEADLINE_KEY, String(deadlineMs));
+            } catch (e) {}
+
+            const remainingMs = deadlineMs - Date.now();
+            if (remainingMs <= 0) {
+                returnToNtfyGateAfterCompletion();
+                return;
+            }
+            completedReturnTimer = setTimeout(() => {
+                returnToNtfyGateAfterCompletion();
+            }, remainingMs);
+        }
+
+        function restorePendingCompletionReturnIfAny() {
+            try {
+                const rawDeadline = localStorage.getItem(LOCAL_COMPLETION_DEADLINE_KEY);
+                if (!rawDeadline) return;
+                const deadlineMs = Number(rawDeadline) || 0;
+                if (!deadlineMs) return;
+
+                if (Date.now() >= deadlineMs) {
+                    returnToNtfyGateAfterCompletion();
+                } else {
+                    isSubmitted = true;
+                    scheduleReturnToGateAtDeadline(deadlineMs);
+                }
+            } catch (e) {}
+        }
+
+        // ---------------------------------------------------------
+        // 完了後自動リセットタイマー管理
         // ---------------------------------------------------------
         function clearCompletedReturnTimer() {
             if (completedReturnTimer) {
                 clearTimeout(completedReturnTimer);
                 completedReturnTimer = null;
             }
+            try {
+                localStorage.removeItem(LOCAL_COMPLETION_DEADLINE_KEY);
+            } catch (e) {}
         }
 
         function returnToNtfyGateAfterCompletion() {
@@ -614,6 +672,7 @@
             const topicInput = document.getElementById('ans-ntfy-topic-input');
             if (topicInput) topicInput.value = '';
             quizData.ntfyTopic = '';
+            persistQuizStateToStorage();
 
             try {
                 localStorage.removeItem(getSubmissionStorageKey());
@@ -988,6 +1047,7 @@
 
             try {
                 localStorage.removeItem(getSubmissionStorageKey());
+                localStorage.removeItem(LOCAL_QUIZ_STORAGE_KEY);
             } catch (e) {}
 
             try {
@@ -996,6 +1056,7 @@
                 }
             } catch (e) {}
 
+            persistQuizStateToStorage();
             renderEditView();
             loadSettingsToUI();
             renderAnswerView();
@@ -1009,6 +1070,7 @@
             isQuizStarted = false;
             currentAnswerPage = 1;
             userAnswers = {};
+            persistQuizStateToStorage();
             renderEditView();
             loadSettingsToUI();
             renderAnswerView();
@@ -1096,6 +1158,7 @@
             currentAnswerPage = 1;
             isSubmitted = false;
             isQuizStarted = false;
+            persistQuizStateToStorage();
         }
 
         function downloadTestJson() {
@@ -1267,6 +1330,7 @@
             if (noticeEl) {
                 quizData.preNotice = noticeEl.value;
             }
+            persistQuizStateToStorage();
         }
 
         function saveSettingsWithToast() {
@@ -1291,6 +1355,7 @@
             const descEl = document.getElementById('edit-quiz-description');
             if (titleEl) quizData.title = titleEl.value;
             if (descEl) quizData.description = descEl.value;
+            persistQuizStateToStorage();
         }
 
         function renderEditView() {
@@ -1441,8 +1506,130 @@
                 correctAnswers: [""],
                 explanation: ""
             });
+            persistQuizStateToStorage();
             resetAnswers(false);
             renderEditView();
+        }
+
+        function duplicateQuestion(qIdx) {
+            const orig = quizData.questions[qIdx];
+            if (!orig) return;
+            const copy = JSON.parse(JSON.stringify(orig));
+            copy.id = "q_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+            quizData.questions.splice(qIdx + 1, 0, copy);
+            persistQuizStateToStorage();
+            resetAnswers(false);
+            renderEditView();
+        }
+
+        function deleteQuestion(qIdx) {
+            quizData.questions.splice(qIdx, 1);
+            persistQuizStateToStorage();
+            resetAnswers(false);
+            renderEditView();
+        }
+
+        function updateQuestionField(qIdx, field, value) {
+            if (!quizData.questions[qIdx]) return;
+            quizData.questions[qIdx][field] = value;
+            persistQuizStateToStorage();
+        }
+
+        function updateQuestionPoints(qIdx, val) {
+            if (!quizData.questions[qIdx]) return;
+            quizData.questions[qIdx].points = Math.max(0, parseInt(val, 10) || 0);
+            persistQuizStateToStorage();
+        }
+
+        function changeQuestionType(qIdx, newType) {
+            const q = quizData.questions[qIdx];
+            if (!q) return;
+            q.type = newType;
+            if (newType === 'text') {
+                q.correctAnswers = q.correctAnswers && q.correctAnswers[0] ? [q.correctAnswers[0]] : [''];
+            } else {
+                if (!q.options || q.options.length === 0) {
+                    q.options = ['', ''];
+                }
+                if (!Array.isArray(q.correctIndices)) {
+                    q.correctIndices = (q.options || []).map((o, idx) => (o !== '' && (q.correctAnswers || []).includes(o)) ? idx : -1).filter(i => i >= 0);
+                }
+                if (newType === 'radio' && q.correctIndices.length > 1) {
+                    q.correctIndices = [q.correctIndices[0]];
+                }
+                syncQuestionCorrectAnswers(q);
+            }
+            persistQuizStateToStorage();
+            resetAnswers(false);
+            renderEditView();
+        }
+
+        function syncQuestionCorrectAnswers(q) {
+            if (!q || q.type === 'text') return;
+            const indices = Array.isArray(q.correctIndices) ? q.correctIndices : [];
+            q.correctAnswers = indices
+                .filter(idx => idx >= 0 && idx < (q.options || []).length)
+                .map(idx => q.options[idx]);
+        }
+
+        function addOption(qIdx) {
+            const q = quizData.questions[qIdx];
+            if (!q) return;
+            if (!q.options) q.options = [];
+            q.options.push('');
+            persistQuizStateToStorage();
+            renderEditView();
+        }
+
+        function removeOption(qIdx, optIdx) {
+            const q = quizData.questions[qIdx];
+            if (!q || !q.options) return;
+            q.options.splice(optIdx, 1);
+            if (!Array.isArray(q.correctIndices)) {
+                q.correctIndices = [];
+            }
+            q.correctIndices = q.correctIndices
+                .filter(i => i !== optIdx)
+                .map(i => (i > optIdx ? i - 1 : i));
+            syncQuestionCorrectAnswers(q);
+            persistQuizStateToStorage();
+            renderEditView();
+        }
+
+        function updateOptionText(qIdx, optIdx, newText) {
+            const q = quizData.questions[qIdx];
+            if (!q || !q.options) return;
+            q.options[optIdx] = newText;
+            syncQuestionCorrectAnswers(q);
+            persistQuizStateToStorage();
+        }
+
+        function toggleCorrectOption(qIdx, optIdx) {
+            const q = quizData.questions[qIdx];
+            if (!q || !q.options) return;
+            if (!Array.isArray(q.correctIndices)) {
+                q.correctIndices = (q.options || []).map((o, idx) => (o !== '' && (q.correctAnswers || []).includes(o)) ? idx : -1).filter(i => i >= 0);
+            }
+            if (q.type === 'radio') {
+                q.correctIndices = [optIdx];
+            } else {
+                const pos = q.correctIndices.indexOf(optIdx);
+                if (pos >= 0) {
+                    q.correctIndices.splice(pos, 1);
+                } else {
+                    q.correctIndices.push(optIdx);
+                }
+            }
+            syncQuestionCorrectAnswers(q);
+            persistQuizStateToStorage();
+            renderEditView();
+        }
+
+        function updateTextCorrectAnswer(qIdx, val) {
+            const q = quizData.questions[qIdx];
+            if (!q) return;
+            q.correctAnswers = [val];
+            persistQuizStateToStorage();
         }
 
         function duplicateQuestion(qIdx) {
@@ -2078,15 +2265,23 @@
 
             exitFullscreenSafely();
 
+            const minMinutes = Number(quizData.minSubmitMinutes) || 0;
+            if (minMinutes <= 0) {
+                // 送信禁止時間が「制限なし」の場合は、送信ボタンを押した瞬間にトピック画面へ戻る
+                showToast('回答が完了しました！', 'success');
+                returnToNtfyGateAfterCompletion();
+                return;
+            }
+
+            // 送信禁止時間が5〜120分に指定されている場合は、設定された時間（開始時刻＋指定分数、または未計測時は現在＋指定分数）になるまで完了画面を表示し続け、時刻になったら自動で戻る
+            const baseStartMs = quizStartedTimestamp || Date.now();
+            const targetDeadlineMs = baseStartMs + minMinutes * 60 * 1000;
+
             renderAnswerView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
             showToast('回答が完了しました！', 'success');
 
-            // 20分（1,200,000ミリ秒）経過後に自動でトピック名入力画面へ戻る
-            clearCompletedReturnTimer();
-            completedReturnTimer = setTimeout(() => {
-                returnToNtfyGateAfterCompletion();
-            }, 20 * 60 * 1000);
+            scheduleReturnToGateAtDeadline(targetDeadlineMs);
         }
 
         function resetAnswers(shouldScrollTop = true) {
@@ -2134,8 +2329,12 @@
         window.onload = async function() {
             const loadedFromUrl = loadFromUrlQueryIfPresent();
             if (!loadedFromUrl) {
-                await loadFromExternalJsonIfPresent();
+                const loadedFromLocal = loadQuizStateFromStorage();
+                if (!loadedFromLocal) {
+                    await loadFromExternalJsonIfPresent();
+                }
             }
+            restorePendingCompletionReturnIfAny();
             updateAdminUI();
             renderEditView();
             loadSettingsToUI();
