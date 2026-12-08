@@ -100,13 +100,16 @@
             <!-- 右端：モード切り替えタブ＆ログアウト（管理者ログイン時のみ表示） -->
             <div id="mode-tabs-container" class="hidden flex items-center space-x-2 justify-self-end">
                 <div class="flex items-center bg-gray-100 p-1 rounded-xl border border-gray-200">
-                    <button id="tab-answer" onclick="switchMode('answer')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-purple-700 shadow-xs whitespace-nowrap">
+                    <button id="tab-answer" onclick="switchMode('answer')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-purple-700 shadow-xs whitespace-nowrap flex items-center space-x-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                         <span>回答者画面</span>
                     </button>
-                    <button id="tab-edit" onclick="switchMode('edit')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-600 hover:text-purple-700 transition-all whitespace-nowrap">
+                    <button id="tab-edit" onclick="switchMode('edit')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-600 hover:text-purple-700 transition-all whitespace-nowrap flex items-center space-x-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
                         <span>問題作成画面</span>
                     </button>
-                    <button id="tab-settings" onclick="switchMode('settings')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-600 hover:text-purple-700 transition-all whitespace-nowrap">
+                    <button id="tab-settings" onclick="switchMode('settings')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-600 hover:text-purple-700 transition-all whitespace-nowrap flex items-center space-x-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                         <span>設定画面</span>
                     </button>
                 </div>
@@ -154,48 +157,15 @@
             <div id="edit-questions-list" class="space-y-5"></div>
 
             <!-- 新しい問題を追加ボタン -->
-            <div class="flex justify-center pt-2">
+            <div class="flex justify-center pt-2 pb-6">
                 <button onclick="addQuestion()" class="w-full sm:w-auto px-8 py-3 bg-white hover:bg-purple-50 text-purple-700 font-bold text-sm rounded-xl border-2 border-dashed border-purple-300 hover:border-purple-600 shadow-xs transition">
                     + 新しい問題を追加
                 </button>
             </div>
-
-            <!-- 下部ツールバーカード（下・左右に整列配置） -->
-            <div class="bg-white rounded-xl p-5 border-2 border-purple-400 shadow-xs space-y-3 mt-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="downloadTestJson()" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold text-xs rounded-lg border border-emerald-200 whitespace-nowrap transition">
-                            ↓ test.json 出力
-                        </button>
-                        <label class="px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs rounded-lg border border-blue-200 cursor-pointer whitespace-nowrap transition">
-                            ↑ test.json 読込
-                            <input type="file" accept=".json,application/json" onchange="uploadTestJson(event)" class="hidden">
-                        </label>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="loadSampleQuiz()" class="px-3.5 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 font-semibold text-xs rounded-lg border border-gray-200 whitespace-nowrap transition">
-                            サンプル読込
-                        </button>
-                        <button onclick="createNewQuiz()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs rounded-lg border border-rose-200 whitespace-nowrap transition">
-                            + 新規作成
-                        </button>
-                    </div>
-                </div>
-                <div class="relative flex py-1 items-center">
-                    <div class="flex-grow border-t border-gray-200"></div>
-                    <span class="shrink mx-3 text-xs font-semibold text-gray-400">または</span>
-                    <div class="flex-grow border-t border-gray-200"></div>
-                </div>
-                <div class="flex justify-center">
-                    <button onclick="generateShareUrl()" class="px-7 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs sm:text-sm rounded-lg shadow-xs whitespace-nowrap transition">
-                        共有URLを作成
-                    </button>
-                </div>
-            </div>
         </section>
 
         <!-- ========================================================= -->
-        <!-- 3. 設定画面 (view-settings) - 画像2枚目準拠レイアウト      -->
+        <!-- 3. 設定画面 (view-settings)                                -->
         <!-- ========================================================= -->
         <section id="view-settings" class="hidden w-full">
             <div class="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden form-header-card">
@@ -454,34 +424,8 @@
                         title: "",
                         required: false,
                         points: 10,
-                        options: ["選択肢 1", "選択肢 2"],
-                        correctAnswers: ["選択肢 1"],
-                        explanation: ""
-                    }
-                ]
-            };
-        }
-
-        function createSampleQuizData() {
-            return {
-                title: "確認テスト（サンプル）",
-                description: "制限時間10分。以下の問題に回答してください。",
-                adminPassword: quizData.adminPassword || "admin1234",
-                cheatingPassword: quizData.cheatingPassword || "unlock1234",
-                lockAfterSubmit: true,
-                startDateTime: "",
-                minSubmitMinutes: 0,
-                ntfyTopic: quizData.ntfyTopic || "",
-                preNotice: "・テストを開始すると自動的に全画面表示に切り替わります。\n・テスト中に別タブへの移動、別アプリの操作、全画面の解除など（ページからの離脱）を行うと不正行為とみなされ画面がロックされます。\n・ロックされた場合は、管理者に解除用パスワードの入力を依頼しない限り回答・提出ができなくなります。\n・準備ができたら下の「テストを開始する」ボタンを押してください。",
-                questions: [
-                    {
-                        id: "q_" + Date.now(),
-                        type: "radio",
-                        title: "",
-                        required: false,
-                        points: 10,
-                        options: ["選択肢 1", "選択肢 2"],
-                        correctAnswers: ["選択肢 1"],
+                        options: ["", ""],
+                        correctAnswers: [""],
                         explanation: ""
                     }
                 ]
@@ -796,7 +740,9 @@
                 if (modeTabsContainer) modeTabsContainer.classList.add('hidden');
                 if (centerToolbar) centerToolbar.classList.add('hidden');
                 if (adminBadge) adminBadge.classList.add('hidden');
-                if (btnLogin) btnLogin.classList.remove('hidden');
+                // 最初のトピック名入力画面でのみ表示し、注意事項画面・回答中・完了後は非表示にする
+                const shouldShowLoginBtn = !isNtfyGatePassed && !isQuizStarted && !isSubmitted;
+                if (btnLogin) btnLogin.classList.toggle('hidden', !shouldShowLoginBtn);
             }
         }
 
@@ -817,9 +763,9 @@
                 const el = tabs[key];
                 if (!el) return;
                 if (key === mode) {
-                    el.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-purple-700 shadow-xs whitespace-nowrap";
+                    el.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-purple-700 shadow-xs whitespace-nowrap flex items-center space-x-1.5";
                 } else {
-                    el.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-600 hover:text-purple-700 transition-all whitespace-nowrap";
+                    el.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-600 hover:text-purple-700 transition-all whitespace-nowrap flex items-center space-x-1.5";
                 }
             });
 
@@ -843,51 +789,6 @@
             } else if (mode === 'settings') {
                 loadSettingsToUI();
                 selectSettingsTab('security');
-            }
-        }
-
-        function switchMode(mode) {
-            if ((mode === 'edit' || mode === 'settings') && !isAdminMode) {
-                openAdminLoginModal();
-                return;
-            }
-
-            currentMode = mode;
-
-            const tabs = {
-                answer: document.getElementById('tab-answer'),
-                edit: document.getElementById('tab-edit'),
-                settings: document.getElementById('tab-settings')
-            };
-            Object.keys(tabs).forEach(key => {
-                const el = tabs[key];
-                if (!el) return;
-                if (key === mode) {
-                    el.className = "px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-purple-700 shadow-xs flex items-center space-x-1.5";
-                } else {
-                    el.className = "px-4 py-1.5 rounded-lg text-sm font-semibold text-gray-600 hover:text-purple-700 transition-all flex items-center space-x-1.5";
-                }
-            });
-
-            document.getElementById('view-answer').classList.toggle('hidden', mode !== 'answer');
-            document.getElementById('view-edit').classList.toggle('hidden', mode !== 'edit');
-            document.getElementById('view-settings').classList.toggle('hidden', mode !== 'settings');
-
-            const mainContainer = document.getElementById('main-container');
-            if (mode === 'settings') {
-                mainContainer.classList.remove('max-w-3xl');
-                mainContainer.classList.add('max-w-6xl');
-            } else {
-                mainContainer.classList.remove('max-w-6xl');
-                mainContainer.classList.add('max-w-3xl');
-            }
-
-            if (mode === 'answer') {
-                renderAnswerView();
-            } else if (mode === 'edit') {
-                renderEditView();
-            } else if (mode === 'settings') {
-                loadSettingsToUI();
             }
         }
 
@@ -1122,6 +1023,14 @@
             });
         }
 
+        function getTodayDateString() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
         function loadSettingsToUI() {
             const adminPwdEl = document.getElementById('set-admin-password');
             const cheatPwdEl = document.getElementById('set-cheating-password');
@@ -1139,10 +1048,10 @@
             if (startDateEl && startTimeEl) {
                 if (quizData.startDateTime && quizData.startDateTime.includes('T')) {
                     const parts = quizData.startDateTime.split('T');
-                    startDateEl.value = parts[0] || '';
+                    startDateEl.value = parts[0] || getTodayDateString();
                     startTimeEl.value = (parts[1] || '').slice(0, 5);
                 } else {
-                    startDateEl.value = '';
+                    startDateEl.value = getTodayDateString();
                     startTimeEl.value = '';
                 }
             }
@@ -1181,8 +1090,6 @@
                 const t = startTimeEl.value;
                 if (d && t) {
                     quizData.startDateTime = `${d}T${t}`;
-                } else if (d && !t) {
-                    quizData.startDateTime = `${d}T00:00`;
                 } else {
                     quizData.startDateTime = '';
                 }
@@ -1196,7 +1103,7 @@
         function clearStartDateTime() {
             const startDateEl = document.getElementById('set-start-date');
             const startTimeEl = document.getElementById('set-start-time');
-            if (startDateEl) startDateEl.value = '';
+            if (startDateEl) startDateEl.value = getTodayDateString();
             if (startTimeEl) startTimeEl.value = '';
             quizData.startDateTime = '';
             showToast('開始時刻の指定をクリアしました');
@@ -1208,7 +1115,7 @@
         }
 
         // ---------------------------------------------------------
-        // 問題作成画面のレンダリングと編集操作（画像3枚目準拠）
+        // 問題作成画面のレンダリングと編集操作
         // ---------------------------------------------------------
         function updateQuizMeta() {
             const titleEl = document.getElementById('edit-quiz-title');
@@ -1251,7 +1158,9 @@
                         : '選択肢（複数回答：左のチェックボックスにチェックを入れると「正解」に設定されます）';
 
                     const optionsHtml = (q.options || []).map((opt, optIdx) => {
-                        const isCorrect = (q.correctAnswers || []).includes(opt);
+                        const isCorrect = Array.isArray(q.correctIndices)
+                            ? q.correctIndices.includes(optIdx)
+                            : (opt !== '' && (q.correctAnswers || []).includes(opt));
                         return `
                             <div class="flex items-center space-x-3">
                                 <input type="${inputType}" name="correct_${q.id}" ${isCorrect ? 'checked' : ''}
@@ -1261,7 +1170,7 @@
                                 <input type="text" value="${escapeHtml(opt)}"
                                     oninput="updateOptionText(${qIdx}, ${optIdx}, this.value)"
                                     placeholder="選択肢 ${optIdx + 1}"
-                                    class="flex-grow text-sm text-gray-700 input-underline py-1.5 bg-transparent">
+                                    class="flex-grow text-sm text-gray-700 placeholder-gray-400 input-underline py-1.5 bg-transparent">
                                 <button onclick="removeOption(${qIdx}, ${optIdx})" title="選択肢を削除" class="text-gray-400 hover:text-red-500 px-2 py-1 text-base font-semibold">
                                     ×
                                 </button>
@@ -1371,8 +1280,9 @@
                 title: "",
                 required: false,
                 points: 10,
-                options: ["選択肢 1", "選択肢 2"],
-                correctAnswers: ["選択肢 1"],
+                options: ["", ""],
+                correctIndices: [0],
+                correctAnswers: [""],
                 explanation: ""
             });
             resetAnswers(false);
@@ -1413,14 +1323,82 @@
                 q.correctAnswers = q.correctAnswers && q.correctAnswers[0] ? [q.correctAnswers[0]] : [''];
             } else {
                 if (!q.options || q.options.length === 0) {
-                    q.options = ['選択肢 1', '選択肢 2'];
+                    q.options = ['', ''];
                 }
-                q.correctAnswers = q.correctAnswers.filter(ans => q.options.includes(ans));
-                if (newType === 'radio' && q.correctAnswers.length > 1) {
-                    q.correctAnswers = [q.correctAnswers[0]];
+                if (!Array.isArray(q.correctIndices)) {
+                    q.correctIndices = (q.options || []).map((o, idx) => (o !== '' && (q.correctAnswers || []).includes(o)) ? idx : -1).filter(i => i >= 0);
                 }
+                if (newType === 'radio' && q.correctIndices.length > 1) {
+                    q.correctIndices = [q.correctIndices[0]];
+                }
+                syncQuestionCorrectAnswers(q);
             }
             resetAnswers(false);
+            renderEditView();
+        }
+
+        function syncQuestionCorrectAnswers(q) {
+            if (!q || q.type === 'text') return;
+            const indices = Array.isArray(q.correctIndices) ? q.correctIndices : [];
+            q.correctAnswers = indices
+                .filter(idx => idx >= 0 && idx < (q.options || []).length)
+                .map(idx => q.options[idx]);
+        }
+
+        function addOption(qIdx) {
+            const q = quizData.questions[qIdx];
+            if (!q) return;
+            if (!q.options) q.options = [];
+            q.options.push('');
+            renderEditView();
+        }
+
+        function removeOption(qIdx, optIdx) {
+            const q = quizData.questions[qIdx];
+            if (!q || !q.options) return;
+            q.options.splice(optIdx, 1);
+            if (!Array.isArray(q.correctIndices)) {
+                q.correctIndices = [];
+            }
+            q.correctIndices = q.correctIndices
+                .filter(i => i !== optIdx)
+                .map(i => (i > optIdx ? i - 1 : i));
+            syncQuestionCorrectAnswers(q);
+            renderEditView();
+        }
+
+        function updateOptionText(qIdx, optIdx, newText) {
+            const q = quizData.questions[qIdx];
+            if (!q || !q.options) return;
+            q.options[optIdx] = newText;
+            syncQuestionCorrectAnswers(q);
+        }
+
+        function toggleCorrectOption(qIdx, optIdx) {
+            const q = quizData.questions[qIdx];
+            if (!q || !q.options) return;
+            if (!Array.isArray(q.correctIndices)) {
+                q.correctIndices = (q.options || []).map((o, idx) => (o !== '' && (q.correctAnswers || []).includes(o)) ? idx : -1).filter(i => i >= 0);
+            }
+            if (q.type === 'radio') {
+                q.correctIndices = [optIdx];
+            } else {
+                const pos = q.correctIndices.indexOf(optIdx);
+                if (pos >= 0) {
+                    q.correctIndices.splice(pos, 1);
+                } else {
+                    q.correctIndices.push(optIdx);
+                }
+            }
+            syncQuestionCorrectAnswers(q);
+            renderEditView();
+        }
+
+        function addOption(qIdx) {
+            const q = quizData.questions[qIdx];
+            if (!q) return;
+            if (!q.options) q.options = [];
+            q.options.push('');
             renderEditView();
         }
 
@@ -1473,7 +1451,7 @@
         }
 
         // ---------------------------------------------------------
-        // 回答者画面のレンダリングとページネーション・提出処理（画像1枚目準拠）
+        // 回答者画面のレンダリングとページネーション・提出処理
         // ---------------------------------------------------------
         function clearAnswerTimers() {
             if (startTimerInterval) {
@@ -1488,6 +1466,7 @@
 
         function renderAnswerView() {
             clearAnswerTimers();
+            updateAdminUI();
             const container = document.getElementById('answer-dynamic-container');
             if (!container) return;
 
@@ -1575,13 +1554,6 @@
                             <p class="text-sm text-amber-800 whitespace-pre-wrap leading-relaxed">${escapeHtml(quizData.preNotice || '')}</p>
                         </div>
 
-                        ${isWaitingForStart ? `
-                            <div id="start-countdown-box" class="bg-purple-50 border border-purple-200 rounded-xl p-5 text-center space-y-2">
-                                <p class="text-xs font-bold text-purple-700">開始予定時刻までお待ちください</p>
-                                <p class="text-lg font-extrabold text-purple-900" id="start-countdown-text">計算中...</p>
-                            </div>
-                        ` : ''}
-
                         <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
                             <button onclick="backToNtfyGate()" class="w-full sm:w-auto px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-xl transition">
                                 トピック名入力へ戻る
@@ -1597,18 +1569,12 @@
                 if (isWaitingForStart) {
                     const updateCountdown = () => {
                         const diff = startTargetMs - Date.now();
-                        const textEl = document.getElementById('start-countdown-text');
                         const btnEl = document.getElementById('btn-start-quiz');
                         if (diff <= 0) {
                             clearInterval(startTimerInterval);
                             startTimerInterval = null;
                             renderAnswerView();
                             return;
-                        }
-                        const mins = Math.floor(diff / 60000);
-                        const secs = Math.floor((diff % 60000) / 1000);
-                        if (textEl) {
-                            textEl.textContent = `${new Date(startTargetMs).toLocaleString('ja-JP')} 開始（あと ${mins}分 ${secs}秒）`;
                         }
                         if (btnEl) btnEl.disabled = true;
                     };
@@ -1618,7 +1584,7 @@
                 return;
             }
 
-            // 5. 本番回答画面（画像1枚目準拠・1ページにつき10問ずつ表示）
+            // 5. 本番回答画面（1ページにつき10問ずつ表示）
             const totalQuestions = quizData.questions.length;
             const totalAllPoints = quizData.questions.reduce((sum, q) => sum + (Number(q.points) || 0), 0);
             const totalPages = Math.max(1, Math.ceil(totalQuestions / QUESTIONS_PER_PAGE));
@@ -1639,26 +1605,28 @@
 
                 if (q.type === 'radio') {
                     inputAreaHtml = (q.options || []).map((opt, oIdx) => {
+                        const displayOpt = (opt && opt.trim()) ? opt : `選択肢 ${oIdx + 1}`;
                         const checked = savedVal === opt ? 'checked' : '';
                         return `
                             <label class="flex items-center space-x-3 p-3.5 rounded-xl border border-gray-200 hover:bg-purple-50/50 cursor-pointer transition">
                                 <input type="radio" name="ans_${q.id}" value="${escapeHtml(opt)}" ${checked}
                                     onchange="recordRadioAnswer('${q.id}', ${oIdx})"
                                     class="w-4 h-4 text-purple-700 focus:ring-purple-500">
-                                <span class="text-sm sm:text-base text-gray-800">${escapeHtml(opt)}</span>
+                                <span class="text-sm sm:text-base text-gray-800">${escapeHtml(displayOpt)}</span>
                             </label>
                         `;
                     }).join('');
                 } else if (q.type === 'checkbox') {
                     const arr = Array.isArray(savedVal) ? savedVal : [];
                     inputAreaHtml = (q.options || []).map((opt, oIdx) => {
+                        const displayOpt = (opt && opt.trim()) ? opt : `選択肢 ${oIdx + 1}`;
                         const checked = arr.includes(opt) ? 'checked' : '';
                         return `
                             <label class="flex items-center space-x-3 p-3.5 rounded-xl border border-gray-200 hover:bg-purple-50/50 cursor-pointer transition">
                                 <input type="checkbox" value="${escapeHtml(opt)}" ${checked}
                                     onchange="recordCheckboxAnswer('${q.id}', ${oIdx}, this.checked)"
                                     class="w-4 h-4 text-purple-700 rounded focus:ring-purple-500">
-                                <span class="text-sm sm:text-base text-gray-800">${escapeHtml(opt)}</span>
+                                <span class="text-sm sm:text-base text-gray-800">${escapeHtml(displayOpt)}</span>
                             </label>
                         `;
                     }).join('');
@@ -1694,7 +1662,7 @@
             const isLastPage = currentAnswerPage === totalPages;
 
             container.innerHTML = `
-                <!-- タイトルカード（画像1枚目準拠） -->
+                <!-- タイトルカード -->
                 <div class="form-card form-header-card p-6 sm:p-7 space-y-4">
                     <div class="space-y-2">
                         <h2 class="text-2xl sm:text-3xl font-bold text-gray-800">${escapeHtml(quizData.title || '無題のテスト')}</h2>
@@ -1709,7 +1677,7 @@
                     </div>
                 </div>
 
-                <!-- 1ページ目に氏名入力欄を表示（一般回答者のみ必須、管理者プレビュー時も入力可） -->
+                <!-- 1ページ目に氏名入力欄を表示（一般回答者のみ必須） -->
                 ${(!isAdminMode && isFirstPage) ? `
                     <div class="form-card p-5 sm:p-6 space-y-2">
                         <label class="block text-sm font-bold text-gray-800">
