@@ -95,6 +95,8 @@
     </script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- PeerJS (P2Pリアルタイム通信用) -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <!-- Google Fonts: Inter & Noto Sans JP -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
@@ -281,6 +283,10 @@
                             <button id="settings-nav-notice" onclick="selectSettingsTab('notice')" class="w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition text-gray-700 hover:bg-gray-100">
                                 テスト開始前の注意事項
                             </button>
+                            <button id="settings-nav-peer" onclick="selectSettingsTab('peer')" class="w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition text-gray-700 hover:bg-gray-100 flex items-center justify-between">
+                                <span>配信部屋を作る（PeerJS）</span>
+                                <span id="peer-nav-badge" class="hidden px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full">配信中</span>
+                            </button>
                         </div>
 
                         <div class="pt-6 mt-6">
@@ -400,6 +406,43 @@
                             <textarea id="set-pre-notice" rows="7" oninput="saveSettingsFromUI()" placeholder="テスト開始前の注意事項を入力してください" class="w-full p-4 bg-white border border-gray-300 rounded-lg text-sm leading-relaxed text-gray-800 focus:outline-none focus:border-purple-600"></textarea>
                         </div>
 
+                        <!-- 項目4.5: 配信部屋を作る（PeerJS P2P通信） -->
+                        <div id="settings-panel-peer" class="hidden space-y-5">
+                            <div class="space-y-2">
+                                <div class="flex items-center space-x-2.5">
+                                    <h3 class="text-base font-bold text-gray-800">ライブ配信部屋を作る（PeerJS）</h3>
+                                    <span class="px-2.5 py-0.5 text-xs font-bold bg-purple-100 text-purple-700 rounded-full">P2P直接通信</span>
+                                </div>
+                                <p class="text-xs text-gray-500">4桁の部屋番号を発行し、同じ部屋番号を入力した生徒の端末へ問題・設定データを直接配信します（ntfy通知と併用できます）。</p>
+                            </div>
+
+                            <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl flex flex-wrap items-center justify-between gap-4">
+                                <div>
+                                    <p class="text-xs font-semibold text-gray-500">現在の部屋番号</p>
+                                    <p id="teacher-peer-room-display" class="text-2xl font-extrabold tracking-widest text-purple-700 mt-0.5">未作成</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button id="btn-create-peer-room" type="button" onclick="createTeacherPeerRoom()" class="px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold rounded-lg shadow-xs transition">
+                                        配信部屋を作る（PeerJS）
+                                    </button>
+                                    <button id="btn-close-peer-room" type="button" onclick="closeTeacherPeerRoom()" class="hidden px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs sm:text-sm font-bold rounded-lg transition">
+                                        配信終了
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 接続中の生徒一覧・リアルタイム監視リスト -->
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-xs font-bold text-gray-700">入室中の生徒・リアルタイム状況</h4>
+                                    <span id="teacher-peer-count" class="text-xs font-semibold text-gray-500">0 名</span>
+                                </div>
+                                <div id="teacher-peer-students-list" class="border border-gray-200 rounded-xl divide-y divide-gray-100 bg-white max-h-64 overflow-y-auto">
+                                    <p class="p-4 text-xs text-gray-400 text-center">配信部屋を作成すると、入室した生徒の状況がここに表示されます。</p>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- 項目5: データ初期化 -->
                         <div id="settings-panel-danger" class="hidden space-y-4">
                             <h3 class="text-base font-bold text-red-700">データ初期化・リセット</h3>
@@ -476,17 +519,22 @@
     <!-- ========================================================= -->
     <!-- モーダル：不正行為（画面離脱・タブ切替）ロック画面         -->
     <!-- ========================================================= -->
-    <div id="modal-cheating-lock" class="hidden fixed inset-0 bg-red-950/95 z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center space-y-5 border-4 border-red-600">
-            <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-2xl font-extrabold">!</div>
+    <div id="modal-cheating-lock" class="hidden fixed inset-0 bg-black z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center space-y-5 border-2 border-red-600">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto text-xl font-extrabold">!</div>
             <h3 class="text-xl font-extrabold text-red-700">画面離脱が検知されました</h3>
-            <p class="text-sm text-gray-700 leading-relaxed">
+            <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
                 テスト受験中に別タブへの切り替え、または全画面モードの解除が行われたため、画面をロックしました。<br>
                 試験監督者（先生）に連絡し、解除パスワードを入力してもらってください。
             </p>
+            <div class="text-[11px] text-gray-500 bg-gray-50 border border-gray-200 rounded-lg py-1.5 px-3 flex items-center justify-center gap-3">
+                <span>受験者: <strong id="lock-student-name" class="text-gray-700">未入力</strong></span>
+                <span>／</span>
+                <span>離脱時刻: <strong id="lock-detected-time" class="text-gray-700">--:--:--</strong></span>
+            </div>
             <div class="space-y-2 text-left">
-                <label class="block text-xs font-bold text-gray-600">監督者用ロック解除パスワード</label>
-                <input id="input-cheating-unlock" type="password" onkeydown="if(event.key==='Enter') unlockCheatingLock()" placeholder="解除パスワードを入力" class="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-red-600">
+                <label class="block text-xs font-bold text-gray-700">監督者用ロック解除パスワード</label>
+                <input id="input-cheating-unlock" type="password" onkeydown="if(event.key==='Enter') unlockCheatingLock()" placeholder="解除用パスワードを入力" class="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-red-600">
                 <p id="cheating-unlock-error" class="hidden text-xs text-red-600 font-semibold">解除パスワードが違います。</p>
             </div>
             <button onclick="unlockCheatingLock()" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md transition">
@@ -505,29 +553,50 @@
     <!-- ========================================================= -->
     <script>
         // ---------------------------------------------------------
-        // 初期データ構造・状態管理変数
+        // グローバル状態管理・定数
         // ---------------------------------------------------------
+        const LOCAL_QUIZ_STORAGE_KEY = 'forms_quiz_saved_data_v1';
+        const LOCAL_COMPLETION_DEADLINE_KEY = 'forms_quiz_completion_deadline_v1';
+        const QUESTIONS_PER_PAGE = 10;
+
+        let isAdminMode = false;
+        let currentMode = 'answer'; // 'answer' | 'edit' | 'settings'
+        let isNtfyGatePassed = false;
+        let isQuizStarted = false;
+        let isSubmitted = false;
+        let isReviewingAnswers = false;
+        let isCheatingLocked = false;
+
+        let respondentName = '';
+        let currentAnswerPage = 1;
+        let userAnswers = {};
+        let quizStartedTimestamp = null;
+        let startTimerInterval = null;
+        let submitUnlockTimerInterval = null;
+        let completedReturnTimer = null;
+
         function createEmptyQuizData() {
             return {
-                title: "",
-                description: "",
-                adminPassword: "admin1234",
-                cheatingPassword: "unlock1234",
-                lockAfterSubmit: true,
-                startDateTime: "",
+                title: '',
+                description: '',
+                adminPassword: 'admin1234',
+                cheatingPassword: 'unlock1234',
+                lockAfterSubmit: false,
+                startDateTime: '',
                 minSubmitMinutes: 0,
-                ntfyTopic: "",
-                preNotice: "・テストを開始すると自動的に全画面表示に切り替わります。\n・テスト中に別タブへの移動、別アプリの操作、全画面の解除など（ページからの離脱）を行うと不正行為とみなされ画面がロックされます。\n・ロックされた場合は、管理者に解除用パスワードの入力を依頼しない限り回答・提出ができなくなります。\n・準備ができたら下の「テストを開始する」ボタンを押してください。",
+                ntfyTopic: '',
+                preNotice: '・テストを開始すると自動的に全画面表示に切り替わります。\n・テスト中に別タブへの移動、別アプリの操作、全画面の解除など（ページからの離脱）を行うと不正行為とみなされ画面がロックされます。\n・ロックされた場合は、管理者に解除用パスワードの入力を依頼しない限り回答・提出ができなくなります。\n・準備ができたら下の「テストを開始する」ボタンを押してください。',
                 questions: [
                     {
-                        id: "q_" + Date.now(),
-                        type: "radio",
-                        title: "",
+                        id: 'q_init_1',
+                        type: 'radio',
+                        title: '',
                         required: false,
                         points: 10,
-                        options: ["", ""],
-                        correctAnswers: [""],
-                        explanation: ""
+                        options: ['', ''],
+                        correctIndices: [0],
+                        correctAnswers: [''],
+                        explanation: ''
                     }
                 ]
             };
@@ -535,59 +604,524 @@
 
         function createSampleQuizData() {
             return {
-                title: "確認テスト（サンプル）",
-                description: "制限時間10分。以下の問題に回答してください。",
-                adminPassword: quizData.adminPassword || "admin1234",
-                cheatingPassword: quizData.cheatingPassword || "unlock1234",
-                lockAfterSubmit: true,
-                startDateTime: "",
+                title: '元素記号についてのテスト',
+                description: '制限時間は5分 問題数は少なめにしているので、できるかぎりしてください。',
+                adminPassword: 'admin1234',
+                cheatingPassword: 'unlock1234',
+                lockAfterSubmit: false,
+                startDateTime: '',
                 minSubmitMinutes: 0,
-                ntfyTopic: quizData.ntfyTopic || "",
-                preNotice: "・テスト開始後は全画面表示に切り替わります。\n・受験中に他のタブや別アプリへ移動すると画面がロックされ、管理者に通知されます。\n・準備ができたら下の「テストを開始する」ボタンを押してください。",
+                ntfyTopic: '',
+                preNotice: '・テストを開始すると自動的に全画面表示に切り替わります。\n・テスト中に別タブへの移動、別アプリの操作、全画面の解除など（ページからの離脱）を行うと不正行為とみなされ画面がロックされます。\n・ロックされた場合は、管理者に解除用パスワードの入力を依頼しない限り回答・提出ができなくなります。\n・準備ができたら下の「テストを開始する」ボタンを押してください。',
                 questions: [
                     {
-                        id: "q_" + Date.now() + "_1",
-                        type: "radio",
-                        title: "日本の首都はどこですか？",
-                        required: false,
-                        points: 10,
-                        options: ["大阪", "東京", "京都", "名古屋"],
-                        correctAnswers: ["東京"],
-                        explanation: "日本の首都は東京です。"
+                        id: 'q_sample_1',
+                        type: 'radio',
+                        title: '水素を表す元素記号はどれですか？',
+                        required: true,
+                        points: 20,
+                        options: ['H', 'He', 'O', 'N'],
+                        correctIndices: [0],
+                        correctAnswers: ['H'],
+                        explanation: '水素（Hydrogen）の元素記号は H です。'
                     },
                     {
-                        id: "q_" + Date.now() + "_2",
-                        type: "checkbox",
-                        title: "偶数であるものをすべて選んでください。",
-                        required: false,
-                        points: 10,
-                        options: ["2", "3", "4", "5"],
-                        correctAnswers: ["2", "4"],
-                        explanation: "2と4は2で割り切れる偶数です。"
+                        id: 'q_sample_2',
+                        type: 'radio',
+                        title: '酸素を表す元素記号はどれですか？',
+                        required: true,
+                        points: 20,
+                        options: ['C', 'O', 'S', 'P'],
+                        correctIndices: [1],
+                        correctAnswers: ['O'],
+                        explanation: '酸素（Oxygen）の元素記号は O です。'
+                    },
+                    {
+                        id: 'q_sample_3',
+                        type: 'checkbox',
+                        title: '次のうち、金属元素をすべて選びなさい。',
+                        required: true,
+                        points: 30,
+                        options: ['鉄 (Fe)', '炭素 (C)', '銅 (Cu)', '塩素 (Cl)'],
+                        correctIndices: [0, 2],
+                        correctAnswers: ['鉄 (Fe)', '銅 (Cu)'],
+                        explanation: '鉄（Fe）と銅（Cu）は金属元素です。'
+                    },
+                    {
+                        id: 'q_sample_4',
+                        type: 'text',
+                        title: 'ナトリウムの元素記号を半角英字で答えなさい。',
+                        required: true,
+                        points: 30,
+                        options: [],
+                        correctIndices: [],
+                        correctAnswers: ['Na'],
+                        explanation: 'ナトリウム（Natrium）の元素記号は Na です。'
                     }
                 ]
             };
         }
 
         let quizData = createEmptyQuizData();
-        let currentMode = 'answer'; // 'answer' | 'edit' | 'settings'
-        let isAdminMode = false;
-        let isNtfyGatePassed = false;
-        let isQuizStarted = false;
-        let isSubmitted = false;
-        let isReviewingAnswers = false; // 回答済みロックOFF時の「回答を見直す」状態
-        let isCheatingLocked = false;
-        let respondentName = '';
-        let userAnswers = {}; // { questionId: string | string[] }
 
-        let startTimerInterval = null;        // 開始時刻監視タイマー
-        let quizStartedTimestamp = null;      // テスト開始時刻のタイムスタンプ（ms）
-        let submitUnlockTimerInterval = null; // 送信解禁監視タイマー（裏側カウント用）
-        let completedReturnTimer = null;      // 回答完了後、送信禁止時間の経過時刻でトピック名入力画面へ戻すタイマー
-        const QUESTIONS_PER_PAGE = 10;        // 1ページあたりの表示問題数
-        let currentAnswerPage = 1;            // 回答者画面の現在ページ番号（1始まり）
-        const LOCAL_QUIZ_STORAGE_KEY = 'forms_quiz_saved_state_v1';
-        const LOCAL_COMPLETION_DEADLINE_KEY = 'forms_quiz_completion_deadline_v1';
+        // ---------------------------------------------------------
+        // PeerJS 通信状態管理（先生部屋・生徒接続 ＋ Canvas内ローカルフォールバック対応）
+        // ---------------------------------------------------------
+        const PEER_ROOM_PREFIX = 'fq-room-2026-';
+        const LOCAL_ROOM_STORAGE_PREFIX = 'fq_local_room_';
+        let teacherPeer = null;
+        let teacherRoomCode = '';
+        let teacherStudentConns = {}; // { peerId: { conn, name, status, scoreText, locked, isLocal } }
+        let teacherLocalChannel = null;
+
+        let studentPeer = null;
+        let studentConn = null;
+        let studentRoomCode = '';
+        let studentLocalChannel = null;
+        let studentLocalId = 'stu_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+
+        function isWebSocketRestrictedInCanvas() {
+            try {
+                // Canvasプレビュー等のサンドボックス環境では wss://0.peerjs.com への接続が SecurityError になる
+                const testWs = new WebSocket('wss://0.peerjs.com:443/peerjs?key=peerjs&id=probe_' + Date.now() + '&token=probe&version=1.5.4');
+                testWs.close();
+                return false;
+            } catch (e) {
+                return true;
+            }
+        }
+
+        function setupTeacherLocalFallbackChannel(code) {
+            if (teacherLocalChannel) {
+                try { teacherLocalChannel.close(); } catch (e) {}
+                teacherLocalChannel = null;
+            }
+            try {
+                localStorage.setItem(LOCAL_ROOM_STORAGE_PREFIX + code, JSON.stringify({
+                    updatedAt: Date.now(),
+                    quizData: quizData
+                }));
+            } catch (e) {}
+
+            if (typeof BroadcastChannel !== 'undefined') {
+                teacherLocalChannel = new BroadcastChannel(PEER_ROOM_PREFIX + code);
+                teacherLocalChannel.onmessage = (ev) => {
+                    const msg = ev.data;
+                    if (!msg || typeof msg !== 'object') return;
+                    const sid = msg.studentId || 'local_student';
+
+                    if (msg.type === 'LOCAL_JOIN') {
+                        teacherStudentConns[sid] = {
+                            conn: null,
+                            isLocal: true,
+                            name: '接続中…',
+                            status: '入室済み',
+                            scoreText: '問題データ送信済み',
+                            locked: false
+                        };
+                        teacherLocalChannel.postMessage({
+                            type: 'QUIZ_DATA',
+                            targetStudentId: sid,
+                            payload: quizData
+                        });
+                        renderTeacherStudentsList();
+                    } else if (msg.type === 'STUDENT_START') {
+                        const entry = teacherStudentConns[sid] || { conn: null, isLocal: true, name: '未入力', status: '受験中', scoreText: '', locked: false };
+                        entry.name = msg.name || entry.name;
+                        entry.status = '受験中';
+                        entry.scoreText = `開始時刻: ${msg.time || ''}`;
+                        entry.locked = false;
+                        teacherStudentConns[sid] = entry;
+                        renderTeacherStudentsList();
+                    } else if (msg.type === 'CHEATING_ALERT') {
+                        const entry = teacherStudentConns[sid] || { conn: null, isLocal: true, name: '未入力', status: '画面離脱ロック中', scoreText: '', locked: true };
+                        entry.name = msg.name || entry.name;
+                        entry.status = '画面離脱ロック中';
+                        entry.scoreText = `警告: ${msg.reason || '画面離脱'} (${msg.time || ''})`;
+                        entry.locked = true;
+                        teacherStudentConns[sid] = entry;
+                        renderTeacherStudentsList();
+                        showToast(`【警告】${entry.name} が画面離脱しました`, 'error');
+                    } else if (msg.type === 'QUIZ_SUBMIT') {
+                        const entry = teacherStudentConns[sid] || { conn: null, isLocal: true, name: '未入力', status: '提出完了', scoreText: '', locked: false };
+                        entry.name = msg.name || entry.name;
+                        entry.status = '提出完了';
+                        entry.scoreText = `得点: ${msg.earnedPoints} / ${msg.totalPoints} 点`;
+                        entry.locked = false;
+                        teacherStudentConns[sid] = entry;
+                        renderTeacherStudentsList();
+                        showToast(`提出完了: ${entry.name}（${msg.earnedPoints}/${msg.totalPoints}点）`, 'success');
+                    }
+                };
+            }
+        }
+
+        function renderTeacherStudentsList() {
+            const listEl = document.getElementById('teacher-peer-students-list');
+            const countEl = document.getElementById('teacher-peer-count');
+            if (!listEl) return;
+
+            const entries = Object.entries(teacherStudentConns);
+            if (countEl) countEl.textContent = `${entries.length} 名`;
+
+            if (entries.length === 0) {
+                listEl.innerHTML = `<p class="p-4 text-xs text-gray-400 text-center">${teacherRoomCode ? '生徒が4桁の部屋番号を入力して入室するのを待っています…' : '配信部屋を作成すると、入室した生徒の状況がここに表示されます。'}</p>`;
+                return;
+            }
+
+            listEl.innerHTML = entries.map(([pid, info]) => {
+                const isLocked = Boolean(info.locked);
+                const rowClass = isLocked ? 'bg-red-50/90' : 'bg-white';
+                const badgeClass = isLocked
+                    ? 'bg-red-100 text-red-700 border-red-200'
+                    : (info.status === '提出完了' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-blue-50 text-blue-700 border-blue-200');
+                return `
+                    <div class="p-3.5 flex flex-wrap items-center justify-between gap-2 ${rowClass}">
+                        <div class="space-y-0.5">
+                            <p class="text-sm font-bold text-gray-800">${escapeHtml(info.name || '未入力')}</p>
+                            <p class="text-xs text-gray-500">${escapeHtml(info.scoreText || '受験中')}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 text-xs font-bold border rounded-full ${badgeClass}">${escapeHtml(info.status || '入室済み')}</span>
+                            ${isLocked ? `
+                                <button type="button" onclick="remoteUnlockStudent('${escapeHtml(pid)}')" class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg shadow-xs transition">
+                                    ロック解除
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function createTeacherPeerRoom() {
+            if (currentMode === 'edit') updateQuizMeta();
+            if (currentMode === 'settings') saveSettingsFromUI();
+
+            if (teacherPeer) {
+                try { teacherPeer.destroy(); } catch (e) {}
+                teacherPeer = null;
+            }
+            if (teacherLocalChannel) {
+                try { teacherLocalChannel.close(); } catch (e) {}
+                teacherLocalChannel = null;
+            }
+            teacherStudentConns = {};
+
+            const activateRoomUI = (code, isLocalOnly = false) => {
+                teacherRoomCode = code;
+                setupTeacherLocalFallbackChannel(code);
+                const dispEl = document.getElementById('teacher-peer-room-display');
+                const btnCreate = document.getElementById('btn-create-peer-room');
+                const btnClose = document.getElementById('btn-close-peer-room');
+                const navBadge = document.getElementById('peer-nav-badge');
+                if (dispEl) dispEl.textContent = code;
+                if (btnCreate) btnCreate.textContent = '部屋番号を再発行';
+                if (btnClose) btnClose.classList.remove('hidden');
+                if (navBadge) navBadge.classList.remove('hidden');
+                renderTeacherStudentsList();
+                showToast(
+                    isLocalOnly
+                        ? `配信部屋（部屋番号: ${code}）を作成しました（同一ブラウザ内モード）`
+                        : `配信部屋（部屋番号: ${code}）を作成しました`,
+                    'success'
+                );
+            };
+
+            // Canvasプレビュー等のWebSocket制限環境では SecurityError を回避してローカル配信モードで起動
+            if (typeof Peer === 'undefined' || isWebSocketRestrictedInCanvas()) {
+                const code = String(Math.floor(1000 + Math.random() * 9000));
+                activateRoomUI(code, true);
+                return;
+            }
+
+            const attemptCreate = (retriesLeft = 5) => {
+                const code = String(Math.floor(1000 + Math.random() * 9000));
+                const peerId = PEER_ROOM_PREFIX + code;
+                let peer;
+                try {
+                    peer = new Peer(peerId);
+                } catch (secErr) {
+                    activateRoomUI(code, true);
+                    return;
+                }
+
+                peer.on('open', () => {
+                    teacherPeer = peer;
+                    activateRoomUI(code, false);
+                });
+
+                peer.on('connection', (conn) => {
+                    conn.on('open', () => {
+                        teacherStudentConns[conn.peer] = {
+                            conn: conn,
+                            isLocal: false,
+                            name: '接続中…',
+                            status: '入室済み',
+                            scoreText: '問題データ送信済み',
+                            locked: false
+                        };
+                        // 最新の問題・設定データを生徒へ送信
+                        conn.send({
+                            type: 'QUIZ_DATA',
+                            payload: quizData
+                        });
+                        renderTeacherStudentsList();
+                    });
+
+                    conn.on('data', (msg) => {
+                        if (!msg || typeof msg !== 'object') return;
+                        const entry = teacherStudentConns[conn.peer] || { conn, isLocal: false, name: '未入力', status: '受験中', scoreText: '', locked: false };
+                        if (msg.type === 'STUDENT_START') {
+                            entry.name = msg.name || entry.name;
+                            entry.status = '受験中';
+                            entry.scoreText = `開始時刻: ${msg.time || ''}`;
+                            entry.locked = false;
+                        } else if (msg.type === 'CHEATING_ALERT') {
+                            entry.name = msg.name || entry.name;
+                            entry.status = '画面離脱ロック中';
+                            entry.scoreText = `警告: ${msg.reason || '画面離脱'} (${msg.time || ''})`;
+                            entry.locked = true;
+                            showToast(`【警告】${entry.name} が画面離脱しました`, 'error');
+                        } else if (msg.type === 'QUIZ_SUBMIT') {
+                            entry.name = msg.name || entry.name;
+                            entry.status = '提出完了';
+                            entry.scoreText = `得点: ${msg.earnedPoints} / ${msg.totalPoints} 点`;
+                            entry.locked = false;
+                            showToast(`提出完了: ${entry.name}（${msg.earnedPoints}/${msg.totalPoints}点）`, 'success');
+                        }
+                        teacherStudentConns[conn.peer] = entry;
+                        renderTeacherStudentsList();
+                    });
+
+                    conn.on('close', () => {
+                        if (teacherStudentConns[conn.peer] && teacherStudentConns[conn.peer].status !== '提出完了') {
+                            teacherStudentConns[conn.peer].status = '切断';
+                            renderTeacherStudentsList();
+                        }
+                    });
+                });
+
+                peer.on('error', (err) => {
+                    if (err && err.type === 'unavailable-id' && retriesLeft > 0) {
+                        try { peer.destroy(); } catch (e) {}
+                        attemptCreate(retriesLeft - 1);
+                    } else {
+                        try { peer.destroy(); } catch (e) {}
+                        activateRoomUI(code, true);
+                    }
+                });
+            };
+
+            attemptCreate();
+        }
+
+        function closeTeacherPeerRoom() {
+            if (teacherPeer) {
+                try { teacherPeer.destroy(); } catch (e) {}
+                teacherPeer = null;
+            }
+            if (teacherLocalChannel) {
+                try { teacherLocalChannel.close(); } catch (e) {}
+                teacherLocalChannel = null;
+            }
+            if (teacherRoomCode) {
+                try { localStorage.removeItem(LOCAL_ROOM_STORAGE_PREFIX + teacherRoomCode); } catch (e) {}
+            }
+            teacherRoomCode = '';
+            teacherStudentConns = {};
+            const dispEl = document.getElementById('teacher-peer-room-display');
+            const btnCreate = document.getElementById('btn-create-peer-room');
+            const btnClose = document.getElementById('btn-close-peer-room');
+            const navBadge = document.getElementById('peer-nav-badge');
+            if (dispEl) dispEl.textContent = '未作成';
+            if (btnCreate) btnCreate.textContent = '配信部屋を作る（PeerJS）';
+            if (btnClose) btnClose.classList.add('hidden');
+            if (navBadge) navBadge.classList.add('hidden');
+            renderTeacherStudentsList();
+            showToast('ライブ配信部屋を終了しました');
+        }
+
+        function remoteUnlockStudent(peerId) {
+            const entry = teacherStudentConns[peerId];
+            if (!entry) return;
+            try {
+                if (entry.conn) {
+                    entry.conn.send({ type: 'REMOTE_UNLOCK' });
+                }
+                if (teacherLocalChannel) {
+                    teacherLocalChannel.postMessage({ type: 'REMOTE_UNLOCK', targetStudentId: peerId });
+                }
+                entry.locked = false;
+                entry.status = '受験中';
+                entry.scoreText = '遠隔ロック解除済み';
+                renderTeacherStudentsList();
+                showToast(`${entry.name} のロックを遠隔解除しました`, 'success');
+            } catch (e) {
+                showToast('遠隔ロック解除の送信に失敗しました', 'error');
+            }
+        }
+
+        function sendToTeacherPeer(payloadObj) {
+            if (studentConn && studentConn.open) {
+                try {
+                    studentConn.send(payloadObj);
+                } catch (e) {
+                    console.warn('PeerJS send failed:', e);
+                }
+            }
+            if (studentLocalChannel) {
+                try {
+                    studentLocalChannel.postMessage({
+                        ...payloadObj,
+                        studentId: studentLocalId
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function connectStudentToLocalRoom(roomCode) {
+            if (studentLocalChannel) {
+                try { studentLocalChannel.close(); } catch (e) {}
+                studentLocalChannel = null;
+            }
+            studentRoomCode = roomCode;
+
+            if (typeof BroadcastChannel !== 'undefined') {
+                studentLocalChannel = new BroadcastChannel(PEER_ROOM_PREFIX + roomCode);
+                studentLocalChannel.onmessage = (ev) => {
+                    const msg = ev.data;
+                    if (!msg || typeof msg !== 'object') return;
+                    if (msg.targetStudentId && msg.targetStudentId !== studentLocalId) return;
+                    if (msg.type === 'REMOTE_UNLOCK' && isCheatingLocked) {
+                        isCheatingLocked = false;
+                        const modal = document.getElementById('modal-cheating-lock');
+                        const err = document.getElementById('cheating-unlock-error');
+                        if (modal) modal.classList.add('hidden');
+                        if (err) err.classList.add('hidden');
+                        requestFullscreenSafely();
+                        showToast('先生によってロックが遠隔解除されました', 'success');
+                    }
+                };
+                studentLocalChannel.postMessage({
+                    type: 'LOCAL_JOIN',
+                    studentId: studentLocalId
+                });
+            }
+
+            try {
+                const raw = localStorage.getItem(LOCAL_ROOM_STORAGE_PREFIX + roomCode);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.quizData) {
+                        return parsed.quizData;
+                    }
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function connectStudentToRoomAndFetchQuiz(roomCode) {
+            return new Promise((resolve, reject) => {
+                if (studentPeer) {
+                    try { studentPeer.destroy(); } catch (e) {}
+                    studentPeer = null;
+                    studentConn = null;
+                }
+
+                // Canvas環境などでWebSocketが制限されている場合は同一ブラウザ内通信（BroadcastChannel / localStorage）へフォールバック
+                if (typeof Peer === 'undefined' || isWebSocketRestrictedInCanvas()) {
+                    const localQuiz = connectStudentToLocalRoom(roomCode);
+                    if (localQuiz) {
+                        resolve(localQuiz);
+                    } else {
+                        reject(new Error(`部屋番号 ${roomCode} が見つかりません（先生画面で先に部屋を作成してください）`));
+                    }
+                    return;
+                }
+
+                let peer;
+                try {
+                    peer = new Peer();
+                } catch (secErr) {
+                    const localQuiz = connectStudentToLocalRoom(roomCode);
+                    if (localQuiz) {
+                        resolve(localQuiz);
+                    } else {
+                        reject(new Error(`部屋番号 ${roomCode} に接続できませんでした`));
+                    }
+                    return;
+                }
+
+                let settled = false;
+                const timeoutId = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        try { peer.destroy(); } catch (e) {}
+                        const localQuiz = connectStudentToLocalRoom(roomCode);
+                        if (localQuiz) {
+                            resolve(localQuiz);
+                        } else {
+                            reject(new Error('部屋番号が見つからないか、応答がタイムアウトしました'));
+                        }
+                    }
+                }, 6000);
+
+                peer.on('open', () => {
+                    const conn = peer.connect(PEER_ROOM_PREFIX + roomCode, { reliable: true });
+                    conn.on('open', () => {
+                        studentPeer = peer;
+                        studentConn = conn;
+                        studentRoomCode = roomCode;
+                    });
+                    conn.on('data', (msg) => {
+                        if (!msg || typeof msg !== 'object') return;
+                        if (msg.type === 'QUIZ_DATA' && msg.payload) {
+                            if (!settled) {
+                                settled = true;
+                                clearTimeout(timeoutId);
+                                resolve(msg.payload);
+                            }
+                        } else if (msg.type === 'REMOTE_UNLOCK') {
+                            if (isCheatingLocked) {
+                                isCheatingLocked = false;
+                                const modal = document.getElementById('modal-cheating-lock');
+                                const err = document.getElementById('cheating-unlock-error');
+                                if (modal) modal.classList.add('hidden');
+                                if (err) err.classList.add('hidden');
+                                requestFullscreenSafely();
+                                showToast('先生によってロックが遠隔解除されました', 'success');
+                            }
+                        }
+                    });
+                    conn.on('error', () => {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timeoutId);
+                            const localQuiz = connectStudentToLocalRoom(roomCode);
+                            if (localQuiz) {
+                                resolve(localQuiz);
+                            } else {
+                                reject(new Error('先生の部屋への接続に失敗しました'));
+                            }
+                        }
+                    });
+                });
+
+                peer.on('error', () => {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timeoutId);
+                        const localQuiz = connectStudentToLocalRoom(roomCode);
+                        if (localQuiz) {
+                            resolve(localQuiz);
+                        } else {
+                            reject(new Error('部屋番号に接続できませんでした'));
+                        }
+                    }
+                });
+            });
+        }
 
         // ---------------------------------------------------------
         // ブラウザ自動保存・復元（再読み込み対策）
@@ -803,14 +1337,30 @@
             const modal = document.getElementById('modal-cheating-lock');
             const input = document.getElementById('input-cheating-unlock');
             const err = document.getElementById('cheating-unlock-error');
+            const lockNameEl = document.getElementById('lock-student-name');
+            const lockTimeEl = document.getElementById('lock-detected-time');
+
+            const nameLabel = (respondentName && respondentName.trim()) ? respondentName.trim() : '氏名・出席番号未入力';
+            const nowStr = new Date().toLocaleTimeString('ja-JP');
+
             if (input) input.value = '';
             if (err) err.classList.add('hidden');
+            if (lockNameEl) lockNameEl.textContent = nameLabel;
+            if (lockTimeEl) lockTimeEl.textContent = nowStr;
             if (modal) modal.classList.remove('hidden');
 
-            const nameLabel = respondentName ? respondentName : '氏名未入力';
+            // 1) PeerJS（先生の部屋へ接続中の場合）へ通知
+            sendToTeacherPeer({
+                type: 'CHEATING_ALERT',
+                name: nameLabel,
+                reason: reasonText,
+                time: nowStr
+            });
+
+            // 2) ntfy（トピック名が設定されている場合）へ通知
             sendNtfyMessage(
-                `【警告】画面離脱検知: ${quizData.title || '確認テスト'}`,
-                `受験者: ${nameLabel}\n理由: ${reasonText}\n時刻: ${new Date().toLocaleTimeString('ja-JP')}`,
+                `画面離脱が検知されました（${quizData.title || '確認テスト'}）`,
+                `受験者: ${nameLabel}\n離脱時刻: ${nowStr}\n内容: ${reasonText}`,
                 'urgent',
                 'rotating_light'
             );
@@ -1237,7 +1787,7 @@
         // 設定画面（左メニュー・右詳細パネル）操作
         // ---------------------------------------------------------
         function selectSettingsTab(tabKey) {
-            const keys = ['security', 'time', 'ntfy', 'notice', 'danger'];
+            const keys = ['security', 'time', 'ntfy', 'notice', 'peer', 'danger'];
             keys.forEach(k => {
                 const navBtn = document.getElementById(`settings-nav-${k}`);
                 const panel = document.getElementById(`settings-panel-${k}`);
@@ -1247,6 +1797,8 @@
                     panel.classList.remove('hidden');
                     if (k === 'danger') {
                         navBtn.className = "w-full text-left px-4 py-3 rounded-lg font-bold text-sm transition bg-red-100 text-red-800";
+                    } else if (k === 'peer') {
+                        navBtn.className = "w-full text-left px-4 py-3 rounded-lg font-bold text-sm transition bg-purple-100 text-purple-800 flex items-center justify-between";
                     } else {
                         navBtn.className = "w-full text-left px-4 py-3 rounded-lg font-bold text-sm transition bg-purple-100 text-purple-800";
                     }
@@ -1254,6 +1806,8 @@
                     panel.classList.add('hidden');
                     if (k === 'danger') {
                         navBtn.className = "w-full text-left px-4 py-3 rounded-lg font-bold text-sm transition text-red-600 hover:bg-red-50";
+                    } else if (k === 'peer') {
+                        navBtn.className = "w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition text-gray-700 hover:bg-gray-100 flex items-center justify-between";
                     } else {
                         navBtn.className = "w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition text-gray-700 hover:bg-gray-100";
                     }
@@ -1900,13 +2454,27 @@
                                     class="w-full px-4 py-3 border border-gray-300 rounded-xl text-base focus:outline-none focus:border-purple-600">
                             </div>
 
+                            <div class="relative flex items-center py-1">
+                                <div class="flex-grow border-t border-gray-300"></div>
+                                <span class="shrink-0 mx-4 text-xs font-bold text-gray-400">または</span>
+                                <div class="flex-grow border-t border-gray-300"></div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-1.5">4桁の部屋番号（任意）</label>
+                                <input id="ans-peer-room-input" type="text" inputmode="numeric" maxlength="4" value="${escapeHtml(studentRoomCode || '')}"
+                                    onkeydown="if(event.key==='Enter') confirmNtfyGate()"
+                                    placeholder="例: 1234（先生配信時）"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-xl text-base focus:outline-none focus:border-purple-600">
+                            </div>
+
                             <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <label class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-3 bg-purple-50 hover:bg-purple-100 text-purple-800 font-semibold text-sm rounded-xl border border-purple-200 cursor-pointer transition">
                                     <span>.jsonファイルをアップロード</span>
                                     <input type="file" accept=".json,application/json" onchange="uploadTestJsonFromGate(event)" class="hidden">
                                 </label>
 
-                                <button onclick="confirmNtfyGate()" class="w-full sm:w-auto px-6 py-3 bg-purple-700 hover:bg-purple-800 text-white font-bold rounded-xl shadow-xs transition flex items-center justify-center">
+                                <button id="btn-confirm-gate" onclick="confirmNtfyGate()" class="w-full sm:w-auto px-6 py-3 bg-purple-700 hover:bg-purple-800 text-white font-bold rounded-xl shadow-xs transition flex items-center justify-center">
                                     <span>設定して次へ</span>
                                 </button>
                             </div>
@@ -2079,26 +2647,28 @@
                 <div class="pt-2 pb-10 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center space-x-3">
                         ${!isFirstPage ? `
-                            <button onclick="prevAnswerPage()" class="px-5 py-2.5 bg-white hover:bg-gray-100 text-gray-700 font-bold text-sm rounded-lg border border-gray-300 shadow-xs transition">
-                                前のページ
+                            <button onclick="prevAnswerPage()" class="px-5 py-2.5 bg-white hover:bg-gray-100 text-gray-700 font-bold text-sm rounded-xl border border-gray-300 shadow-xs transition">
+                                ← 前のページ
                             </button>
                         ` : ''}
-
                         ${!isLastPage ? `
-                            <button onclick="nextAnswerPage()" class="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm rounded-lg shadow-xs transition">
-                                次のページ
+                            <button onclick="nextAnswerPage()" class="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm rounded-xl shadow-xs transition">
+                                次のページ →
                             </button>
-                        ` : `
-                            <button id="btn-submit-quiz" onclick="submitQuiz()" ${isSubmitLockedByTime ? 'disabled' : ''}
-                                class="px-6 py-3 font-bold text-sm rounded-lg shadow-xs transition ${isSubmitLockedByTime ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-purple-700 hover:bg-purple-800 text-white'}">
-                                送信して採点する
-                            </button>
-                        `}
+                        ` : ''}
                     </div>
 
-                    <button onclick="resetAnswers(true)" class="text-xs sm:text-sm font-semibold text-purple-700 hover:text-purple-900 px-3 py-2 rounded-lg hover:bg-purple-100/60 transition">
-                        フォームをクリア
-                    </button>
+                    <div class="flex items-center space-x-3 ml-auto">
+                        <button onclick="resetAnswers(true)" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-purple-700 hover:bg-purple-50 rounded-xl transition">
+                            回答をクリア
+                        </button>
+                        ${isLastPage ? `
+                            <button id="btn-submit-quiz" onclick="submitQuiz()" ${isSubmitLockedByTime ? 'disabled' : ''}
+                                class="px-7 py-3 font-bold text-sm rounded-xl shadow-md transition ${isSubmitLockedByTime ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-purple-700 hover:bg-purple-800 text-white'}">
+                                送信して採点する
+                            </button>
+                        ` : ''}
+                    </div>
                 </div>
             `;
 
@@ -2107,19 +2677,53 @@
                     if (Date.now() - quizStartedTimestamp >= minSubMs) {
                         clearInterval(submitUnlockTimerInterval);
                         submitUnlockTimerInterval = null;
-                        const btn = document.getElementById('btn-submit-quiz');
-                        if (btn) {
-                            btn.disabled = false;
-                            btn.className = "px-6 py-3 font-bold text-sm rounded-lg shadow-xs transition bg-purple-700 hover:bg-purple-800 text-white";
+                        const btnEl = document.getElementById('btn-submit-quiz');
+                        if (btnEl) {
+                            btnEl.disabled = false;
+                            btnEl.className = "px-7 py-3 font-bold text-sm rounded-xl shadow-md transition bg-purple-700 hover:bg-purple-800 text-white";
                         }
                     }
                 }, 1000);
             }
         }
 
-        function confirmNtfyGate() {
+        async function confirmNtfyGate() {
             const input = document.getElementById('ans-ntfy-topic-input');
+            const roomInput = document.getElementById('ans-peer-room-input');
+            const btnEl = document.getElementById('btn-confirm-gate');
             const val = input ? input.value.trim() : '';
+            const roomVal = roomInput ? roomInput.value.trim() : '';
+
+            // 4桁の部屋番号が入力されている場合は、PeerJSで先生の端末から直接問題を受信する
+            if (roomVal) {
+                if (!/^\d{4}$/.test(roomVal)) {
+                    showToast('部屋番号は4桁の数字で入力してください', 'error');
+                    return;
+                }
+                if (btnEl) {
+                    btnEl.disabled = true;
+                    btnEl.textContent = '部屋へ接続中…';
+                }
+                try {
+                    const receivedQuiz = await connectStudentToRoomAndFetchQuiz(roomVal);
+                    // 生徒側でトピック名も手動入力されていれば優先し、空欄なら先生側設定のトピック名を引き継ぐ
+                    applyLoadedQuizObject(receivedQuiz, val);
+                    isNtfyGatePassed = true;
+                    renderAnswerView();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    showToast(`部屋番号 ${roomVal} から問題を受信しました`, 'success');
+                } catch (err) {
+                    showToast(err.message || '部屋への接続に失敗しました', 'error');
+                } finally {
+                    if (btnEl) {
+                        btnEl.disabled = false;
+                        btnEl.textContent = '設定して次へ';
+                    }
+                }
+                return;
+            }
+
+            // 部屋番号が空欄の場合はこれまで通りトピック名＋ファイル読込/URLのデータで進む
             if (!val) {
                 showToast('通知用トピック名（合言葉）を入力してください', 'error');
                 return;
@@ -2140,6 +2744,11 @@
             isQuizStarted = true;
             quizStartedTimestamp = Date.now();
             currentAnswerPage = 1;
+            sendToTeacherPeer({
+                type: 'STUDENT_START',
+                name: respondentName || '受験者',
+                time: new Date().toLocaleTimeString('ja-JP')
+            });
             requestFullscreenSafely();
             renderAnswerView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2247,8 +2856,18 @@
                 }
             });
 
-            // ntfy へ採点結果を通知
+            // 1) PeerJS（先生の部屋へ接続中の場合）へ結果データを送信
             const nameText = respondentName && respondentName.trim() ? respondentName.trim() : '管理者プレビュー';
+            sendToTeacherPeer({
+                type: 'QUIZ_SUBMIT',
+                name: nameText,
+                earnedPoints: earnedPoints,
+                totalPoints: totalPoints,
+                wrongDetails: wrongDetails,
+                answers: userAnswers
+            });
+
+            // 2) ntfy（トピック名が設定されている場合）へ採点結果を通知
             const summaryBody = [
                 `受験者: ${nameText}`,
                 `得点: ${earnedPoints} / ${totalPoints} 点`,
