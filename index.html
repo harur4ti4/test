@@ -4,6 +4,95 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Forms Quiz - テスト作成・共有アプリ</title>
+    <!-- ファビコン ＆ アプリインストール用アイコン（PNGデータURI＋データURIマニフェストを即座に生成） -->
+    <link id="app-favicon" rel="icon" type="image/png">
+    <link id="app-apple-icon" rel="apple-touch-icon">
+    <link id="app-manifest" rel="manifest">
+    <script>
+        (function initAppIconAndManifestEarly() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    const r = 112;
+                    ctx.fillStyle = '#6d28d9';
+                    ctx.beginPath();
+                    ctx.moveTo(r, 0);
+                    ctx.lineTo(512 - r, 0);
+                    ctx.quadraticCurveTo(512, 0, 512, r);
+                    ctx.lineTo(512, 512 - r);
+                    ctx.quadraticCurveTo(512, 512, 512 - r, 512);
+                    ctx.lineTo(r, 512);
+                    ctx.quadraticCurveTo(0, 512, 0, 512 - r);
+                    ctx.lineTo(0, r);
+                    ctx.quadraticCurveTo(0, 0, r, 0);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 34;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+
+                    ctx.beginPath();
+                    ctx.moveTo(200, 148);
+                    ctx.lineTo(168, 148);
+                    ctx.quadraticCurveTo(136, 148, 136, 180);
+                    ctx.lineTo(136, 368);
+                    ctx.quadraticCurveTo(136, 400, 168, 400);
+                    ctx.lineTo(344, 400);
+                    ctx.quadraticCurveTo(376, 400, 376, 368);
+                    ctx.lineTo(376, 180);
+                    ctx.quadraticCurveTo(376, 148, 344, 148);
+                    ctx.lineTo(312, 148);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(204, 114);
+                    ctx.lineTo(308, 114);
+                    ctx.quadraticCurveTo(324, 114, 324, 130);
+                    ctx.lineTo(324, 162);
+                    ctx.quadraticCurveTo(324, 178, 308, 178);
+                    ctx.lineTo(204, 178);
+                    ctx.quadraticCurveTo(188, 178, 188, 162);
+                    ctx.lineTo(188, 130);
+                    ctx.quadraticCurveTo(188, 114, 204, 114);
+                    ctx.closePath();
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(208, 282);
+                    ctx.lineTo(244, 318);
+                    ctx.lineTo(312, 246);
+                    ctx.stroke();
+
+                    const pngDataUrl = canvas.toDataURL('image/png');
+                    const favEl = document.getElementById('app-favicon');
+                    const appleEl = document.getElementById('app-apple-icon');
+                    if (favEl) favEl.setAttribute('href', pngDataUrl);
+                    if (appleEl) appleEl.setAttribute('href', pngDataUrl);
+
+                    const manifestObj = {
+                        name: "Forms Quiz - テスト作成・共有アプリ",
+                        short_name: "Forms Quiz",
+                        start_url: window.location.href,
+                        display: "standalone",
+                        background_color: "#f0ebf8",
+                        theme_color: "#6d28d9",
+                        icons: [
+                            { src: pngDataUrl, sizes: "192x192", type: "image/png", purpose: "any" },
+                            { src: pngDataUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+                        ]
+                    };
+                    const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+                    const manifestEl = document.getElementById('app-manifest');
+                    if (manifestEl) manifestEl.setAttribute('href', manifestDataUrl);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Noto Sans JP -->
@@ -717,12 +806,31 @@
 
         function logoutAdmin() {
             clearCompletedReturnTimer();
+            if (currentMode === 'settings') {
+                saveSettingsFromUI();
+            } else if (currentMode === 'edit') {
+                updateQuizMeta();
+            }
+
             isAdminMode = false;
             isNtfyGatePassed = false;
             isQuizStarted = false;
+            isCheatingLocked = false;
+            currentAnswerPage = 1;
+
+            // 回答済みロックがOFFの場合は、ブラウザの回答済み記録と完了状態をクリアして回答可能画面へ自動復帰
+            if (!quizData.lockAfterSubmit) {
+                isSubmitted = false;
+                userAnswers = {};
+                respondentName = '';
+                try {
+                    localStorage.removeItem(getSubmissionStorageKey());
+                } catch (e) {}
+            }
+
             updateAdminUI();
             switchMode('answer');
-            showToast('管理者モードを終了しました');
+            showToast(quizData.lockAfterSubmit ? '管理者モードを終了しました（回答済みロック有効）' : '管理者モードを終了しました（回答画面をリセット）');
         }
 
         function updateAdminUI() {
