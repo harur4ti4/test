@@ -419,6 +419,18 @@
     </main>
 
     <!-- ========================================================= -->
+    <!-- オーバーレイ：設定データ自動保存中・完了通知                -->
+    <!-- ========================================================= -->
+    <div id="overlay-settings-saving" class="hidden fixed inset-0 bg-black/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-7 shadow-2xl text-center space-y-4 border border-purple-100">
+            <div id="saving-spinner-icon" class="w-12 h-12 mx-auto rounded-full border-4 border-purple-200 border-t-purple-700 animate-spin"></div>
+            <div id="saving-done-icon" class="hidden w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold">✓</div>
+            <p id="saving-status-title" class="text-base font-bold text-gray-800">設定データを保存中しばらくお待ちください…</p>
+            <p id="saving-status-sub" class="text-xs text-gray-500">変更内容をテストデータに反映しています</p>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
     <!-- モーダル：管理者ログイン                                   -->
     <!-- ========================================================= -->
     <div id="modal-admin-login" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
@@ -563,6 +575,7 @@
         let isNtfyGatePassed = false;
         let isQuizStarted = false;
         let isSubmitted = false;
+        let isReviewingAnswers = false; // 回答済みロックOFF時の「回答を見直す」状態
         let isCheatingLocked = false;
         let respondentName = '';
         let userAnswers = {}; // { questionId: string | string[] }
@@ -587,6 +600,7 @@
         function returnToNtfyGateAfterCompletion() {
             clearCompletedReturnTimer();
             isSubmitted = false;
+            isReviewingAnswers = false;
             isNtfyGatePassed = false;
             isQuizStarted = false;
             isCheatingLocked = false;
@@ -805,32 +819,74 @@
         }
 
         function logoutAdmin() {
-            clearCompletedReturnTimer();
+            const performLogout = () => {
+                clearCompletedReturnTimer();
+                if (currentMode === 'edit') {
+                    updateQuizMeta();
+                }
+
+                isAdminMode = false;
+                isNtfyGatePassed = false;
+                isQuizStarted = false;
+                isReviewingAnswers = false;
+                isCheatingLocked = false;
+                currentAnswerPage = 1;
+
+                // 回答済みロックがOFFの場合は、ブラウザの回答済み記録を解除し、すぐ回答・見直し・戻り操作ができる状態にする
+                if (!quizData.lockAfterSubmit) {
+                    isSubmitted = false;
+                    userAnswers = {};
+                    respondentName = '';
+                    try {
+                        localStorage.removeItem(getSubmissionStorageKey());
+                    } catch (e) {}
+                }
+
+                updateAdminUI();
+                executeSwitchMode('answer');
+                showToast(quizData.lockAfterSubmit ? '管理者モードを終了しました（回答済みロック有効）' : '管理者モードを終了しました');
+            };
+
             if (currentMode === 'settings') {
+                runAutoSaveSettingsTransition(performLogout);
+            } else {
+                performLogout();
+            }
+        }
+
+        function runAutoSaveSettingsTransition(onCompleteCallback) {
+            const overlay = document.getElementById('overlay-settings-saving');
+            const spinner = document.getElementById('saving-spinner-icon');
+            const doneIcon = document.getElementById('saving-done-icon');
+            const titleEl = document.getElementById('saving-status-title');
+            const subEl = document.getElementById('saving-status-sub');
+
+            if (!overlay) {
                 saveSettingsFromUI();
-            } else if (currentMode === 'edit') {
-                updateQuizMeta();
+                if (typeof onCompleteCallback === 'function') onCompleteCallback();
+                return;
             }
 
-            isAdminMode = false;
-            isNtfyGatePassed = false;
-            isQuizStarted = false;
-            isCheatingLocked = false;
-            currentAnswerPage = 1;
+            if (spinner) spinner.classList.remove('hidden');
+            if (doneIcon) doneIcon.classList.add('hidden');
+            if (titleEl) titleEl.textContent = '設定データを保存中しばらくお待ちください…';
+            if (subEl) subEl.textContent = '変更内容をテストデータに反映しています';
+            overlay.classList.remove('hidden');
 
-            // 回答済みロックがOFFの場合は、ブラウザの回答済み記録と完了状態をクリアして回答可能画面へ自動復帰
-            if (!quizData.lockAfterSubmit) {
-                isSubmitted = false;
-                userAnswers = {};
-                respondentName = '';
-                try {
-                    localStorage.removeItem(getSubmissionStorageKey());
-                } catch (e) {}
-            }
+            setTimeout(() => {
+                saveSettingsFromUI();
+                if (spinner) spinner.classList.add('hidden');
+                if (doneIcon) doneIcon.classList.remove('hidden');
+                if (titleEl) titleEl.textContent = 'データを保存できました。';
+                if (subEl) subEl.textContent = '画面を切り替えています…';
 
-            updateAdminUI();
-            switchMode('answer');
-            showToast(quizData.lockAfterSubmit ? '管理者モードを終了しました（回答済みロック有効）' : '管理者モードを終了しました（回答画面をリセット）');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    if (typeof onCompleteCallback === 'function') {
+                        onCompleteCallback();
+                    }
+                }, 750);
+            }, 650);
         }
 
         function updateAdminUI() {
@@ -860,6 +916,17 @@
                 return;
             }
 
+            if (currentMode === 'settings' && mode !== 'settings') {
+                runAutoSaveSettingsTransition(() => {
+                    executeSwitchMode(mode);
+                });
+                return;
+            }
+
+            executeSwitchMode(mode);
+        }
+
+        function executeSwitchMode(mode) {
             currentMode = mode;
 
             const tabs = {
@@ -1149,32 +1216,20 @@
             const ntfyEl = document.getElementById('set-ntfy-topic');
             const noticeEl = document.getElementById('set-pre-notice');
 
-            if (adminPwdEl) adminPwdEl.value = quizData.adminPassword || '';
-            if (cheatPwdEl) cheatPwdEl.value = quizData.cheatingPassword || '';
+            if (adminPwdEl) adminPwdEl.value = quizData.adminPassword || 'admin1234';
+            if (cheatPwdEl) cheatPwdEl.value = quizData.cheatingPassword || 'unlock1234';
             if (lockSubmitEl) lockSubmitEl.checked = Boolean(quizData.lockAfterSubmit);
 
-            if (startDateEl && startTimeEl) {
-                if (quizData.startDateTime && quizData.startDateTime.includes('T')) {
-                    const parts = quizData.startDateTime.split('T');
-                    startDateEl.value = parts[0] || getTodayDateString();
-                    startTimeEl.value = (parts[1] || '').slice(0, 5);
-                } else {
-                    startDateEl.value = getTodayDateString();
-                    startTimeEl.value = '';
-                }
+            if (quizData.startDateTime && quizData.startDateTime.includes('T')) {
+                const parts = quizData.startDateTime.split('T');
+                if (startDateEl) startDateEl.value = parts[0] || getTodayDateString();
+                if (startTimeEl) startTimeEl.value = (parts[1] || '').slice(0, 5);
+            } else {
+                if (startDateEl) startDateEl.value = getTodayDateString();
+                if (startTimeEl) startTimeEl.value = '';
             }
 
-            if (minSubEl) {
-                const minsStr = String(quizData.minSubmitMinutes || 0);
-                const hasOpt = Array.from(minSubEl.options).some(o => o.value === minsStr);
-                if (!hasOpt && Number(minsStr) > 0) {
-                    const opt = document.createElement('option');
-                    opt.value = minsStr;
-                    opt.textContent = `${minsStr}分`;
-                    minSubEl.appendChild(opt);
-                }
-                minSubEl.value = minsStr;
-            }
+            if (minSubEl) minSubEl.value = String(Number(quizData.minSubmitMinutes) || 0);
             if (ntfyEl) ntfyEl.value = quizData.ntfyTopic || '';
             if (noticeEl) noticeEl.value = quizData.preNotice || '';
         }
@@ -1189,23 +1244,34 @@
             const ntfyEl = document.getElementById('set-ntfy-topic');
             const noticeEl = document.getElementById('set-pre-notice');
 
-            if (adminPwdEl) quizData.adminPassword = adminPwdEl.value;
-            if (cheatPwdEl) quizData.cheatingPassword = cheatPwdEl.value;
-            if (lockSubmitEl) quizData.lockAfterSubmit = lockSubmitEl.checked;
-
-            if (startDateEl && startTimeEl) {
-                const d = startDateEl.value;
-                const t = startTimeEl.value;
-                if (d && t) {
-                    quizData.startDateTime = `${d}T${t}`;
-                } else {
-                    quizData.startDateTime = '';
-                }
+            if (adminPwdEl && adminPwdEl.value.trim()) {
+                quizData.adminPassword = adminPwdEl.value.trim();
             }
+            if (cheatPwdEl && cheatPwdEl.value.trim()) {
+                quizData.cheatingPassword = cheatPwdEl.value.trim();
+            }
+            if (lockSubmitEl) {
+                quizData.lockAfterSubmit = lockSubmitEl.checked;
+            }
+            if (startDateEl && startTimeEl) {
+                const dVal = startDateEl.value;
+                const tVal = startTimeEl.value;
+                quizData.startDateTime = (dVal && tVal) ? `${dVal}T${tVal}` : '';
+            }
+            if (minSubEl) {
+                quizData.minSubmitMinutes = Number(minSubEl.value) || 0;
+            }
+            if (ntfyEl) {
+                quizData.ntfyTopic = ntfyEl.value.trim();
+            }
+            if (noticeEl) {
+                quizData.preNotice = noticeEl.value;
+            }
+        }
 
-            if (minSubEl) quizData.minSubmitMinutes = Math.max(0, parseInt(minSubEl.value, 10) || 0);
-            if (ntfyEl) quizData.ntfyTopic = ntfyEl.value.trim();
-            if (noticeEl) quizData.preNotice = noticeEl.value;
+        function saveSettingsWithToast() {
+            saveSettingsFromUI();
+            showToast('設定を保存しました', 'success');
         }
 
         function clearStartDateTime() {
@@ -1217,44 +1283,26 @@
             showToast('開始時刻の指定をクリアしました');
         }
 
-        function saveSettingsWithToast() {
-            saveSettingsFromUI();
-            showToast('設定を保存しました', 'success');
-        }
-
         // ---------------------------------------------------------
-        // 問題作成画面のレンダリングと編集操作
+        // 問題作成画面（エディタ）のレンダリングと編集操作
         // ---------------------------------------------------------
         function updateQuizMeta() {
             const titleEl = document.getElementById('edit-quiz-title');
             const descEl = document.getElementById('edit-quiz-description');
-            if (titleEl) {
-                quizData.title = titleEl.value;
-            }
-            if (descEl) {
-                quizData.description = descEl.value;
-            }
+            if (titleEl) quizData.title = titleEl.value;
+            if (descEl) quizData.description = descEl.value;
         }
 
         function renderEditView() {
             const titleEl = document.getElementById('edit-quiz-title');
             const descEl = document.getElementById('edit-quiz-description');
-            if (titleEl) titleEl.value = quizData.title || '';
-            if (descEl) descEl.value = quizData.description || '';
-
             const listEl = document.getElementById('edit-questions-list');
             if (!listEl) return;
 
-            const totalQ = quizData.questions.length;
+            if (titleEl) titleEl.value = quizData.title || '';
+            if (descEl) descEl.value = quizData.description || '';
 
-            if (totalQ === 0) {
-                listEl.innerHTML = `
-                    <div class="form-card p-8 text-center text-gray-500">
-                        <p class="text-sm">まだ問題がありません。下の「+ 新しい問題を追加」ボタンから作成してください。</p>
-                    </div>
-                `;
-                return;
-            }
+            const totalQ = quizData.questions.length;
 
             listEl.innerHTML = quizData.questions.map((q, qIdx) => {
                 let bodyHtml = '';
@@ -1502,56 +1550,6 @@
             renderEditView();
         }
 
-        function addOption(qIdx) {
-            const q = quizData.questions[qIdx];
-            if (!q) return;
-            if (!q.options) q.options = [];
-            q.options.push('');
-            renderEditView();
-        }
-
-        function addOption(qIdx) {
-            const q = quizData.questions[qIdx];
-            if (!q) return;
-            if (!q.options) q.options = [];
-            q.options.push(`選択肢 ${q.options.length + 1}`);
-            renderEditView();
-        }
-
-        function removeOption(qIdx, optIdx) {
-            const q = quizData.questions[qIdx];
-            if (!q || !q.options) return;
-            const removed = q.options[optIdx];
-            q.options.splice(optIdx, 1);
-            q.correctAnswers = (q.correctAnswers || []).filter(a => a !== removed);
-            renderEditView();
-        }
-
-        function updateOptionText(qIdx, optIdx, newText) {
-            const q = quizData.questions[qIdx];
-            if (!q || !q.options) return;
-            const oldText = q.options[optIdx];
-            q.options[optIdx] = newText;
-            q.correctAnswers = (q.correctAnswers || []).map(a => a === oldText ? newText : a);
-        }
-
-        function toggleCorrectOption(qIdx, optIdx) {
-            const q = quizData.questions[qIdx];
-            if (!q || !q.options) return;
-            const optText = q.options[optIdx];
-            if (q.type === 'radio') {
-                q.correctAnswers = [optText];
-            } else {
-                const idx = (q.correctAnswers || []).indexOf(optText);
-                if (idx >= 0) {
-                    q.correctAnswers.splice(idx, 1);
-                } else {
-                    q.correctAnswers.push(optText);
-                }
-            }
-            renderEditView();
-        }
-
         function updateTextCorrectAnswer(qIdx, val) {
             const q = quizData.questions[qIdx];
             if (!q) return;
@@ -1578,8 +1576,9 @@
             const container = document.getElementById('answer-dynamic-container');
             if (!container) return;
 
-            // 1. 提出完了画面（「回答が完了しました」のみ表示・20分後にトピック名画面へ自動復帰）
-            if (isSubmitted) {
+            // 1. 提出完了画面（回答済みロックがOFFのときは「回答を見直す」「トピック名入力画面へ戻る」ボタンを表示）
+            if (isSubmitted && !isReviewingAnswers) {
+                const allowReviewAndReturn = !quizData.lockAfterSubmit;
                 container.innerHTML = `
                     <div class="form-card form-header-card p-8 sm:p-12 text-center space-y-5">
                         <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-3xl font-bold">
@@ -1587,13 +1586,99 @@
                         </div>
                         <h2 class="text-2xl font-bold text-gray-800">回答が完了しました</h2>
                         <p class="text-sm text-gray-600">回答内容は正常に送信されました。</p>
+
+                        ${allowReviewAndReturn ? `
+                            <div class="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+                                <button onclick="startReviewAnswers()" class="w-full sm:w-auto px-6 py-3 bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold rounded-xl shadow-xs transition">
+                                    回答を見直す
+                                </button>
+                                <button onclick="returnToNtfyGateAfterCompletion()" class="w-full sm:w-auto px-6 py-3 bg-white hover:bg-gray-100 text-gray-700 text-sm font-bold rounded-xl border border-gray-300 shadow-xs transition">
+                                    トピック名入力画面へ戻る
+                                </button>
+                            </div>
+                        ` : ''}
+
                         ${isAdminMode ? `
-                            <div class="pt-4">
-                                <button onclick="resetAnswers(true)" class="px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-sm font-semibold rounded-xl shadow-xs transition">
+                            <div class="pt-2">
+                                <button onclick="resetAnswers(true)" class="px-5 py-2.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs sm:text-sm font-semibold rounded-xl transition">
                                     回答状態をリセットする（管理者用）
                                 </button>
                             </div>
                         ` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            // 1-B. 回答見直し画面（回答済みロックOFF時のみ利用可能）
+            if (isSubmitted && isReviewingAnswers) {
+                let earnedTotal = 0;
+                let maxTotal = 0;
+                const reviewCardsHtml = quizData.questions.map((q, idx) => {
+                    const pts = Number(q.points) || 0;
+                    maxTotal += pts;
+                    const ans = userAnswers[q.id];
+                    const corrects = q.correctAnswers || [];
+                    let isCorrect = false;
+                    if (q.type === 'radio') {
+                        isCorrect = corrects.includes(ans);
+                    } else if (q.type === 'checkbox') {
+                        const uArr = Array.isArray(ans) ? [...ans].sort() : [];
+                        const cArr = [...corrects].sort();
+                        isCorrect = uArr.length === cArr.length && uArr.every((v, i) => v === cArr[i]);
+                    } else {
+                        const nu = (typeof ans === 'string' ? ans : '').replace(/\s+/g, '');
+                        const nc = (corrects[0] || '').replace(/\s+/g, '');
+                        isCorrect = nc !== '' && nu === nc;
+                    }
+                    if (isCorrect) earnedTotal += pts;
+
+                    const userAnsDisplay = Array.isArray(ans)
+                        ? (ans.length > 0 ? ans.join('、') : '（未回答）')
+                        : (ans && String(ans).trim() !== '' ? String(ans) : '（未回答）');
+                    const correctDisplay = corrects.filter(c => c !== '').join('、') || '（未設定）';
+
+                    return `
+                        <div class="form-card p-6 space-y-3 border-l-4 ${isCorrect ? 'border-l-emerald-500' : 'border-l-red-500'}">
+                            <div class="flex items-start justify-between gap-3">
+                                <h3 class="text-base font-bold text-gray-800">
+                                    <span class="text-purple-700 mr-1.5">Q${idx + 1}.</span>${escapeHtml(q.title || '（質問文未入力）')}
+                                </h3>
+                                <span class="px-2.5 py-0.5 text-xs font-bold rounded-full shrink-0 ${isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
+                                    ${isCorrect ? `正解 (+${pts}点)` : `不正解 (0/${pts}点)`}
+                                </span>
+                            </div>
+                            <div class="text-sm space-y-1 bg-gray-50 p-3.5 rounded-xl border border-gray-200">
+                                <p class="text-gray-700"><span class="font-bold">あなたの回答：</span>${escapeHtml(userAnsDisplay)}</p>
+                                <p class="text-emerald-700"><span class="font-bold">正解：</span>${escapeHtml(correctDisplay)}</p>
+                                ${q.explanation ? `<p class="text-xs text-gray-600 pt-1 border-t border-gray-200 mt-1"><span class="font-bold">解説：</span>${escapeHtml(q.explanation)}</p>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="form-card form-header-card p-6 sm:p-7 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-xl sm:text-2xl font-bold text-gray-800">回答の見直し：${escapeHtml(quizData.title || '無題のテスト')}</h2>
+                            <span class="px-3.5 py-1.5 bg-purple-100 text-purple-800 font-extrabold text-sm rounded-full">
+                                得点：${earnedTotal} / ${maxTotal} 点
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-500">回答済みロックがOFFのため、送信後の回答内容と正誤を確認できます。</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        ${reviewCardsHtml}
+                    </div>
+
+                    <div class="pt-2 pb-10 flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="stopReviewAnswers()" class="px-5 py-2.5 bg-white hover:bg-gray-100 text-gray-700 font-bold text-sm rounded-xl border border-gray-300 shadow-xs transition">
+                            完了画面へ戻る
+                        </button>
+                        <button onclick="returnToNtfyGateAfterCompletion()" class="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm rounded-xl shadow-xs transition">
+                            トピック名入力画面へ戻る
+                        </button>
                     </div>
                 `;
                 return;
@@ -2007,6 +2092,7 @@
         function resetAnswers(shouldScrollTop = true) {
             clearCompletedReturnTimer();
             isSubmitted = false;
+            isReviewingAnswers = false;
             currentAnswerPage = 1;
             userAnswers = {};
             if (currentMode === 'answer') {
@@ -2015,6 +2101,18 @@
             if (shouldScrollTop) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
+        }
+
+        function startReviewAnswers() {
+            isReviewingAnswers = true;
+            renderAnswerView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function stopReviewAnswers() {
+            isReviewingAnswers = false;
+            renderAnswerView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         // ---------------------------------------------------------
