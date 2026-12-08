@@ -575,7 +575,6 @@
     <!-- トースト通知（メッセージボックス） -->
     <div id="toast" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-[120] transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
         <div class="bg-gray-900 text-white text-sm px-5 py-3 rounded-lg shadow-lg flex items-center space-x-2">
-            <span id="toast-icon">✅</span>
             <span id="toast-message">通知メッセージ</span>
         </div>
     </div>
@@ -723,14 +722,14 @@
                             };
                             isLoadedFromUrl = true;
                             document.getElementById('shared-badge').classList.remove('hidden');
-                            showToast('共有URLからテストデータを読み込みました', '🔗');
+                            showToast('共有URLからテストデータを読み込みました');
                             return true;
                         }
                     }
                 }
             } catch (error) {
                 console.error("URLデータの解析に失敗しました:", error);
-                showToast('URLデータの読み込みに失敗しました', '⚠️');
+                showToast('URLデータの読み込みに失敗しました');
             }
             return false;
         }
@@ -763,7 +762,7 @@
                         badge.classList.remove('hidden');
                         badge.lastChild.textContent = ` ${targetFile} から読み込まれたテスト (${parsed.questions.length}問)`;
                     }
-                    showToast(`${targetFile} からテスト（全${parsed.questions.length}問）を読み込みました`, '📂');
+                    showToast(`${targetFile} からテスト（全${parsed.questions.length}問）を読み込みました`);
                     return true;
                 }
             } catch (e) {
@@ -778,10 +777,10 @@
                 const jsonStr = JSON.stringify(quizData, null, 2);
                 const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
                 triggerFileDownload(blob, 'test.json');
-                showToast(`test.json をダウンロードしました（全 ${quizData.questions.length} 問）`, '💾');
+                showToast(`test.json をダウンロードしました（全 ${quizData.questions.length} 問）`);
             } catch (e) {
                 console.error(e);
-                showToast('test.json の書き出しに失敗しました', '❌');
+                showToast('test.json の書き出しに失敗しました');
             }
         }
 
@@ -795,7 +794,7 @@
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (!parsed || !Array.isArray(parsed.questions)) {
-                        showToast('無効な test.json ファイルです（問題データが見つかりません）', '⚠️');
+                        showToast('無効な test.json ファイルです（問題データが見つかりません）');
                         return;
                     }
                     quizData = {
@@ -828,10 +827,10 @@
                     } else {
                         renderAnswerView();
                     }
-                    showToast(`${file.name} を読み込みました（全 ${quizData.questions.length} 問）`, '📂');
+                    showToast(`${file.name} を読み込みました（全 ${quizData.questions.length} 問）`);
                 } catch (err) {
                     console.error(err);
-                    showToast('JSONファイルの解析に失敗しました', '❌');
+                    showToast('JSONファイルの解析に失敗しました');
                 } finally {
                     event.target.value = '';
                 }
@@ -904,7 +903,7 @@
 
             isCheatingLocked = true;
             const who = respondentName ? `回答者: ${respondentName}\n` : '';
-            sendNtfyNotification('🚨 不正行為・画面離脱検知', `${who}${reason}`, 'high', 'rotating_light,warning');
+            sendNtfyNotification('不正行為・画面離脱検知', `${who}${reason}`, 'high');
             document.getElementById('cheating-reason-text').textContent = reason;
             document.getElementById('cheating-unlock-input').value = '';
             document.getElementById('cheating-unlock-error').classList.add('hidden');
@@ -912,14 +911,13 @@
             setTimeout(() => document.getElementById('cheating-unlock-input').focus(), 50);
         }
         // ntfy.sh プッシュ通知送信ヘルパー（全画面切替時・画面離脱時でも確実に届く keepalive & text/plain 形式）
-        async function sendNtfyNotification(title, message, priority = 3, tags = ['memo']) {
+        async function sendNtfyNotification(title, message, priority = 3) {
             const topic = (quizData.ntfyTopic || '').trim();
             if (!topic) return false;
 
             const quizTitle = quizData.title || '無題のテスト';
             const fullMessage = `【${quizTitle}】\n${message}`;
             const priorityNum = priority === 'high' ? 4 : (typeof priority === 'number' ? priority : 3);
-            const tagsArr = Array.isArray(tags) ? tags : String(tags).split(',').map(s => s.trim()).filter(Boolean);
 
             try {
                 const res = await fetch('https://ntfy.sh', {
@@ -932,8 +930,7 @@
                         topic: topic,
                         title: title,
                         message: fullMessage,
-                        priority: priorityNum,
-                        tags: tagsArr
+                        priority: priorityNum
                     })
                 });
                 return res.ok;
@@ -946,21 +943,20 @@
         async function sendTestNtfyNotification() {
             const topicInput = document.getElementById('setting-ntfy-topic').value.trim();
             if (!topicInput) {
-                showToast('先にntfyのトピック名（合言葉）を入力してください', '⚠️');
+                showToast('先にntfyのトピック名（合言葉）を入力してください');
                 return;
             }
             quizData.ntfyTopic = topicInput;
-            showToast('テスト通知を送信中...', '📡');
+            showToast('テスト通知を送信中...');
             const ok = await sendNtfyNotification(
-                '✅ Forms Quiz テスト通知',
+                'Forms Quiz テスト通知',
                 `トピック「${topicInput}」との連携テストに成功しました！`,
-                3,
-                ['white_check_mark', 'bell']
+                3
             );
             if (ok) {
-                showToast(`ntfy (${topicInput}) にテスト通知を送信しました！`, '🔔');
+                showToast(`ntfy (${topicInput}) にテスト通知を送信しました！`);
             } else {
-                showToast('ntfy通知の送信に失敗しました。ネットワークやトピック名を確認してください。', '❌');
+                showToast('ntfy通知の送信に失敗しました。ネットワークやトピック名を確認してください。');
             }
         }
 
@@ -975,8 +971,8 @@
                 // 再開時に再び全画面表示にする
                 requestFullscreenSafely();
                 const who = respondentName ? `回答者: ${respondentName}\n` : '';
-                sendNtfyNotification('🔓 ロック解除・テスト再開', `${who}管理者パスワードによりロックが解除され、テストが再開されました。`, 'default', 'unlock');
-                showToast('ロックが解除されました。テストを再開してください。', '🔓');
+                sendNtfyNotification('ロック解除・テスト再開', `${who}管理者パスワードによりロックが解除され、テストが再開されました。`, 'default');
+                showToast('ロックが解除されました。テストを再開してください。');
             } else {
                 document.getElementById('cheating-unlock-error').classList.remove('hidden');
             }
@@ -1050,7 +1046,7 @@
                 closeAdminLoginModal();
                 updateAdminUI();
                 switchMode('create'); // ログイン直後は問題作成画面へ遷移
-                showToast('管理者モードに切り替えました', '🔓');
+                showToast('管理者モードに切り替えました');
             } else {
                 document.getElementById('admin-login-error').classList.remove('hidden');
             }
@@ -1062,7 +1058,7 @@
             isQuizStarted = false;
             updateAdminUI();
             switchMode('answer');
-            showToast('管理者モードを終了しました', '🔒');
+            showToast('管理者モードを終了しました');
         }
 
         function updateAdminUI() {
@@ -1147,7 +1143,7 @@
                 viewCreate.classList.remove('hidden');
                 tabCreate.className = activeClass;
                 renderCreateView();
-                showToast('問題データとURLをリセットしました。新しい問題を作成できます。', '✨');
+                showToast('問題データとURLをリセットしました。新しい問題を作成できます。');
             } else if (mode === 'settings') {
                 viewSettings.classList.remove('hidden');
                 tabSettings.className = activeClass;
@@ -1167,12 +1163,12 @@
             if (!inputVal) {
                 if (errorEl) errorEl.classList.remove('hidden');
                 if (inputEl) inputEl.focus();
-                showToast('未入力です。', '⚠️');
+                showToast('未入力です。');
                 return;
             }
             if (errorEl) errorEl.classList.add('hidden');
             quizData.ntfyTopic = inputVal;
-            showToast(`トピック名「${inputVal}」を設定しました`, '🔔');
+            showToast(`トピック名「${inputVal}」を設定しました`);
             isNtfyGatePassed = true;
             renderAnswerView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1181,12 +1177,6 @@
         function closeNtfyGateScreen() {
             const errorEl = document.getElementById('ans-ntfy-gate-error');
             if (errorEl) errorEl.classList.add('hidden');
-            isNtfyGatePassed = true;
-            renderAnswerView();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function closeNtfyGateScreen() {
             isNtfyGatePassed = true;
             renderAnswerView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1235,7 +1225,7 @@
             if (quizData.startTime) {
                 const targetTime = new Date(quizData.startTime).getTime();
                 if (!isNaN(targetTime) && Date.now() < targetTime) {
-                    showToast('まだ開始時刻になっていません', '⏰');
+                    showToast('まだ開始時刻になっていません');
                     return;
                 }
             }
@@ -1248,7 +1238,7 @@
                 if (!enteredName) {
                     if (nameError) nameError.classList.remove('hidden');
                     if (nameInput) nameInput.focus();
-                    showToast('お名前の入力は必須です', '⚠️');
+                    showToast('お名前の入力は必須です');
                     return;
                 }
                 if (nameError) nameError.classList.add('hidden');
@@ -1260,10 +1250,11 @@
                 startTimerInterval = null;
             }
             isQuizStarted = true;
+            const who = respondentName ? `回答者「${respondentName}」` : '回答者';
+            sendNtfyNotification('テスト開始', `${who}がテストを開始しました（全 ${quizData.questions.length} 問）。`, 'default');
             // 一般回答者の場合は全画面表示を開始
             if (!isAdminMode) {
                 requestFullscreenSafely();
-                sendNtfyNotification('▶️ テスト開始', `回答者「${respondentName}」がテストを開始しました（全 ${quizData.questions.length} 問）。`, 'default', 'arrow_forward,memo');
             }
             updateAdminUI();
             renderAnswerView();
@@ -1561,7 +1552,7 @@
 
         function submitQuiz() {
             if (isCheatingLocked) {
-                showToast('画面がロックされているため提出できません。管理者に解除を依頼してください。', '🔒');
+                showToast('画面がロックされているため提出できません。管理者に解除を依頼してください。');
                 return;
             }
 
@@ -1574,7 +1565,7 @@
             });
 
             if (unanswered.length > 0) {
-                showToast(`必須の未回答問題が ${unanswered.length} 問あります。回答してください。`, '⚠️');
+                showToast(`必須の未回答問題が ${unanswered.length} 問あります。回答してください。`);
                 return;
             }
 
@@ -1594,10 +1585,9 @@
                     }
                 });
                 sendNtfyNotification(
-                    '✅ テスト提出完了',
+                    'テスト提出完了',
                     `回答者「${respondentName || '未入力'}」がテストを送信・提出しました。\n採点結果: ${earned} / ${max} 点`,
-                    'default',
-                    'white_check_mark,tada'
+                    'default'
                 );
             }
             // 提出完了後は全画面を解除
@@ -1606,7 +1596,7 @@
             // 問題文と選択肢をすべて消去して「回答が完了しました」のみ表示
             renderAnswerView();
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast('回答が完了しました！', '✅');
+            showToast('回答が完了しました！');
         }
 
         function resetAnswers() {
@@ -1844,7 +1834,7 @@
             });
             resetAnswers();
             renderCreateView();
-            showToast(`問題を追加しました（現在 ${quizData.questions.length} 枚目）`, '➕');
+            showToast(`問題を追加しました（現在 ${quizData.questions.length} 枚目）`);
         }
 
         function duplicateQuestion(qIndex) {
@@ -1853,14 +1843,14 @@
             quizData.questions.splice(qIndex + 1, 0, copy);
             resetAnswers();
             renderCreateView();
-            showToast('問題を複製しました', '📋');
+            showToast('問題を複製しました');
         }
 
         function deleteQuestion(qIndex) {
             quizData.questions.splice(qIndex, 1);
             resetAnswers();
             renderCreateView();
-            showToast('問題を削除しました', '🗑️');
+            showToast('問題を削除しました');
         }
 
         function loadSampleQuiz() {
@@ -1875,7 +1865,7 @@
             quizData.ntfyTopic = currentNtfy;
             resetAnswers();
             renderCreateView();
-            showToast('サンプル問題を読み込みました', '✨');
+            showToast('サンプル問題を読み込みました');
         }
 
         // ==========================================
@@ -1924,14 +1914,14 @@
             document.getElementById('setting-start-time').value = "";
             document.getElementById('setting-start-date-display').textContent = getAutoDateInfo(new Date()).label;
             quizData.startTime = "";
-            showToast('開始時刻の指定を解除しました', '🕒');
+            showToast('開始時刻の指定を解除しました');
         }
 
         function saveSettings(silent = false) {
             const newPwd = document.getElementById('setting-admin-password').value.trim();
             const newCheatPwd = document.getElementById('setting-cheating-password').value.trim();
             if (!newPwd || !newCheatPwd) {
-                if (!silent) showToast('パスワードはどちらも1文字以上入力してください', '⚠️');
+                if (!silent) showToast('パスワードはどちらも1文字以上入力してください');
                 return;
             }
             quizData.adminPassword = newPwd;
@@ -1949,7 +1939,7 @@
             quizData.precautions = document.getElementById('setting-precautions').value;
             quizData.submittedLock = document.getElementById('setting-submitted-lock').checked;
             quizData.ntfyTopic = document.getElementById('setting-ntfy-topic').value.trim();
-            if (!silent) showToast('設定を保存しました', '✅');
+            if (!silent) showToast('設定を保存しました');
         }
 
         function resetAllQuizData() {
@@ -1964,7 +1954,7 @@
             quizData.ntfyTopic = currentNtfy;
             resetAnswers();
             renderSettingsView();
-            showToast('すべての問題データを初期化しました', '🗑️');
+            showToast('すべての問題データを初期化しました');
         }
 
         // ==========================================
@@ -1972,7 +1962,7 @@
         // ==========================================
         function generateShareUrl() {
             if (quizData.questions.length === 0) {
-                showToast('共有するには少なくとも1問以上の問題を作成してください', '⚠️');
+                showToast('共有するには少なくとも1問以上の問題を作成してください');
                 return;
             }
 
@@ -2002,7 +1992,7 @@
 
             } catch (e) {
                 console.error(e);
-                showToast('URLの生成中にエラーが発生しました', '❌');
+                showToast('URLの生成中にエラーが発生しました');
             }
         }
 
@@ -2016,9 +2006,9 @@
             input.setSelectionRange(0, 99999); // モバイル対応
             try {
                 document.execCommand('copy');
-                showToast('共有URLをクリップボードにコピーしました！', '✅');
+                showToast('共有URLをクリップボードにコピーしました！');
             } catch (err) {
-                showToast('コピーに失敗しました。手動で選択してコピーしてください。', '⚠️');
+                showToast('コピーに失敗しました。手動で選択してコピーしてください。');
             }
         }
 
@@ -2026,7 +2016,7 @@
             closeShareModal();
             resetAnswers();
             switchMode('answer');
-            showToast('共有URLの状態で回答者画面を表示しています', '👀');
+            showToast('共有URLの状態で回答者画面を表示しています');
         }
 
         // ==========================================
@@ -2043,10 +2033,9 @@
         }
 
         let toastTimer = null;
-        function showToast(message, icon = 'ℹ️') {
+        function showToast(message) {
             const toast = document.getElementById('toast');
             document.getElementById('toast-message').textContent = message;
-            document.getElementById('toast-icon').textContent = icon;
 
             toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
             toast.classList.add('opacity-100', 'translate-y-0');
@@ -2236,18 +2225,18 @@ self.addEventListener('fetch', (event) => {
 
             const htmlStr = '<!DOCTYPE html>\n' + docClone.outerHTML;
             triggerFileDownload(new Blob([htmlStr], { type: 'text/html;charset=utf-8' }), 'index.html');
-            showToast('index.html をダウンロードしました', '📄');
+            showToast('index.html をダウンロードしました');
         }
 
         function downloadPwaManifest() {
             const jsonStr = JSON.stringify(getPwaManifestObject(true), null, 2);
             triggerFileDownload(new Blob([jsonStr], { type: 'application/manifest+json;charset=utf-8' }), 'manifest.json');
-            showToast('manifest.json をダウンロードしました', '📋');
+            showToast('manifest.json をダウンロードしました');
         }
 
         function downloadPwaSw() {
             triggerFileDownload(new Blob([getServiceWorkerScriptText()], { type: 'application/javascript;charset=utf-8' }), 'sw.js');
-            showToast('sw.js をダウンロードしました', '⚙️');
+            showToast('sw.js をダウンロードしました');
         }
 
         function dataUrlToBlob(dataUrl) {
@@ -2270,7 +2259,7 @@ self.addEventListener('fetch', (event) => {
             setTimeout(() => {
                 triggerFileDownload(dataUrlToBlob(generatedIcon512DataUrl), 'icon-512.png');
             }, 300);
-            showToast('icon-192.png と icon-512.png をダウンロードしました', '🖼️');
+            showToast('icon-192.png と icon-512.png をダウンロードしました');
         }
 
         (function initPwa() {
