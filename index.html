@@ -367,7 +367,7 @@
                             <div class="space-y-1.5">
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-lg font-extrabold text-gray-900">アプリのアップデート確認</h3>
-                                    <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">現在 ver1.5</span>
+                                    <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">現在 ver1.7</span>
                                 </div>
                                 <p class="text-sm text-gray-500">最新バージョンのプログラムが公開されているか手動で確認します。新しいバージョンが見つかった場合は更新画面が表示されます。</p>
                             </div>
@@ -523,7 +523,7 @@
 
     <!-- 左下固定：現在のバージョン表示 -->
     <div id="app-version-badge" class="fixed bottom-4 left-4 z-40 px-3 py-1 rounded-full bg-white/90 text-gray-500 text-[11px] font-bold shadow-xs border border-gray-200/80 select-none">
-        ver1.5
+        ver1.7
     </div>
 
     <!-- G. 回答者用：先生へ相談モーダル（配信部屋作成者のみに送信・他生徒閲覧不可） -->
@@ -1654,28 +1654,28 @@
                 else if (isDone) badgeCls = 'bg-emerald-100 text-emerald-700 border-emerald-200';
 
                 return `
-                    <div class="p-4 flex flex-wrap items-center justify-between gap-3 ${isAlert ? 'bg-red-50/50' : 'bg-white'}">
+                    <div onclick="openTeacherConsultReplyModal('${escapeHtml(st.clientId)}')"
+                        title="クリックしてこの生徒だけに個別メッセージ・通知を送信"
+                        class="p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer transition ${isAlert ? 'bg-red-50/50 hover:bg-red-50' : 'bg-white hover:bg-purple-50/40'}">
                         <div class="space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-sm font-extrabold text-gray-900">${escapeHtml(st.name || '名前未入力')}</span>
+                                <span class="text-sm font-extrabold text-gray-900 underline decoration-purple-300 underline-offset-4">${escapeHtml(st.name || '名前未入力')}</span>
                                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeCls}">${escapeHtml(st.status || '入室済')}</span>
                                 ${st.hasUnreadConsult ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-purple-600 text-white animate-pulse">相談あり</span>` : ''}
                             </div>
                             ${st.submittedTime ? `<p class="text-xs text-gray-500">提出時刻: ${escapeHtml(st.submittedTime)}</p>` : ''}
                             ${latestConsult ? `
                                 <p class="text-xs text-purple-800 bg-purple-50 border border-purple-200/80 rounded-lg px-2.5 py-1 mt-1">
-                                    <span class="font-bold">最新相談（${escapeHtml(latestConsult.time)}）：</span>${escapeHtml(latestConsult.text)}
+                                    <span class="font-bold">${latestConsult.sender === 'teacher' ? '先生からの送信' : '最新相談'}（${escapeHtml(latestConsult.time)}）：</span>${escapeHtml(latestConsult.text)}
                                 </p>
                             ` : ''}
                         </div>
-                        <div class="flex items-center gap-2.5">
+                        <div class="flex items-center gap-2.5" onclick="event.stopPropagation()">
                             ${st.score ? `<span class="text-base font-extrabold text-purple-700">${escapeHtml(st.score)}</span>` : ''}
-                            ${consultMsgs.length > 0 ? `
-                                <button type="button" onclick="openTeacherConsultReplyModal('${escapeHtml(st.clientId)}')"
-                                    class="px-3.5 py-1.5 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold transition">
-                                    相談を確認・返信 (${consultMsgs.length})
-                                </button>
-                            ` : ''}
+                            <button type="button" onclick="openTeacherConsultReplyModal('${escapeHtml(st.clientId)}')"
+                                class="px-3.5 py-1.5 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold transition">
+                                個別通知・返信${consultMsgs.length > 0 ? ` (${consultMsgs.length})` : ''}
+                            </button>
                             ${isAlert ? `
                                 <button type="button" onclick="remoteUnlockStudent('${escapeHtml(st.clientId)}')"
                                     class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-xs transition">
@@ -1760,7 +1760,9 @@
                 renderTeacherConsultThread();
                 scheduleRenderTeacherStudentList();
             }
+            const targetName = st ? (st.name || '名前未入力') : '対象生徒';
             if (inputEl) inputEl.value = '';
+            showToast(`「${targetName}」さんだけに通知・返信を送信しました`, 'success');
         }
 
         function exportStudentResultsCSV() {
@@ -1861,7 +1863,7 @@
                             hasUnreadTeacherReply = true;
                             const badge = document.getElementById('student-consult-unread-badge');
                             if (badge) badge.classList.remove('hidden');
-                            showToast('先生から相談への返信が届きました', 'info');
+                            showToast(`先生から個別メッセージが届きました: ${data.text}`, 'info');
                         }
                     }
                 } catch (e) {}
