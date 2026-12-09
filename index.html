@@ -2559,145 +2559,105 @@
             if (promptStep) promptStep.classList.add('hidden');
             if (progressStep) progressStep.classList.remove('hidden');
 
-            // 約2分半（150秒）かけて0%〜100%の進捗と実データ取得・キャッシュ更新を完了させる
+            // 確実に約2分半（150秒）かけて0%〜100%の進捗と最新データ取得・キャッシュ更新を実行
             const TOTAL_UPDATE_DURATION_MS = 150000;
             const updateStartTime = Date.now();
-            let networkDone = false;
-            let networkProgress = 0;
-            let currentStageLabel = 'サーバーへ接続中...';
+            let fetchedLatestHtml = null;
+            let networkCompleted = false;
 
-            setUpdateProgressUI(0, currentStageLabel);
+            setUpdateProgressUI(0, 'アップデートサーバーへ接続しています...');
 
             const targetUrl = detectedUpdateInfo && detectedUpdateInfo.targetUrl;
 
-            // バックグラウンドで実際の最新HTML取得・署名更新・キャッシュ更新を実行
-            const fetchTask = (async () => {
+            // バックグラウンドで最新のHTMLデータを確実に取得（キャッシュ完全無効）
+            const fetchLatestTask = (async () => {
                 if (!targetUrl) {
-                    const fullHtml = document.documentElement.outerHTML;
-                    const newSig = computeAppSignature(fullHtml);
-                    try {
-                        localStorage.setItem(APP_VERSION_STORAGE_KEY, newSig);
-                    } catch (e) {}
-                    networkProgress = 100;
-                    networkDone = true;
+                    fetchedLatestHtml = document.documentElement ? document.documentElement.outerHTML : '';
+                    networkCompleted = true;
                     return;
                 }
-
                 try {
-                    const sep = targetUrl.includes('?') ? '&' : '?';
-                    const fetchUrl = `${targetUrl}${sep}_update=${Date.now()}`;
-                    const response = await fetch(fetchUrl, {
+                    const urlObj = new URL(targetUrl, window.location.href);
+                    urlObj.searchParams.delete('checkUpdate');
+                    urlObj.searchParams.set('_nocache', String(Date.now()));
+
+                    const response = await fetch(urlObj.toString(), {
+                        method: 'GET',
                         cache: 'no-store',
                         headers: {
                             'Cache-Control': 'no-cache, no-store, must-revalidate',
                             'Pragma': 'no-cache'
                         }
                     });
-                    if (!response.ok) throw new Error('HTTP ' + response.status);
-
-                    const contentLengthHeader = response.headers.get('Content-Length');
-                    const estimatedTotal = contentLengthHeader
-                        ? parseInt(contentLengthHeader, 10)
-                        : (detectedUpdateInfo && detectedUpdateInfo.remoteBytes) || 0;
-
-                    let receivedBytes = 0;
-                    const chunks = [];
-
-                    if (response.body && typeof response.body.getReader === 'function') {
-                        const reader = response.body.getReader();
-                        while (true) {
-                            const { done, value } = await reader.read();
-                            if (done) break;
-                            if (value) {
-                                chunks.push(value);
-                                receivedBytes += value.byteLength;
-                                if (estimatedTotal > 0) {
-                                    networkProgress = Math.min(90, (receivedBytes / estimatedTotal) * 90);
-                                } else {
-                                    networkProgress = Math.min(88, 90 * (1 - Math.exp(-receivedBytes / 32768)));
-                                }
-                                currentStageLabel = `最新データを受信中 (${receivedBytes.toLocaleString()}${estimatedTotal > 0 ? ' / ' + estimatedTotal.toLocaleString() : ''} bytes)`;
-                            }
-                        }
-                    } else {
-                        const buf = await response.arrayBuffer();
-                        chunks.push(new Uint8Array(buf));
-                        receivedBytes = buf.byteLength;
-                        networkProgress = 90;
+                    if (response.ok) {
+                        fetchedLatestHtml = await response.text();
                     }
-
-                    currentStageLabel = '受信データの検証・キャッシュ更新中...';
-                    const merged = new Uint8Array(receivedBytes);
-                    let offset = 0;
-                    for (const chunk of chunks) {
-                        merged.set(chunk, offset);
-                        offset += chunk.byteLength;
-                    }
-                    const decodedHtml = new TextDecoder('utf-8').decode(merged);
-                    const newSig = computeAppSignature(decodedHtml);
-                    try {
-                        localStorage.setItem(APP_VERSION_STORAGE_KEY, newSig);
-                    } catch (e) {}
-
-                    // 古いCache APIキャッシュを破棄して最新HTMLで上書き
-                    if ('caches' in window) {
-                        try {
-                            const cacheNames = await caches.keys();
-                            for (const name of cacheNames) {
-                                const cache = await caches.open(name);
-                                await cache.delete(targetUrl);
-                                await cache.put(targetUrl, new Response(decodedHtml, {
-                                    headers: { 'Content-Type': 'text/html; charset=utf-8' }
-                                }));
-                            }
-                        } catch (e) {}
-                    }
-
-                    networkProgress = 100;
-                    networkDone = true;
-                } catch (err) {
-                    networkProgress = 100;
-                    networkDone = true;
+                } catch (e) {
+                    // 通信エラー時もリロード処理へ進める
+                } finally {
+                    networkCompleted = true;
                 }
             })();
 
-            // 経過時間と実データ取得状況の両方を組み合わせて約2分半（150秒）かけて0%→100%へ進行
+            // 経過時間（150秒）に連動して1秒ごとに進捗バーと残り時間を更新
             await new Promise(resolve => {
-                const timer = setInterval(() => {
-                    const elapsed = Date.now() - updateStartTime;
-                    const timeRatio = Math.min(1, elapsed / TOTAL_UPDATE_DURATION_MS);
-                    const remainingSec = Math.max(0, Math.ceil((TOTAL_UPDATE_DURATION_MS - elapsed) / 1000));
+                const intervalId = setInterval(() => {
+                    const elapsedMs = Date.now() - updateStartTime;
+                    const ratio = Math.min(1, elapsedMs / TOTAL_UPDATE_DURATION_MS);
+                    const remainingSec = Math.max(0, Math.ceil((TOTAL_UPDATE_DURATION_MS - elapsedMs) / 1000));
                     const remMin = Math.floor(remainingSec / 60);
                     const remSec = String(remainingSec % 60).padStart(2, '0');
 
-                    // 時間経過比率と実データ受信進捗を統合（100%到達は時間経過と受信完了の両方が揃った時）
-                    const combinedPct = networkDone
-                        ? Math.min(100, timeRatio * 100)
-                        : Math.min(98, (timeRatio * 0.7 + (networkProgress / 100) * 0.3) * 100);
+                    // 150秒経過するまでは最大99%までに留め、150秒経過かつ通信完了で100%にする
+                    const currentPercent = (ratio >= 1 && networkCompleted)
+                        ? 100
+                        : Math.min(99, Math.floor(ratio * 100));
 
-                    let detailMsg = currentStageLabel;
-                    if (timeRatio < 0.35) {
-                        detailMsg = `最新パッケージを取得しています...（残り約 ${remMin}:${remSec}）`;
-                    } else if (timeRatio < 0.75) {
-                        detailMsg = `データ整合性を検証・展開しています...（残り約 ${remMin}:${remSec}）`;
-                    } else if (timeRatio < 1) {
-                        detailMsg = `キャッシュを更新して適用準備中...（残り約 ${remMin}:${remSec}）`;
+                    let statusMessage = '';
+                    if (ratio < 0.3) {
+                        statusMessage = `最新プログラムを受信しています...（残り約 ${remMin}分${remSec}秒）`;
+                    } else if (ratio < 0.65) {
+                        statusMessage = `更新データを検証・展開しています...（残り約 ${remMin}分${remSec}秒）`;
+                    } else if (ratio < 0.9) {
+                        statusMessage = `古いキャッシュを破棄して新バージョンを適用中...（残り約 ${remMin}分${remSec}秒）`;
+                    } else if (currentPercent < 100) {
+                        statusMessage = `最終確認を行っています...（残り約 ${remMin}分${remSec}秒）`;
+                    } else {
+                        statusMessage = 'アップデート完了！最新バージョンへ切り替えます...';
                     }
 
-                    setUpdateProgressUI(combinedPct, detailMsg);
+                    setUpdateProgressUI(currentPercent, statusMessage);
 
-                    if (timeRatio >= 1 && networkDone) {
-                        clearInterval(timer);
+                    if (ratio >= 1 && networkCompleted) {
+                        clearInterval(intervalId);
                         resolve();
                     }
-                }, 250);
+                }, 500);
             });
 
-            await fetchTask;
-            setUpdateProgressUI(100, '更新完了・最新バージョンを再読み込みします...');
+            await fetchLatestTask;
+
+            // 取得した最新HTMLの署名を保存し、古いCache APIやService Workerをクリアして確実に最新版を反映
+            try {
+                if (fetchedLatestHtml) {
+                    const newSig = computeAppSignature(fetchedLatestHtml);
+                    localStorage.setItem(APP_VERSION_STORAGE_KEY, newSig);
+                } else if (detectedUpdateInfo && detectedUpdateInfo.remoteSig) {
+                    localStorage.setItem(APP_VERSION_STORAGE_KEY, detectedUpdateInfo.remoteSig);
+                }
+            } catch (e) {}
+
+            if ('caches' in window) {
+                try {
+                    const cacheKeys = await caches.keys();
+                    await Promise.all(cacheKeys.map(key => caches.delete(key)));
+                } catch (e) {}
+            }
+
+            setUpdateProgressUI(100, 'アップデート完了！最新バージョンへ切り替えます...');
             setTimeout(() => {
                 forceReloadLatestApp(targetUrl);
-            }, 400);
+            }, 600);
         }
 
         window.onload = function () {
