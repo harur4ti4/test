@@ -509,6 +509,7 @@
         let isTestStarted = false;
         let isTestSubmitted = false;
         let testStartedTimestamp = 0;
+        let submitUnlockTimer = null;
         let studentAnswers = {};
         let isCheatingLocked = false;
         let cheatingReason = '';
@@ -1666,6 +1667,10 @@
             const totalPoints = (quizData.questions || []).reduce((sum, q) => sum + (Number(q.points) || 0), 0);
             const displayTitle = (quizData.title && quizData.title.trim()) ? quizData.title : '無題のテスト';
             const displayDesc = (quizData.description && quizData.description.trim()) ? quizData.description : '';
+            const isSubmitLockedByTime = !isAdminMode && isTestStarted && isSubmitTimeRestricted();
+            const submitBtnClass = isSubmitLockedByTime
+                ? 'px-8 py-3.5 rounded-xl bg-purple-300 text-white/90 font-bold text-base cursor-not-allowed opacity-70 transition'
+                : 'px-8 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-base shadow-md transition';
 
             // ステップ1：回答者モード初期画面（通知用トピック名 / 4桁の部屋番号 / .jsonアップロード）
             if (!isAdminMode && !isStudentSetupDone && !isTestStarted && !isTestSubmitted) {
@@ -1850,8 +1855,8 @@
                         class="text-sm font-bold text-purple-700 hover:text-purple-900 px-4 py-2.5 rounded-lg transition">
                         回答をクリア
                     </button>
-                    <button type="button" onclick="submitStudentAnswers()"
-                        class="px-8 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-base shadow-md transition">
+                    <button id="btn-submit-quiz" type="button" onclick="submitStudentAnswers()" ${isSubmitLockedByTime ? 'disabled' : ''}
+                        class="${submitBtnClass}">
                         送信して採点する
                     </button>
                 </div>
@@ -1859,6 +1864,33 @@
             `;
 
             container.innerHTML = html;
+            startSubmitUnlockWatcher();
+        }
+
+        function isSubmitTimeRestricted() {
+            const minMinutes = Number((quizData.settings && quizData.settings.minSubmitMinutes) || 0);
+            if (minMinutes <= 0 || !testStartedTimestamp) return false;
+            return (Date.now() - testStartedTimestamp) < minMinutes * 60 * 1000;
+        }
+
+        function startSubmitUnlockWatcher() {
+            if (submitUnlockTimer) {
+                clearInterval(submitUnlockTimer);
+                submitUnlockTimer = null;
+            }
+            if (isAdminMode || !isTestStarted || isTestSubmitted || !isSubmitTimeRestricted()) return;
+
+            submitUnlockTimer = setInterval(() => {
+                if (!isSubmitTimeRestricted()) {
+                    clearInterval(submitUnlockTimer);
+                    submitUnlockTimer = null;
+                    const btn = document.getElementById('btn-submit-quiz');
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.className = 'px-8 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-base shadow-md transition';
+                    }
+                }
+            }, 1000);
         }
 
         function handleStudentJsonUpload(event) {
@@ -1971,6 +2003,10 @@
 
             isTestSubmitted = true;
             isTestStarted = false;
+            if (submitUnlockTimer) {
+                clearInterval(submitUnlockTimer);
+                submitUnlockTimer = null;
+            }
 
             if (!isAdminMode && quizData.settings && quizData.settings.lockAfterSubmit) {
                 try {
