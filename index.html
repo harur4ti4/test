@@ -386,7 +386,7 @@
                             <div class="space-y-1.5">
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-lg font-extrabold text-gray-900">アプリのアップデート確認</h3>
-                                    <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">現在 ver2.3</span>
+                                    <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">現在 ver2.4</span>
                                 </div>
                                 <p class="text-sm text-gray-500">最新バージョンのプログラムが公開されているか手動で確認します。新しいバージョンが見つかった場合は更新画面が表示されます。</p>
                             </div>
@@ -545,7 +545,7 @@
 
     <!-- 左下固定：現在のバージョン表示 -->
     <div id="app-version-badge" class="fixed bottom-4 left-4 z-40 px-3 py-1 rounded-full bg-white/90 text-gray-500 text-[11px] font-bold shadow-xs border border-gray-200/80 select-none">
-        ver2.3
+        ver2.4
     </div>
 
     <!-- G. 回答者用：先生へ相談モーダル（配信部屋作成者のみに送信・他生徒閲覧不可） -->
@@ -821,13 +821,9 @@
                         loginBtn.classList.remove('hidden');
                     }
                 }
-                // 一般回答者画面（部屋番号設定完了後）では「先生へ相談」ボタンを表示
+                // 一般回答者画面ではトピック名入力画面・受験中・採点結果画面を含めデフォルトで「先生へ相談」ボタンを表示
                 if (consultBtn) {
-                    if (isStudentSetupDone && !isTestSubmitted) {
-                        consultBtn.classList.remove('hidden');
-                    } else {
-                        consultBtn.classList.add('hidden');
-                    }
+                    consultBtn.classList.remove('hidden');
                 }
                 currentMode = 'answer';
             }
@@ -2218,10 +2214,10 @@
 
             // ステップ2：テスト開始前画面（氏名入力・注意事項・開始ボタン）
             if (!isTestStarted) {
-                const startStr = quizData?.settings?.startDateTime || '';
+                const startStr = (quizData?.settings?.startDateTime || '').trim();
                 let isBeforeStartTime = false;
                 let startDisplayLabel = '';
-                if (startStr) {
+                if (startStr && !startStr.includes('--')) {
                     const targetDate = new Date(startStr);
                     if (!isNaN(targetDate.getTime())) {
                         startDisplayLabel = `${targetDate.getFullYear()}/${String(targetDate.getMonth() + 1).padStart(2, '0')}/${String(targetDate.getDate()).padStart(2, '0')} ${String(targetDate.getHours()).padStart(2, '0')}:${String(targetDate.getMinutes()).padStart(2, '0')}`;
