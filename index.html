@@ -483,9 +483,62 @@
     <!-- E. トースト通知コンテナ（左下配置） -->
     <div id="toast-container" class="fixed bottom-4 left-4 z-50 space-y-2 pointer-events-none"></div>
 
+    <!-- F. アプリ新バージョン検知・アップデート進捗モーダル -->
+    <div id="modal-app-update" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border-t-8 border-t-purple-700 space-y-5 animate-fade-in">
+            <!-- 確認ステップ -->
+            <div id="app-update-prompt-step" class="space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">新バージョン検知</span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-gray-900 mt-0.5">利用可能なアップデートがあります。更新しますか？</h3>
+                    </div>
+                </div>
+                <p id="app-update-version-info" class="text-xs text-gray-500 leading-relaxed">
+                    最新バージョンのアプリデータが利用可能です。「更新する」を押すと最新データを取得して再読み込みします。
+                </p>
+                <div class="flex justify-end gap-2.5 pt-1">
+                    <button type="button" onclick="dismissAppUpdateModal()"
+                        class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 transition">
+                        閉じる
+                    </button>
+                    <button type="button" onclick="startAppUpdateDownload()"
+                        class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-xs font-bold text-white shadow-sm transition">
+                        更新する
+                    </button>
+                </div>
+            </div>
+
+            <!-- ダウンロード進捗ステップ（0〜100%横棒バー） -->
+            <div id="app-update-progress-step" class="hidden space-y-4">
+                <div class="space-y-1">
+                    <h3 class="text-base font-extrabold text-gray-900">最新データを取得しています...</h3>
+                    <p id="app-update-status-detail" class="text-xs text-gray-500">サーバーへ接続中...</p>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs font-extrabold">
+                        <span class="text-gray-600">取得進捗</span>
+                        <span id="app-update-percent-text" class="text-purple-700 text-sm">0%</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-gray-100 rounded-full overflow-hidden border border-gray-200/80 p-0.5">
+                        <div id="app-update-progress-bar"
+                            class="h-full bg-purple-700 rounded-full transition-all duration-150 ease-out"
+                            style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== JavaScript ロジック ==================== -->
     <script>
         // -------------------- グローバル定数・状態管理 --------------------
+        const APP_VERSION_STORAGE_KEY = 'forms_quiz_installed_signature_v1';
         const LOCAL_QUIZ_STORAGE_KEY = 'forms_quiz_draft_v1';
         const SUBMITTED_LOCK_PREFIX = 'forms_quiz_submitted_';
         const MQTT_BROKER_URLS = [
@@ -508,23 +561,32 @@
         let studentName = '';
         let isTestStarted = false;
         let isTestSubmitted = false;
+        let isReviewMode = false; // 見直し（やり直し）モード状態
         let testStartedTimestamp = 0;
         let submitUnlockTimer = null;
-        let studentAnswers = {};
+        let studentAnswers = {}; // { questionId: [optionIndex, ...] }
+
+        // 不正行為ロック状態
         let isCheatingLocked = false;
         let cheatingReason = '';
         let cheatingTime = '';
 
-        // MQTT配信部屋状態
+        // MQTT over WebSocket 通信状態
         let teacherMqttClient = null;
-        let studentMqttClient = null;
         let teacherRoomCode = '';
-        let connectedStudents = {};
-        let renderStudentsThrottleTimer = null;
+        let teacherBrokerIndex = 0;
+        let connectedStudents = {}; // { clientId: { clientId, name, status, score, earned, total, submittedTime, isAlert, updatedAt } }
+        let studentRenderThrottleTimer = null;
 
+        let studentMqttClient = null;
+        let studentBrokerIndex = 0;
+        const studentClientId = 'stu_' + Math.random().toString(36).slice(2, 10);
+
+        // -------------------- 初期データ生成・保存 --------------------
         function createEmptyQuizData() {
             return {
-                title: '無題のテスト',
+                id: 'quiz_' + Date.now(),
+                title: '',
                 description: '',
                 questions: [
                     {
@@ -542,51 +604,12 @@
                     adminPassword: 'admin1234',
                     unlockPassword: 'unlock1234',
                     lockAfterSubmit: false,
-                    startTime: '',
+                    startDateTime: '',
                     minSubmitMinutes: 0,
                     ntfyTopic: '',
-                    notices: '・テスト開始後は他のタブや別アプリへの移動を行わないでください。\n・画面離脱やコピー操作が検知されると自動的にロックがかかります。'
+                    notices: '1. テスト開始後は画面の切り替えや別タブへの移動を行わないでください。\n2. ページを再読み込みしたり閉じたりすると不正行為として検知される場合があります。\n3. すべての必須問題に回答してから「送信して採点する」ボタンを押してください。'
                 }
             };
-        }
-
-        function createSampleQuizData() {
-            const base = createEmptyQuizData();
-            base.title = '情報Ⅰ 基礎確認小テスト';
-            base.description = '全3問・30点満点の確認テストです。落ち着いて回答してください。';
-            base.questions = [
-                {
-                    id: 'q_sample_1',
-                    type: 'single',
-                    text: 'コンピュータの五大装置に含まれないものはどれですか？',
-                    options: ['演算装置', '制御装置', '通信装置', '記憶装置'],
-                    correct: [2],
-                    points: 10,
-                    required: true,
-                    explanation: '五大装置は「入力・出力・記憶・演算・制御」の5つです。'
-                },
-                {
-                    id: 'q_sample_2',
-                    type: 'multiple',
-                    text: '次のうち、不揮発性メモリに分類されるものをすべて選びなさい。',
-                    options: ['ROM', 'DRAM', 'フラッシュメモリ', 'SRAM'],
-                    correct: [0, 2],
-                    points: 10,
-                    required: true,
-                    explanation: '電源を切っても記憶が保持されるのはROMやフラッシュメモリです。'
-                },
-                {
-                    id: 'q_sample_3',
-                    type: 'single',
-                    text: '1バイト（1Byte）は何ビット（bit）ですか？',
-                    options: ['4ビット', '8ビット', '16ビット', '32ビット'],
-                    correct: [1],
-                    points: 10,
-                    required: true,
-                    explanation: '1Byte = 8bit です。'
-                }
-            ];
-            return base;
         }
 
         function saveDraftToLocal() {
@@ -600,31 +623,45 @@
                 const raw = localStorage.getItem(LOCAL_QUIZ_STORAGE_KEY);
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
-                if (parsed && Array.isArray(parsed.questions)) return parsed;
+                if (parsed && Array.isArray(parsed.questions)) {
+                    return parsed;
+                }
             } catch (e) {}
             return null;
         }
 
-        // -------------------- モード・UI制御 --------------------
+        function getQuizUniqueKey() {
+            const base = (quizData?.id || '') + '_' + (quizData?.title || 'default');
+            return SUBMITTED_LOCK_PREFIX + btoa(encodeURIComponent(base)).slice(0, 32);
+        }
+
+        function isQuizAlreadySubmittedLocked() {
+            if (!quizData?.settings?.lockAfterSubmit) return false;
+            try {
+                return localStorage.getItem(getQuizUniqueKey()) === '1';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // -------------------- UI表示・モード切替 --------------------
         function updateAdminUI() {
             const badge = document.getElementById('admin-mode-badge');
             const actions = document.getElementById('admin-header-actions');
             const tabs = document.getElementById('admin-header-tabs');
             const loginBtn = document.getElementById('btn-open-admin-login');
+            const mainContainer = document.getElementById('main-container');
 
             if (isAdminMode) {
                 if (badge) badge.classList.remove('hidden');
                 if (actions) actions.classList.remove('hidden');
                 if (tabs) tabs.classList.remove('hidden');
                 if (loginBtn) loginBtn.classList.add('hidden');
-                if (currentMode !== 'edit' && currentMode !== 'settings' && currentMode !== 'answer') {
-                    currentMode = 'edit';
-                }
-                applyModeView(currentMode);
             } else {
                 if (badge) badge.classList.add('hidden');
                 if (actions) actions.classList.add('hidden');
                 if (tabs) tabs.classList.add('hidden');
+                // テスト受験中（回答画面）は「管理者はこちら」ボタンを非表示にする
                 if (loginBtn) {
                     if (isTestStarted && !isTestSubmitted) {
                         loginBtn.classList.add('hidden');
@@ -633,60 +670,62 @@
                     }
                 }
                 currentMode = 'answer';
-                applyModeView('answer');
             }
-        }
 
-        function switchMode(targetMode) {
-            if (!isAdminMode && targetMode !== 'answer') return;
-            if (currentMode === 'settings' && targetMode !== 'settings') {
-                saveSettingsWithFeedback(() => {
-                    applyModeView(targetMode);
-                });
-                return;
+            // メインコンテナの横幅切替
+            if (mainContainer) {
+                if (currentMode === 'settings' && isAdminMode) {
+                    mainContainer.className = 'flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5 transition-all';
+                } else if (currentMode === 'answer') {
+                    mainContainer.className = 'flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5 transition-all';
+                } else {
+                    mainContainer.className = 'flex-1 w-full max-w-3xl mx-auto px-4 py-7 space-y-5 transition-all';
+                }
             }
-            applyModeView(targetMode);
-        }
 
-        function applyModeView(mode) {
-            currentMode = mode;
-            const vEdit = document.getElementById('view-edit');
-            const vSettings = document.getElementById('view-settings');
-            const vAnswer = document.getElementById('view-answer');
-            const mainContainer = document.getElementById('main-container');
+            const viewEdit = document.getElementById('view-edit');
+            const viewSettings = document.getElementById('view-settings');
+            const viewAnswer = document.getElementById('view-answer');
 
-            if (vEdit) vEdit.classList.add('hidden');
-            if (vSettings) vSettings.classList.add('hidden');
-            if (vAnswer) vAnswer.classList.add('hidden');
+            if (viewEdit) viewEdit.classList.toggle('hidden', !(isAdminMode && currentMode === 'edit'));
+            if (viewSettings) viewSettings.classList.toggle('hidden', !(isAdminMode && currentMode === 'settings'));
+            if (viewAnswer) viewAnswer.classList.toggle('hidden', currentMode !== 'answer');
 
-            ['answer', 'edit', 'settings'].forEach(m => {
-                const btn = document.getElementById(`tab-${m}`);
+            // タブボタンのアクティブ状態更新
+            ['answer', 'edit', 'settings'].forEach(mode => {
+                const btn = document.getElementById('tab-' + mode);
                 if (!btn) return;
-                if (m === mode) {
+                if (currentMode === mode) {
                     btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-purple-700 shadow-sm transition';
                 } else {
                     btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-600 hover:text-gray-900 transition';
                 }
             });
 
-            if (mainContainer) {
-                if (mode === 'settings' || mode === 'answer') {
-                    mainContainer.className = 'flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-7 space-y-5 transition-all';
-                } else {
-                    mainContainer.className = 'flex-1 w-full max-w-3xl mx-auto px-4 py-7 space-y-5 transition-all';
-                }
-            }
-
-            if (mode === 'edit') {
-                if (vEdit) vEdit.classList.remove('hidden');
+            if (isAdminMode && currentMode === 'edit') {
                 renderQuestionsEditor();
-            } else if (mode === 'settings') {
-                if (vSettings) vSettings.classList.remove('hidden');
+            } else if (isAdminMode && currentMode === 'settings') {
                 syncSettingsInputs();
             } else {
-                if (vAnswer) vAnswer.classList.remove('hidden');
                 renderAnswerView();
             }
+        }
+
+        function switchMode(nextMode) {
+            if (!isAdminMode && nextMode !== 'answer') return;
+            const prevMode = currentMode;
+            const performSwitch = () => {
+                currentMode = nextMode;
+                updateAdminUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            // 設定画面から離れるときは必ず保存中画面を表示する
+            if (prevMode === 'settings' && nextMode !== 'settings') {
+                saveSettingsWithFeedback(performSwitch);
+                return;
+            }
+            performSwitch();
         }
 
         // -------------------- 管理者ログイン・ログアウト --------------------
@@ -697,7 +736,7 @@
             if (input) input.value = '';
             if (err) err.classList.add('hidden');
             if (modal) modal.classList.remove('hidden');
-            if (input) setTimeout(() => input.focus(), 50);
+            setTimeout(() => input && input.focus(), 50);
         }
 
         function closeModal(id) {
@@ -706,150 +745,142 @@
         }
 
         function submitAdminLogin() {
-            const input = document.getElementById('input-admin-pass');
-            const err = document.getElementById('admin-login-error');
+            const input = document.getElementById('input-admin-pass').value;
             const expected = (quizData.settings && quizData.settings.adminPassword) || 'admin1234';
-            if (input && input.value === expected) {
+            if (input === expected) {
                 isAdminMode = true;
                 currentMode = 'edit';
                 closeModal('modal-admin-login');
                 updateAdminUI();
-                showToast('管理者モードにログインしました', 'success');
+                showToast('管理者モードに切り替えました', 'success');
             } else {
-                if (err) err.classList.remove('hidden');
+                document.getElementById('admin-login-error').classList.remove('hidden');
             }
         }
 
         function logoutAdmin() {
-            const finishLogout = () => {
+            saveSettingsWithFeedback(() => {
                 isAdminMode = false;
+                currentMode = 'answer';
                 isTestStarted = false;
                 isTestSubmitted = false;
-                currentMode = 'answer';
+                isReviewMode = false;
                 updateAdminUI();
-                showToast('管理者モードを終了しました');
-            };
-
-            if (currentMode === 'settings' || hasUnsavedSettingsChanges) {
-                saveSettingsWithFeedback(finishLogout);
-            } else {
-                saveSettingsWithFeedback(finishLogout);
-            }
+                showToast('管理者モードを終了しました', 'info');
+            });
         }
 
         // -------------------- 問題作成エディタ --------------------
         function updateFormMeta() {
-            const titleEl = document.getElementById('edit-form-title');
-            const descEl = document.getElementById('edit-form-desc');
-            if (titleEl) quizData.title = titleEl.value;
-            if (descEl) quizData.description = descEl.value;
+            quizData.title = document.getElementById('edit-form-title').value;
+            quizData.description = document.getElementById('edit-form-desc').value;
             saveDraftToLocal();
         }
 
         function renderQuestionsEditor() {
-            const titleEl = document.getElementById('edit-form-title');
-            const descEl = document.getElementById('edit-form-desc');
-            if (titleEl) titleEl.value = quizData.title || '';
-            if (descEl) descEl.value = quizData.description || '';
+            const titleInput = document.getElementById('edit-form-title');
+            const descInput = document.getElementById('edit-form-desc');
+            if (titleInput) titleInput.value = quizData.title || '';
+            if (descInput) descInput.value = quizData.description || '';
 
             const listEl = document.getElementById('questions-editor-list');
             if (!listEl) return;
 
-            listEl.innerHTML = quizData.questions.map((q, qIdx) => {
+            let html = '';
+            quizData.questions.forEach((q, qIdx) => {
                 const isMultiple = q.type === 'multiple';
-                const optionsHtml = q.options.map((opt, oIdx) => {
+                const inputType = isMultiple ? 'checkbox' : 'radio';
+
+                let optionsHtml = '';
+                q.options.forEach((opt, oIdx) => {
                     const isCorrect = (q.correct || []).includes(oIdx);
-                    return `
+                    optionsHtml += `
                         <div class="flex items-center gap-2.5">
-                            <button type="button" onclick="toggleCorrectAnswer('${q.id}', ${oIdx})" title="正解に設定"
-                                class="w-6 h-6 ${isMultiple ? 'rounded-md' : 'rounded-full'} border-2 flex items-center justify-center shrink-0 transition ${isCorrect ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300 hover:border-purple-600 bg-white'}">
-                                ${isCorrect ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
-                            </button>
+                            <input type="${inputType}" name="correct_${q.id}" ${isCorrect ? 'checked' : ''}
+                                onchange="toggleCorrectOption(${qIdx}, ${oIdx})"
+                                title="正解としてマーク"
+                                class="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500 cursor-pointer shrink-0">
                             <input type="text" value="${escapeHtml(opt)}"
-                                oninput="updateOptionText('${q.id}', ${oIdx}, this.value)"
+                                oninput="updateOptionText(${qIdx}, ${oIdx}, this.value)"
                                 placeholder="選択肢 ${oIdx + 1}"
-                                class="flex-1 border-b border-gray-200 focus:border-purple-700 py-1.5 text-sm text-gray-800 placeholder-gray-400 outline-none bg-transparent transition">
+                                class="flex-1 border border-gray-200 focus:border-purple-700 rounded-xl px-3.5 py-2 text-sm text-gray-800 outline-none transition">
                             ${q.options.length > 2 ? `
-                                <button type="button" onclick="removeOption('${q.id}', ${oIdx})" title="選択肢を削除"
-                                    class="px-2 py-1 rounded-lg text-xs font-bold text-gray-400 hover:text-red-600 hover:bg-red-50 transition">
-                                    削除
+                                <button type="button" onclick="removeOption(${qIdx}, ${oIdx})" title="選択肢を削除"
+                                    class="p-1.5 text-gray-400 hover:text-red-600 rounded-lg transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
                                 </button>
                             ` : ''}
                         </div>
                     `;
-                }).join('');
+                });
 
-                return `
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-6 sm:p-7 space-y-5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold text-purple-700 bg-purple-50 px-3 py-1 rounded-full">問題 ${qIdx + 1} / ${quizData.questions.length}</span>
-                            <span class="text-[11px] font-bold text-gray-400">任意</span>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-3">
-                            <input type="text" value="${escapeHtml(q.text)}"
-                                oninput="updateQuestionField('${q.id}', 'text', this.value)"
-                                placeholder="質問文を入力してください"
-                                class="flex-1 bg-gray-50 border-b-2 border-gray-300 focus:border-purple-700 focus:bg-white rounded-t-xl px-4 py-3 text-sm font-bold text-gray-900 placeholder-gray-400 outline-none transition">
-                            <select onchange="changeQuestionType('${q.id}', this.value)"
-                                class="sm:w-56 border border-gray-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-gray-700 bg-white outline-none focus:border-purple-700">
-                                <option value="single" ${!isMultiple ? 'selected' : ''}>単一回答（ラジオボタン）</option>
-                                <option value="multiple" ${isMultiple ? 'selected' : ''}>複数回答（チェックボックス）</option>
-                            </select>
-                        </div>
-
-                        <div class="space-y-2.5">
-                            <p class="text-[11px] font-bold text-gray-500">選択肢（${isMultiple ? '複数回答：正解のボタンをすべて選択してください' : '単一回答：左のボタンにチェックを入れると「正解」に設定されます'}）</p>
-                            <div class="space-y-2.5">
-                                ${optionsHtml}
-                            </div>
-                            <div class="pt-1">
-                                <button type="button" onclick="addOption('${q.id}')"
-                                    class="text-xs font-bold text-purple-700 hover:text-purple-900 py-1 transition">
-                                    選択肢を追加
-                                </button>
-                            </div>
-                        </div>
-
-                        <div>
-                            <input type="text" value="${escapeHtml(q.explanation || '')}"
-                                oninput="updateQuestionField('${q.id}', 'explanation', this.value)"
-                                placeholder="解説文（任意・採点後に表示されます）"
-                                class="w-full bg-gray-50 border border-gray-200 focus:border-purple-700 focus:bg-white rounded-xl px-3.5 py-2 text-xs text-gray-700 placeholder-gray-400 outline-none transition">
-                        </div>
-
-                        <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-2 text-xs">
-                                <span class="font-bold text-gray-600">配点：</span>
-                                <input type="number" min="0" max="1000" value="${q.points ?? 10}"
-                                    oninput="updateQuestionField('${q.id}', 'points', parseInt(this.value, 10) || 0)"
-                                    class="w-16 border border-gray-300 rounded-lg px-2 py-1 text-center font-bold text-gray-900 outline-none focus:border-purple-700">
-                                <span class="font-bold text-gray-600">点</span>
-                            </div>
-
-                            <div class="flex items-center gap-4 text-xs">
-                                <span class="font-bold text-emerald-700">複数回答</span>
-                                <label class="flex items-center gap-1.5 font-bold text-gray-700 cursor-pointer">
-                                    <span>必須</span>
-                                    <input type="checkbox" ${q.required ? 'checked' : ''}
-                                        onchange="updateQuestionField('${q.id}', 'required', this.checked)"
-                                        class="w-4 h-4 rounded text-purple-700 focus:ring-purple-600">
-                                </label>
-                                <button type="button" onclick="duplicateQuestion('${q.id}')" title="複製"
-                                    class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 font-bold text-gray-700 transition">
-                                    複製
+                html += `
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 text-xs font-extrabold">Q${qIdx + 1}</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select onchange="changeQuestionType(${qIdx}, this.value)"
+                                    class="border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-700 bg-gray-50 outline-none">
+                                    <option value="single" ${q.type === 'single' ? 'selected' : ''}>単一選択（ラジオボタン）</option>
+                                    <option value="multiple" ${q.type === 'multiple' ? 'selected' : ''}>複数選択（チェックボックス）</option>
+                                </select>
+                                <div class="flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1">
+                                    <span class="text-[11px] font-bold text-gray-500">配点:</span>
+                                    <input type="number" min="0" max="1000" value="${q.points ?? 10}"
+                                        oninput="updateQuestionPoints(${qIdx}, this.value)"
+                                        class="w-12 text-xs font-extrabold text-gray-800 bg-transparent text-right outline-none">
+                                    <span class="text-[11px] font-bold text-gray-500">点</span>
+                                </div>
+                                <button type="button" onclick="duplicateQuestion(${qIdx})" title="複製"
+                                    class="p-1.5 rounded-lg text-gray-400 hover:text-purple-700 hover:bg-purple-50 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                    </svg>
                                 </button>
                                 ${quizData.questions.length > 1 ? `
-                                    <button type="button" onclick="deleteQuestion('${q.id}')" title="削除"
-                                        class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 font-bold text-red-600 transition">
-                                        削除
+                                    <button type="button" onclick="deleteQuestion(${qIdx})" title="削除"
+                                        class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
                                     </button>
                                 ` : ''}
                             </div>
                         </div>
+
+                        <input type="text" value="${escapeHtml(q.text)}"
+                            oninput="updateQuestionText(${qIdx}, this.value)"
+                            placeholder="質問文を入力してください"
+                            class="w-full text-base font-bold text-gray-900 border-b border-gray-200 focus:border-purple-700 pb-2 outline-none bg-transparent">
+
+                        <div class="space-y-2.5">
+                            <p class="text-[11px] font-bold text-gray-400">左の丸・四角にチェックを入れると「正解」に設定されます</p>
+                            ${optionsHtml}
+                            <button type="button" onclick="addOption(${qIdx})"
+                                class="text-xs font-bold text-purple-700 hover:text-purple-800 pt-1 inline-flex items-center gap-1">
+                                + 選択肢を追加
+                            </button>
+                        </div>
+
+                        <div class="pt-2 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                            <input type="text" value="${escapeHtml(q.explanation || '')}"
+                                oninput="updateQuestionExplanation(${qIdx}, this.value)"
+                                placeholder="解説（採点後に表示・任意）"
+                                class="flex-1 min-w-[200px] bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-xs text-gray-700 outline-none focus:border-purple-700">
+                            <label class="flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer select-none">
+                                <input type="checkbox" ${q.required ? 'checked' : ''}
+                                    onchange="toggleQuestionRequired(${qIdx}, this.checked)"
+                                    class="w-4 h-4 rounded text-purple-700 focus:ring-purple-600">
+                                <span>必須回答</span>
+                            </label>
+                        </div>
                     </div>
                 `;
-            }).join('');
+            });
+
+            listEl.innerHTML = html;
         }
 
         function addQuestion() {
@@ -867,47 +898,78 @@
             renderQuestionsEditor();
         }
 
-        function duplicateQuestion(qId) {
-            const idx = quizData.questions.findIndex(q => q.id === qId);
-            if (idx < 0) return;
-            const orig = quizData.questions[idx];
+        function deleteQuestion(qIdx) {
+            if (quizData.questions.length <= 1) return;
+            quizData.questions.splice(qIdx, 1);
+            saveDraftToLocal();
+            renderQuestionsEditor();
+        }
+
+        function duplicateQuestion(qIdx) {
+            const orig = quizData.questions[qIdx];
             const copy = JSON.parse(JSON.stringify(orig));
             copy.id = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-            quizData.questions.splice(idx + 1, 0, copy);
+            quizData.questions.splice(qIdx + 1, 0, copy);
             saveDraftToLocal();
             renderQuestionsEditor();
-            showToast('問題を複製しました');
+            showToast('問題を複製しました', 'info');
         }
 
-        function deleteQuestion(qId) {
-            if (quizData.questions.length <= 1) return;
-            quizData.questions = quizData.questions.filter(q => q.id !== qId);
-            saveDraftToLocal();
-            renderQuestionsEditor();
-            showToast('問題を削除しました');
-        }
-
-        function updateQuestionField(qId, field, value) {
-            const q = quizData.questions.find(item => item.id === qId);
-            if (!q) return;
-            q[field] = value;
+        function updateQuestionText(qIdx, val) {
+            quizData.questions[qIdx].text = val;
             saveDraftToLocal();
         }
 
-        function changeQuestionType(qId, newType) {
-            const q = quizData.questions.find(item => item.id === qId);
-            if (!q) return;
-            q.type = newType;
-            if (newType === 'single' && q.correct.length > 1) {
-                q.correct = [q.correct[0]];
+        function changeQuestionType(qIdx, val) {
+            quizData.questions[qIdx].type = val;
+            if (val === 'single' && quizData.questions[qIdx].correct.length > 1) {
+                quizData.questions[qIdx].correct = [quizData.questions[qIdx].correct[0]];
             }
             saveDraftToLocal();
             renderQuestionsEditor();
         }
 
-        function toggleCorrectAnswer(qId, oIdx) {
-            const q = quizData.questions.find(item => item.id === qId);
-            if (!q) return;
+        function updateQuestionPoints(qIdx, val) {
+            quizData.questions[qIdx].points = Math.max(0, parseInt(val, 10) || 0);
+            saveDraftToLocal();
+        }
+
+        function toggleQuestionRequired(qIdx, checked) {
+            quizData.questions[qIdx].required = checked;
+            saveDraftToLocal();
+        }
+
+        function updateQuestionExplanation(qIdx, val) {
+            quizData.questions[qIdx].explanation = val;
+            saveDraftToLocal();
+        }
+
+        function addOption(qIdx) {
+            const q = quizData.questions[qIdx];
+            q.options.push('');
+            saveDraftToLocal();
+            renderQuestionsEditor();
+        }
+
+        function removeOption(qIdx, oIdx) {
+            const q = quizData.questions[qIdx];
+            if (q.options.length <= 2) return;
+            q.options.splice(oIdx, 1);
+            q.correct = (q.correct || [])
+                .filter(idx => idx !== oIdx)
+                .map(idx => (idx > oIdx ? idx - 1 : idx));
+            saveDraftToLocal();
+            renderQuestionsEditor();
+        }
+
+        function updateOptionText(qIdx, oIdx, val) {
+            quizData.questions[qIdx].options[oIdx] = val;
+            saveDraftToLocal();
+        }
+
+        function toggleCorrectOption(qIdx, oIdx) {
+            const q = quizData.questions[qIdx];
+            if (!Array.isArray(q.correct)) q.correct = [];
             if (q.type === 'multiple') {
                 const pos = q.correct.indexOf(oIdx);
                 if (pos >= 0) q.correct.splice(pos, 1);
@@ -919,78 +981,50 @@
             renderQuestionsEditor();
         }
 
-        function updateOptionText(qId, oIdx, value) {
-            const q = quizData.questions.find(item => item.id === qId);
-            if (!q) return;
-            q.options[oIdx] = value;
-            saveDraftToLocal();
-        }
-
-        function addOption(qId) {
-            const q = quizData.questions.find(item => item.id === qId);
-            if (!q) return;
-            q.options.push('');
-            saveDraftToLocal();
-            renderQuestionsEditor();
-        }
-
-        function removeOption(qId, oIdx) {
-            const q = quizData.questions.find(item => item.id === qId);
-            if (!q || q.options.length <= 2) return;
-            q.options.splice(oIdx, 1);
-            q.correct = (q.correct || [])
-                .filter(idx => idx !== oIdx)
-                .map(idx => (idx > oIdx ? idx - 1 : idx));
-            saveDraftToLocal();
-            renderQuestionsEditor();
-        }
-
-        // -------------------- 設定画面操作 --------------------
+        // -------------------- 設定画面ロジック --------------------
         function switchSettingsTab(tabName) {
             currentSettingsTab = tabName;
-            const tabs = ['security', 'schedule', 'ntfy', 'notices', 'peer'];
-            tabs.forEach(t => {
-                const btn = document.getElementById(`stab-${t}`);
-                const panel = document.getElementById(`spanel-${t}`);
+            ['security', 'schedule', 'ntfy', 'notices', 'peer'].forEach(t => {
+                const btn = document.getElementById('stab-' + t);
+                const panel = document.getElementById('spanel-' + t);
                 if (btn) {
-                    btn.className = t === tabName
-                        ? 'w-full text-left px-4 py-3 rounded-xl text-base font-bold bg-purple-100/80 text-purple-800 transition'
-                        : 'w-full text-left px-4 py-3 rounded-xl text-base font-bold text-gray-700 hover:bg-gray-100 transition';
+                    if (t === tabName) {
+                        btn.className = 'w-full text-left px-4 py-3 rounded-xl text-base font-bold bg-purple-100/80 text-purple-800 transition';
+                    } else {
+                        btn.className = 'w-full text-left px-4 py-3 rounded-xl text-base font-bold text-gray-700 hover:bg-gray-100 transition';
+                    }
                 }
                 if (panel) {
-                    if (t === tabName) panel.classList.remove('hidden');
-                    else panel.classList.add('hidden');
+                    panel.classList.toggle('hidden', t !== tabName);
                 }
             });
         }
 
         function syncSettingsInputs() {
             const s = quizData.settings || {};
-            const adminPassEl = document.getElementById('set-admin-pass');
-            const unlockPassEl = document.getElementById('set-unlock-pass');
-            const lockSubmitEl = document.getElementById('set-lock-submit');
-            const minSubmitEl = document.getElementById('set-min-submit');
-            const ntfyTopicEl = document.getElementById('set-ntfy-topic');
-            const noticesEl = document.getElementById('set-notices');
-            const dateEl = document.getElementById('set-start-date');
-            const timeEl = document.getElementById('set-start-time');
+            const elAdmin = document.getElementById('set-admin-pass');
+            const elUnlock = document.getElementById('set-unlock-pass');
+            const elLockSub = document.getElementById('set-lock-submit');
+            const elMinSub = document.getElementById('set-min-submit');
+            const elNtfy = document.getElementById('set-ntfy-topic');
+            const elNotices = document.getElementById('set-notices');
 
-            if (adminPassEl) adminPassEl.value = s.adminPassword || 'admin1234';
-            if (unlockPassEl) unlockPassEl.value = s.unlockPassword || 'unlock1234';
-            if (lockSubmitEl) lockSubmitEl.checked = Boolean(s.lockAfterSubmit);
-            if (minSubmitEl) minSubmitEl.value = String(s.minSubmitMinutes || 0);
-            if (ntfyTopicEl) ntfyTopicEl.value = s.ntfyTopic || '';
-            if (noticesEl) noticesEl.value = s.notices || '';
+            if (elAdmin) elAdmin.value = s.adminPassword || '';
+            if (elUnlock) elUnlock.value = s.unlockPassword || '';
+            if (elLockSub) elLockSub.checked = Boolean(s.lockAfterSubmit);
+            if (elMinSub) elMinSub.value = String(s.minSubmitMinutes || 0);
+            if (elNtfy) elNtfy.value = s.ntfyTopic || '';
+            if (elNotices) elNotices.value = s.notices || '';
 
-            if (dateEl && timeEl) {
-                if (s.startTime && s.startTime.includes('T')) {
-                    const [d, t] = s.startTime.split('T');
-                    dateEl.value = d || '';
-                    timeEl.value = (t || '').slice(0, 5);
-                } else {
-                    dateEl.value = '';
-                    timeEl.value = '';
-                }
+            const elDate = document.getElementById('set-start-date');
+            const elTime = document.getElementById('set-start-time');
+            if (s.startDateTime && s.startDateTime.includes('T')) {
+                const parts = s.startDateTime.split('T');
+                if (elDate) elDate.value = parts[0] || '';
+                if (elTime) elTime.value = (parts[1] || '').slice(0, 5);
+            } else {
+                if (elDate) elDate.value = '';
+                if (elTime) elTime.value = '';
             }
         }
 
@@ -1002,38 +1036,33 @@
         }
 
         function updateStartTimeFromInputs() {
-            const d = document.getElementById('set-start-date')?.value || '';
-            const t = document.getElementById('set-start-time')?.value || '';
+            const d = document.getElementById('set-start-date').value;
+            const t = document.getElementById('set-start-time').value;
             if (d && t) {
-                updateSetting('startTime', `${d}T${t}`);
-            } else if (!d && !t) {
-                updateSetting('startTime', '');
+                updateSetting('startDateTime', `${d}T${t}`);
+            } else if (d && !t) {
+                updateSetting('startDateTime', `${d}T00:00`);
+            } else {
+                updateSetting('startDateTime', '');
             }
         }
 
         function clearStartTimeSetting() {
-            const d = document.getElementById('set-start-date');
-            const t = document.getElementById('set-start-time');
-            if (d) d.value = '';
-            if (t) t.value = '';
-            updateSetting('startTime', '');
-            showToast('開始時刻の指定をクリアしました');
+            document.getElementById('set-start-date').value = '';
+            document.getElementById('set-start-time').value = '';
+            updateSetting('startDateTime', '');
+            showToast('開始時刻の指定をクリアしました', 'info');
         }
 
-        function saveSettingsWithFeedback(onCompleteCallback) {
+        function saveSettingsWithFeedback(callback) {
             saveDraftToLocal();
             hasUnsavedSettingsChanges = false;
-            if (teacherRoomCode) {
-                publishRoomToLocalStorage();
-                publishQuizViaMqtt(`${MQTT_TOPIC_PREFIX}${teacherRoomCode}/quiz`);
-            }
-
             const modal = document.getElementById('modal-settings-saving');
             const savingStep = document.getElementById('settings-saving-step');
             const savedStep = document.getElementById('settings-saved-step');
 
             if (!modal || !savingStep || !savedStep) {
-                if (typeof onCompleteCallback === 'function') onCompleteCallback();
+                if (typeof callback === 'function') callback();
                 return;
             }
 
@@ -1044,54 +1073,84 @@
             setTimeout(() => {
                 savingStep.classList.add('hidden');
                 savedStep.classList.remove('hidden');
-
                 setTimeout(() => {
                     modal.classList.add('hidden');
-                    if (typeof onCompleteCallback === 'function') onCompleteCallback();
-                }, 700);
-            }, 650);
+                    if (typeof callback === 'function') callback();
+                }, 650);
+            }, 550);
         }
 
         function resetAllData() {
-            localStorage.removeItem(LOCAL_QUIZ_STORAGE_KEY);
-            quizData = createEmptyQuizData();
-            hasUnsavedSettingsChanges = false;
-            syncSettingsInputs();
-            renderQuestionsEditor();
-            showToast('データを初期化しました', 'success');
+            saveSettingsWithFeedback(() => {
+                quizData = createEmptyQuizData();
+                saveDraftToLocal();
+                syncSettingsInputs();
+                renderQuestionsEditor();
+                showToast('すべてのデータを初期化しました', 'info');
+            });
         }
 
-        // -------------------- JSON入出力・新規・サンプル・共有URL・ntfy --------------------
+        // -------------------- JSON入出力・サンプル・共有URL --------------------
         function exportJSON() {
-            const jsonStr = JSON.stringify(quizData, null, 2);
-            const blob = new Blob([jsonStr], { type: 'application/json' });
+            saveDraftToLocal();
+            const blob = new Blob([JSON.stringify(quizData, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'test.json';
+            const safeTitle = (quizData.title || 'test').replace(/[\\/:*?"<>|]/g, '_');
+            a.download = `${safeTitle}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('test.json をダウンロードしました', 'success');
+            showToast('JSONファイルをダウンロードしました', 'success');
         }
 
         function importJSON(event) {
-            const file = event.target.files[0];
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function (e) {
+            reader.onload = e => {
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (!parsed || !Array.isArray(parsed.questions)) {
-                        throw new Error('Invalid JSON');
+                        showToast('有効なテストJSONファイルではありません', 'error');
+                        return;
                     }
                     quizData = Object.assign(createEmptyQuizData(), parsed);
                     quizData.settings = Object.assign(createEmptyQuizData().settings, parsed.settings || {});
                     saveDraftToLocal();
                     syncSettingsInputs();
-                    applyModeView(currentMode);
-                    showToast('test.json を読み込みました', 'success');
+                    renderQuestionsEditor();
+                    showToast('テストJSONを読み込みました', 'success');
                 } catch (err) {
-                    showToast('JSONファイルの形式が正しくありません', 'error');
+                    showToast('JSONファイルの読み込みに失敗しました', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function importStudentJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.questions)) {
+                        showToast('有効なテストJSONファイルではありません', 'error');
+                        return;
+                    }
+                    quizData = Object.assign(createEmptyQuizData(), parsed);
+                    quizData.settings = Object.assign(createEmptyQuizData().settings, parsed.settings || {});
+                    isStudentSetupDone = true;
+                    isTestStarted = false;
+                    isTestSubmitted = false;
+                    isReviewMode = false;
+                    studentAnswers = {};
+                    renderAnswerView();
+                    showToast('テストファイルを読み込みました', 'success');
+                } catch (err) {
+                    showToast('JSONファイルの読み込みに失敗しました', 'error');
                 }
                 event.target.value = '';
             };
@@ -1099,316 +1158,324 @@
         }
 
         function loadSampleQuiz() {
-            quizData = createSampleQuizData();
+            quizData.title = '情報基礎 確認小テスト';
+            quizData.description = '全3問・選択式の確認テストです。落ち着いて回答してください。';
+            quizData.questions = [
+                {
+                    id: 'q_sample_1',
+                    type: 'single',
+                    text: 'Webページの構造を記述するためのマークアップ言語はどれですか？',
+                    options: ['HTML', 'Python', 'SQL', 'Swift'],
+                    correct: [0],
+                    points: 30,
+                    required: true,
+                    explanation: 'HTML（HyperText Markup Language）はWebページの構造を定義します。'
+                },
+                {
+                    id: 'q_sample_2',
+                    type: 'single',
+                    text: '1バイト（Byte）は何ビット（bit）ですか？',
+                    options: ['4ビット', '8ビット', '16ビット', '64ビット'],
+                    correct: [1],
+                    points: 30,
+                    required: true,
+                    explanation: '1バイト＝8ビット（256通りの表現）です。'
+                },
+                {
+                    id: 'q_sample_3',
+                    type: 'multiple',
+                    text: '画像ファイルの拡張子として正しいものをすべて選んでください。',
+                    options: ['.png', '.jpg', '.mp3', '.svg'],
+                    correct: [0, 1, 3],
+                    points: 40,
+                    required: true,
+                    explanation: '.png / .jpg / .svg は画像形式、.mp3 は音声形式です。'
+                }
+            ];
             saveDraftToLocal();
-            syncSettingsInputs();
-            applyModeView(currentMode);
-            showToast('サンプル問題を読み込みました', 'success');
+            renderQuestionsEditor();
+            showToast('サンプル問題（3問）を読み込みました', 'success');
         }
 
         function createNewQuiz() {
+            const currentSettings = JSON.parse(JSON.stringify(quizData.settings || createEmptyQuizData().settings));
             quizData = createEmptyQuizData();
+            quizData.settings = currentSettings;
             saveDraftToLocal();
-            syncSettingsInputs();
-            applyModeView('edit');
-            showToast('新規テストを作成しました');
+            renderQuestionsEditor();
+            showToast('新しいテストを作成しました', 'info');
         }
 
         function encodeSharePayload(obj) {
-            const json = JSON.stringify(obj);
-            if (typeof LZString !== 'undefined') {
-                return LZString.compressToEncodedURIComponent(json);
+            const jsonStr = JSON.stringify(obj);
+            if (window.LZString && typeof LZString.compressToEncodedURIComponent === 'function') {
+                return LZString.compressToEncodedURIComponent(jsonStr);
             }
-            return encodeURIComponent(json);
+            return btoa(encodeURIComponent(jsonStr));
         }
 
         function decodeSharePayload(str) {
-            if (typeof LZString !== 'undefined') {
+            if (!str) return null;
+            if (window.LZString && typeof LZString.decompressFromEncodedURIComponent === 'function') {
                 const decompressed = LZString.decompressFromEncodedURIComponent(str);
                 if (decompressed) return JSON.parse(decompressed);
             }
-            return JSON.parse(decodeURIComponent(str));
+            return JSON.parse(decodeURIComponent(atob(str)));
         }
 
         function openShareUrlModal() {
+            saveDraftToLocal();
             const encoded = encodeSharePayload(quizData);
             const baseUrl = window.location.href.split('#')[0];
-            const fullUrl = `${baseUrl}#q=${encoded}`;
-            const out = document.getElementById('share-url-output');
-            if (out) out.value = fullUrl;
+            const shareUrl = `${baseUrl}#q=${encoded}`;
+            const output = document.getElementById('share-url-output');
+            if (output) output.value = shareUrl;
             const modal = document.getElementById('modal-share-url');
             if (modal) modal.classList.remove('hidden');
         }
 
         function copyShareUrl() {
-            const out = document.getElementById('share-url-output');
-            if (!out) return;
-            out.select();
-            out.setSelectionRange(0, 99999);
+            const output = document.getElementById('share-url-output');
+            if (!output) return;
+            output.select();
             try {
                 document.execCommand('copy');
                 showToast('共有URLをクリップボードにコピーしました', 'success');
             } catch (e) {
-                showToast('コピーに失敗しました。手動でコピーしてください', 'error');
+                showToast('URLのコピーに失敗しました', 'error');
             }
         }
 
-        function sendNtfyNotification(title, message, priority = 'default') {
-            const topic = (studentNtfyTopicInput || (quizData.settings && quizData.settings.ntfyTopic) || '').trim();
-            if (!topic) return;
-            fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-                method: 'POST',
-                headers: {
-                    'Title': encodeURIComponent(title),
-                    'Priority': priority
-                },
-                body: message
-            }).catch(() => {});
+        // -------------------- ntfy プッシュ通知 --------------------
+        function getActiveNtfyTopic() {
+            const studentVal = (studentNtfyTopicInput || '').trim();
+            const settingVal = (quizData?.settings?.ntfyTopic || '').trim();
+            return studentVal || settingVal;
         }
 
-        function sendTestNtfyNotification() {
-            const topic = (quizData.settings && quizData.settings.ntfyTopic || '').trim();
+        async function sendNtfyNotification(title, message, priority = 'default') {
+            const topic = getActiveNtfyTopic();
+            if (!topic) return false;
+            try {
+                await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Title': encodeURIComponent(title),
+                        'Priority': priority
+                    },
+                    body: message
+                });
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function sendTestNtfyNotification() {
+            const topic = (document.getElementById('set-ntfy-topic')?.value || '').trim();
             if (!topic) {
                 showToast('先にトピック名（合言葉）を入力してください', 'error');
                 return;
             }
-            fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-                method: 'POST',
-                headers: { 'Title': 'Forms Quiz Test' },
-                body: 'Forms Quiz からのテスト通知です。正常に連携されています。'
-            })
-                .then(() => showToast(`トピック「${topic}」にテスト通知を送信しました`, 'success'))
-                .catch(() => showToast('通知の送信に失敗しました', 'error'));
+            updateSetting('ntfyTopic', topic);
+            const ok = await sendNtfyNotification('Forms Quiz テスト通知', 'ntfy プッシュ通知の連携テストに成功しました。', 'default');
+            if (ok) showToast(`トピック「${topic}」へテスト通知を送信しました`, 'success');
+            else showToast('通知の送信に失敗しました（ネットワークを確認してください）', 'error');
         }
 
-        // -------------------- 管理者側：配信部屋（MQTT over WebSocket） --------------------
-        function setTeacherPeerError(msg) {
-            const el = document.getElementById('teacher-peer-error');
-            if (!el) return;
-            if (msg) {
-                el.textContent = msg;
-                el.classList.remove('hidden');
-            } else {
-                el.textContent = '';
-                el.classList.add('hidden');
-            }
-        }
-
-        function sanitizeRoomCode(raw) {
-            return String(raw || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
-        }
-
+        // -------------------- MQTT over WebSocket リアルタイム通信 --------------------
         function getMqttConnectFn() {
-            if (typeof mqtt !== 'undefined') {
-                if (typeof mqtt.connect === 'function') return mqtt.connect.bind(mqtt);
-                if (mqtt.default && typeof mqtt.default.connect === 'function') return mqtt.default.connect.bind(mqtt.default);
-            }
-            if (typeof window !== 'undefined' && window.mqtt) {
-                if (typeof window.mqtt.connect === 'function') return window.mqtt.connect.bind(window.mqtt);
-                if (window.mqtt.default && typeof window.mqtt.default.connect === 'function') return window.mqtt.default.connect.bind(window.mqtt.default);
-            }
+            if (window.mqtt && typeof window.mqtt.connect === 'function') return window.mqtt.connect.bind(window.mqtt);
+            if (window.mqtt && window.mqtt.default && typeof window.mqtt.default.connect === 'function') return window.mqtt.default.connect.bind(window.mqtt.default);
             return null;
         }
 
-        function createTeacherMqttRoom(brokerIndex = 0) {
-            setTeacherPeerError('');
+        function showTeacherMqttError(msg) {
+            const el = document.getElementById('teacher-peer-error');
+            if (!el) return;
+            if (!msg) {
+                el.classList.add('hidden');
+                el.textContent = '';
+            } else {
+                el.textContent = msg;
+                el.classList.remove('hidden');
+            }
+        }
+
+        function createTeacherMqttRoom(brokerIdx = 0) {
+            showTeacherMqttError('');
+            const connectFn = getMqttConnectFn();
+            if (!connectFn) {
+                const errMsg = 'MQTTクライアントライブラリの読み込みに失敗しました。ページを再読み込みしてください。';
+                showTeacherMqttError(errMsg);
+                showToast(errMsg, 'error');
+                return;
+            }
+
+            const rawInput = (document.getElementById('input-teacher-room-code')?.value || '').trim();
+            const roomCode = rawInput || String(Math.floor(1000 + Math.random() * 9000));
+            const inputEl = document.getElementById('input-teacher-room-code');
+            if (inputEl) inputEl.value = roomCode;
+
+            teacherRoomCode = roomCode;
+            teacherBrokerIndex = brokerIdx;
+            saveDraftToLocal();
+
+            // 同一ブラウザ内即時同期ストレージにも保存
+            try {
+                localStorage.setItem(LOCAL_ROOM_STORAGE_PREFIX + roomCode, JSON.stringify({
+                    updatedAt: Date.now(),
+                    quizData: quizData
+                }));
+            } catch (e) {}
+
             if (teacherMqttClient) {
                 try { teacherMqttClient.end(true); } catch (e) {}
                 teacherMqttClient = null;
             }
 
-            const inputEl = document.getElementById('input-teacher-room-code');
-            let code = sanitizeRoomCode(inputEl ? inputEl.value : '');
-            if (!code) {
-                code = String(Math.floor(1000 + Math.random() * 9000));
-                if (inputEl) inputEl.value = code;
+            const badge = document.getElementById('teacher-room-status-badge');
+            const display = document.getElementById('teacher-room-code-display');
+            if (badge) {
+                badge.textContent = '接続中...';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+            }
+            if (display) {
+                display.textContent = `現在の配信部屋: ${roomCode}`;
             }
 
-            teacherRoomCode = code;
-            connectedStudents = {};
-            scheduleRenderConnectedStudentsList();
+            const brokerUrl = MQTT_BROKER_URLS[brokerIdx % MQTT_BROKER_URLS.length];
+            const clientId = 'formsquiz_teacher_' + Math.random().toString(36).slice(2, 10);
 
-            const dispEl = document.getElementById('teacher-room-code-display');
-            const badgeEl = document.getElementById('teacher-room-status-badge');
-            if (dispEl) dispEl.textContent = `現在の配信部屋: ${code}（接続中...）`;
-            if (badgeEl) {
-                badgeEl.textContent = '接続中...';
-                badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
-            }
-
-            publishRoomToLocalStorage();
-
-            const connectFn = getMqttConnectFn();
-            if (!connectFn) {
-                const errMsg = 'エラーが発生しました：MQTTクライアントの初期化に失敗しました（ライブラリ未読込）。';
-                setTeacherPeerError(errMsg);
-                if (badgeEl) {
-                    badgeEl.textContent = '初期化エラー';
-                    badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700';
-                }
-                showToast(errMsg, 'error');
+            try {
+                teacherMqttClient = connectFn(brokerUrl, {
+                    clientId: clientId,
+                    clean: true,
+                    connectTimeout: 8000,
+                    reconnectPeriod: 3000
+                });
+            } catch (err) {
+                const errText = `MQTTクライアントの初期化中にエラーが発生しました: ${err.message || err}`;
+                showTeacherMqttError(errText);
+                showToast('MQTTクライアントの初期化中にエラーが発生しました', 'error');
                 return;
             }
 
-            const brokerUrl = MQTT_BROKER_URLS[brokerIndex] || MQTT_BROKER_URLS[0];
+            const quizTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/quiz`;
+            const statusWildcardTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/status/+`;
 
-            try {
-                const clientId = 'fq_teacher_' + code + '_' + Math.random().toString(36).slice(2, 8);
-                teacherMqttClient = connectFn(brokerUrl, {
-                    clientId,
-                    clean: true,
-                    reconnectPeriod: 4000,
-                    connectTimeout: 7000
-                });
-
-                const quizTopic = `${MQTT_TOPIC_PREFIX}${code}/quiz`;
-                const statusTopic = `${MQTT_TOPIC_PREFIX}${code}/students/#`;
-                let connectedOnce = false;
-
-                teacherMqttClient.on('connect', () => {
-                    connectedOnce = true;
-                    setTeacherPeerError('');
-                    if (dispEl) dispEl.textContent = `現在の配信部屋: ${code}（配信中）`;
-                    if (badgeEl) {
-                        badgeEl.textContent = '配信中（MQTT接続済）';
-                        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
-                    }
-                    teacherMqttClient.subscribe(statusTopic, { qos: 0 });
-                    publishQuizViaMqtt(quizTopic);
-                    showToast(`配信部屋（${code}）を作成しました`, 'success');
-                });
-
-                teacherMqttClient.on('message', (topic, messageBuffer) => {
-                    try {
-                        const data = JSON.parse(messageBuffer.toString());
-                        handleStudentSignalFromMqtt(data);
-                    } catch (e) {}
-                });
-
-                teacherMqttClient.on('error', err => {
-                    if (!connectedOnce && brokerIndex + 1 < MQTT_BROKER_URLS.length) {
-                        try { teacherMqttClient.end(true); } catch (e) {}
-                        createTeacherMqttRoom(brokerIndex + 1);
-                        return;
-                    }
-                    const detail = err && err.message ? err.message : 'ブローカー接続失敗';
-                    const errMsg = `エラーが発生しました：MQTT接続エラー（${detail}）`;
-                    setTeacherPeerError(errMsg);
-                    if (dispEl) dispEl.textContent = `現在の配信部屋: ${code}（接続エラー）`;
-                    if (badgeEl) {
-                        badgeEl.textContent = '接続エラー';
-                        badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700';
-                    }
-                    showToast(errMsg, 'error');
-                });
-            } catch (e) {
-                if (brokerIndex + 1 < MQTT_BROKER_URLS.length) {
-                    createTeacherMqttRoom(brokerIndex + 1);
-                    return;
+            teacherMqttClient.on('connect', () => {
+                showTeacherMqttError('');
+                if (badge) {
+                    badge.textContent = `配信中（部屋: ${roomCode}）`;
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
                 }
-                const detail = e && e.message ? e.message : '不明な例外';
-                const errMsg = `エラーが発生しました：MQTTクライアントの初期化中にエラーが発生しました（${detail}）。`;
-                setTeacherPeerError(errMsg);
-                if (dispEl) dispEl.textContent = `現在の配信部屋: ${code}（初期化エラー）`;
-                if (badgeEl) {
-                    badgeEl.textContent = '初期化エラー';
-                    badgeEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700';
-                }
-                showToast(errMsg, 'error');
-            }
-        }
-
-        function publishQuizViaMqtt(topic) {
-            if (!teacherMqttClient || !teacherMqttClient.connected) return;
-            const payload = JSON.stringify({
-                type: 'quiz_sync',
-                ts: Date.now(),
-                quizData
+                teacherMqttClient.subscribe(statusWildcardTopic);
+                publishQuizToMqttRoom(true);
+                showToast(`配信部屋「${roomCode}」を開始しました`, 'success');
             });
-            teacherMqttClient.publish(topic, payload, { qos: 1, retain: true });
+
+            teacherMqttClient.on('message', (topic, message) => {
+                try {
+                    const data = JSON.parse(message.toString());
+                    if (topic.includes('/status/') && data && data.clientId) {
+                        const prev = connectedStudents[data.clientId];
+                        connectedStudents[data.clientId] = Object.assign({}, prev || {}, data, {
+                            updatedAt: Date.now()
+                        });
+                        if (data.isAlert && (!prev || !prev.isAlert)) {
+                            showToast(`【警告】${data.name || '生徒'} が画面離脱しました`, 'error');
+                        }
+                        scheduleRenderTeacherStudentList();
+                    }
+                } catch (e) {}
+            });
+
+            teacherMqttClient.on('error', err => {
+                if (brokerIdx + 1 < MQTT_BROKER_URLS.length) {
+                    try { teacherMqttClient.end(true); } catch (e) {}
+                    createTeacherMqttRoom(brokerIdx + 1);
+                } else {
+                    const errText = `MQTTブローカー接続エラー: ${err?.message || '接続できませんでした'}`;
+                    showTeacherMqttError(errText);
+                    if (badge) {
+                        badge.textContent = '接続エラー';
+                        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700';
+                    }
+                }
+            });
         }
 
-        function publishRoomToLocalStorage() {
+        function publishQuizToMqttRoom(silent = false) {
             if (!teacherRoomCode) return;
+            saveDraftToLocal();
+
+            // 同一ブラウザ別タブ用即時同期
             try {
                 localStorage.setItem(LOCAL_ROOM_STORAGE_PREFIX + teacherRoomCode, JSON.stringify({
                     updatedAt: Date.now(),
-                    quizData
+                    quizData: quizData
                 }));
             } catch (e) {}
+
+            if (teacherMqttClient && teacherMqttClient.connected) {
+                const quizTopic = `${MQTT_TOPIC_PREFIX}${teacherRoomCode}/quiz`;
+                const payload = JSON.stringify({
+                    updatedAt: Date.now(),
+                    quizData: quizData
+                });
+                teacherMqttClient.publish(quizTopic, payload, { qos: 1, retain: true });
+                if (!silent) {
+                    showToast(`部屋「${teacherRoomCode}」の全生徒へ問題・設定を一斉配信しました`, 'success');
+                }
+            } else if (!silent) {
+                showToast('先に「配信部屋を作成・開始」を押してください', 'error');
+            }
         }
 
         function broadcastSettingsToStudents() {
-            saveDraftToLocal();
-            hasUnsavedSettingsChanges = false;
-            if (!teacherRoomCode) {
-                showToast('先に「配信部屋を作成・開始」を押してください', 'error');
-                return;
-            }
-            publishRoomToLocalStorage();
-            publishQuizViaMqtt(`${MQTT_TOPIC_PREFIX}${teacherRoomCode}/quiz`);
-
             saveSettingsWithFeedback(() => {
-                showToast('最新の問題・設定を全員に一斉配信しました', 'success');
+                if (!teacherRoomCode) {
+                    createTeacherMqttRoom(0);
+                } else {
+                    publishQuizToMqttRoom(false);
+                }
             });
         }
 
-        function remoteUnlockStudent(studentId) {
-            if (!teacherRoomCode || !studentId) return;
-            const st = connectedStudents[studentId];
-            if (teacherMqttClient && teacherMqttClient.connected) {
-                const unlockTopic = `${MQTT_TOPIC_PREFIX}${teacherRoomCode}/unlock/${studentId}`;
-                teacherMqttClient.publish(unlockTopic, JSON.stringify({
-                    type: 'remote_unlock',
-                    ts: Date.now()
-                }), { qos: 1 });
+        function remoteUnlockStudent(targetClientId) {
+            if (!teacherRoomCode || !teacherMqttClient || !teacherMqttClient.connected) {
+                showToast('配信部屋が接続されていません', 'error');
+                return;
             }
-            if (st) {
-                st.status = '受験中（管理者遠隔解除）';
-                st.isLocked = false;
-                scheduleRenderConnectedStudentsList();
+            const cmdTopic = `${MQTT_TOPIC_PREFIX}${teacherRoomCode}/cmd/${targetClientId}`;
+            teacherMqttClient.publish(cmdTopic, JSON.stringify({
+                action: 'unlock',
+                ts: Date.now()
+            }), { qos: 1 });
+
+            if (connectedStudents[targetClientId]) {
+                connectedStudents[targetClientId].isAlert = false;
+                connectedStudents[targetClientId].status = '受験中（管理者遠隔解除）';
+                scheduleRenderTeacherStudentList();
             }
-            showToast(`${st ? st.name : '生徒'} のロックを遠隔解除しました`, 'success');
+            showToast('生徒のロック画面を遠隔解除しました', 'success');
         }
 
-        function handleStudentSignalFromMqtt(data) {
-            if (!data || !data.studentId) return;
-            const prev = connectedStudents[data.studentId];
-            const isNowLocked = Boolean(data.isLocked || (data.status && (data.status.includes('離脱') || data.status.includes('ロック'))));
-
-            if (isNowLocked && (!prev || !prev.isLocked)) {
-                showToast(`【画面離脱通知】${data.studentName || '生徒'}: ${data.status}`, 'error');
-            }
-
-            connectedStudents[data.studentId] = {
-                studentId: data.studentId,
-                name: data.studentName || '名前未入力',
-                status: data.status || '入室済み',
-                isLocked: isNowLocked,
-                score: data.score ?? null,
-                totalPoints: data.totalPoints ?? null,
-                scoreText: data.scoreText || '',
-                submittedAt: data.submittedAt || (prev ? prev.submittedAt : ''),
-                updatedAt: Date.now()
-            };
-            scheduleRenderConnectedStudentsList();
-        }
-
-        function scheduleRenderConnectedStudentsList() {
-            if (renderStudentsThrottleTimer) return;
-            renderStudentsThrottleTimer = setTimeout(() => {
-                renderStudentsThrottleTimer = null;
-                renderConnectedStudentsList();
+        function scheduleRenderTeacherStudentList() {
+            if (studentRenderThrottleTimer) return;
+            studentRenderThrottleTimer = setTimeout(() => {
+                studentRenderThrottleTimer = null;
+                renderTeacherStudentList();
             }, 350);
         }
 
-        function renderConnectedStudentsList() {
-            const countEl = document.getElementById('teacher-student-count');
+        function renderTeacherStudentList() {
             const listEl = document.getElementById('teacher-student-list');
-            if (!countEl || !listEl) return;
-
+            const countEl = document.getElementById('teacher-student-count');
             const entries = Object.values(connectedStudents);
-            countEl.textContent = `${entries.length} 名`;
+            if (countEl) countEl.textContent = `${entries.length} 名`;
+            if (!listEl) return;
 
             if (entries.length === 0) {
                 listEl.innerHTML = '配信部屋を作成すると、入室した生徒の状況・画面離脱通知・自動回収された点数がここに表示されます。';
@@ -1416,25 +1483,28 @@
                 return;
             }
 
-            listEl.className = 'border border-gray-200 rounded-xl divide-y divide-gray-100 text-left max-h-96 overflow-y-auto';
+            listEl.className = 'border border-gray-200 rounded-xl divide-y divide-gray-100 text-left overflow-hidden';
             listEl.innerHTML = entries.map(st => {
-                let badgeClass = 'bg-blue-100 text-blue-700';
-                if (st.isLocked) badgeClass = 'bg-red-100 text-red-700';
-                else if (st.status.includes('提出')) badgeClass = 'bg-emerald-100 text-emerald-700';
-                else if (st.status.includes('受験中')) badgeClass = 'bg-purple-100 text-purple-700';
+                const isAlert = Boolean(st.isAlert);
+                const isDone = st.status && st.status.includes('提出完了');
+                let badgeCls = 'bg-blue-50 text-blue-700 border-blue-200';
+                if (isAlert) badgeCls = 'bg-red-100 text-red-700 border-red-200';
+                else if (isDone) badgeCls = 'bg-emerald-100 text-emerald-700 border-emerald-200';
 
                 return `
-                    <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div class="flex items-center gap-2.5">
-                            <span class="font-extrabold text-gray-900 text-sm">${escapeHtml(st.name)}</span>
-                            ${st.submittedAt ? `<span class="text-gray-400">提出: ${escapeHtml(st.submittedAt)}</span>` : ''}
+                    <div class="p-4 flex flex-wrap items-center justify-between gap-3 ${isAlert ? 'bg-red-50/50' : 'bg-white'}">
+                        <div class="space-y-0.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-extrabold text-gray-900">${escapeHtml(st.name || '名前未入力')}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeCls}">${escapeHtml(st.status || '入室済')}</span>
+                            </div>
+                            ${st.submittedTime ? `<p class="text-xs text-gray-500">提出時刻: ${escapeHtml(st.submittedTime)}</p>` : ''}
                         </div>
-                        <div class="flex items-center gap-2.5">
-                            ${st.scoreText ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-extrabold">${escapeHtml(st.scoreText)}</span>` : ''}
-                            <span class="px-2.5 py-1 rounded-full font-bold ${badgeClass}">${escapeHtml(st.status)}</span>
-                            ${st.isLocked ? `
-                                <button type="button" onclick="remoteUnlockStudent('${escapeHtml(st.studentId)}')"
-                                    class="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold shadow-xs transition">
+                        <div class="flex items-center gap-3">
+                            ${st.score ? `<span class="text-base font-extrabold text-purple-700">${escapeHtml(st.score)}</span>` : ''}
+                            ${isAlert ? `
+                                <button type="button" onclick="remoteUnlockStudent('${escapeHtml(st.clientId)}')"
+                                    class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-xs transition">
                                     遠隔ロック解除
                                 </button>
                             ` : ''}
@@ -1450,269 +1520,212 @@
                 showToast('出力する生徒データがありません', 'error');
                 return;
             }
-            const header = ['氏名・出席番号', 'ステータス', '得点', '満点', '提出時刻'];
+            const header = ['受験者名', 'ステータス', '得点', '正答点数', '満点', '提出時刻'];
             const rows = entries.map(st => [
                 `"${(st.name || '').replace(/"/g, '""')}"`,
                 `"${(st.status || '').replace(/"/g, '""')}"`,
-                st.score !== null ? st.score : '',
-                st.totalPoints !== null ? st.totalPoints : '',
-                `"${(st.submittedAt || '').replace(/"/g, '""')}"`
+                `"${(st.score || '').replace(/"/g, '""')}"`,
+                st.earned ?? '',
+                st.total ?? '',
+                `"${(st.submittedTime || '').replace(/"/g, '""')}"`
             ].join(','));
+
             const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${quizData.title || 'test'}_results.csv`;
+            a.download = `quiz_results_${teacherRoomCode || 'room'}.csv`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('回収結果をCSV出力しました', 'success');
+            showToast('回収結果をCSVでダウンロードしました', 'success');
         }
 
-        // -------------------- 生徒側：部屋番号接続（MQTT over WebSocket + 同一ブラウザ） --------------------
-        function setStudentPeerError(msg) {
-            const el = document.getElementById('student-peer-error');
-            if (!el) return;
-            if (msg) {
-                el.textContent = msg;
-                el.classList.remove('hidden');
-            } else {
-                el.textContent = '';
-                el.classList.add('hidden');
-            }
-        }
+        function connectStudentToMqttRoom(roomCode, brokerIdx = 0) {
+            if (!roomCode) return;
+            studentRoomCode = roomCode;
+            studentBrokerIndex = brokerIdx;
 
-        function getStudentSessionId() {
-            let sid = sessionStorage.getItem('forms_quiz_sid');
-            if (!sid) {
-                sid = 'st_' + Math.random().toString(36).slice(2, 10);
-                sessionStorage.setItem('forms_quiz_sid', sid);
-            }
-            return sid;
-        }
-
-        function joinStudentMqttRoom(onConnectedCallback, brokerIndex = 0) {
-            const input = document.getElementById('input-student-room-code');
-            const code = sanitizeRoomCode(input ? input.value : studentRoomCode);
-            setStudentPeerError('');
-
-            if (!code) {
-                setStudentPeerError('エラーが発生しました：4桁の数字または部屋番号（英数字）を入力してください。');
-                return;
-            }
-
-            studentRoomCode = code;
-            const statusEl = document.getElementById('student-peer-status');
-            if (statusEl) statusEl.textContent = `部屋番号「${code}」に接続中...`;
-
-            let hasProceeded = false;
-            const proceedOnce = () => {
-                if (!hasProceeded && typeof onConnectedCallback === 'function') {
-                    hasProceeded = true;
-                    onConnectedCallback();
-                }
-            };
-
+            // 同一ブラウザ内に配信部屋データがあれば即座に反映
             try {
-                const localRaw = localStorage.getItem(LOCAL_ROOM_STORAGE_PREFIX + code);
+                const localRaw = localStorage.getItem(LOCAL_ROOM_STORAGE_PREFIX + roomCode);
                 if (localRaw) {
                     const parsed = JSON.parse(localRaw);
                     if (parsed && parsed.quizData) {
-                        applyReceivedQuizData(parsed.quizData, code, 'ローカル同期');
-                        proceedOnce();
+                        applyReceivedQuizData(parsed.quizData, roomCode, 'ローカル同期');
                     }
                 }
             } catch (e) {}
 
             const connectFn = getMqttConnectFn();
-            if (!connectFn) {
-                const errMsg = 'エラーが発生しました：MQTTクライアントの初期化に失敗しました（ライブラリ未読込）。';
-                setStudentPeerError(errMsg);
-                if (statusEl) statusEl.textContent = '';
-                showToast(errMsg, 'error');
+            if (!connectFn) return;
+
+            if (studentMqttClient) {
+                try { studentMqttClient.end(true); } catch (e) {}
+                studentMqttClient = null;
+            }
+
+            const brokerUrl = MQTT_BROKER_URLS[brokerIdx % MQTT_BROKER_URLS.length];
+            try {
+                studentMqttClient = connectFn(brokerUrl, {
+                    clientId: 'formsquiz_stu_' + studentClientId,
+                    clean: true,
+                    connectTimeout: 8000,
+                    reconnectPeriod: 3000
+                });
+            } catch (e) {
                 return;
             }
 
-            const brokerUrl = MQTT_BROKER_URLS[brokerIndex] || MQTT_BROKER_URLS[0];
+            const quizTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/quiz`;
+            const cmdTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/cmd/${studentClientId}`;
 
-            try {
-                if (studentMqttClient) {
-                    try { studentMqttClient.end(true); } catch (e) {}
-                }
-                const sid = getStudentSessionId();
-                const clientId = 'fq_student_' + code + '_' + sid;
-                studentMqttClient = connectFn(brokerUrl, {
-                    clientId,
-                    clean: true,
-                    reconnectPeriod: 4000,
-                    connectTimeout: 7000
-                });
+            studentMqttClient.on('connect', () => {
+                studentMqttClient.subscribe([quizTopic, cmdTopic]);
+                sendStudentStatusToTeacher(isTestStarted ? '受験中' : '入室済', '', isCheatingLocked);
+            });
 
-                const quizTopic = `${MQTT_TOPIC_PREFIX}${code}/quiz`;
-                const unlockTopic = `${MQTT_TOPIC_PREFIX}${code}/unlock/${sid}`;
-                let connectedOnce = false;
-
-                const waitTimer = setTimeout(() => {
-                    if (!hasProceeded) {
-                        setStudentPeerError(`エラーが発生しました：部屋番号「${code}」の問題データがまだ配信されていないか、番号が一致しません。先生側の配信開始を確認してください。`);
-                        if (statusEl) statusEl.textContent = '';
-                    }
-                }, 8000);
-
-                studentMqttClient.on('connect', () => {
-                    connectedOnce = true;
-                    setStudentPeerError('');
-                    if (statusEl) statusEl.textContent = `部屋番号「${code}」に接続しました（問題待機中...）`;
-                    studentMqttClient.subscribe([quizTopic, unlockTopic], { qos: 1 });
-                    sendStudentStatusToTeacher('入室済み');
-                });
-
-                studentMqttClient.on('message', (topic, messageBuffer) => {
-                    try {
-                        const data = JSON.parse(messageBuffer.toString());
-                        if (topic === quizTopic && data && data.type === 'quiz_sync' && data.quizData) {
-                            clearTimeout(waitTimer);
-                            applyReceivedQuizData(data.quizData, code, 'MQTTリアルタイム配信');
-                            proceedOnce();
-                        } else if (topic === unlockTopic && data && data.type === 'remote_unlock') {
-                            applyRemoteUnlockFromTeacher();
+            studentMqttClient.on('message', (topic, message) => {
+                try {
+                    const data = JSON.parse(message.toString());
+                    if (topic === quizTopic && data && data.quizData) {
+                        applyReceivedQuizData(data.quizData, roomCode, 'リアルタイム受信');
+                    } else if (topic === cmdTopic && data && data.action === 'unlock') {
+                        if (isCheatingLocked) {
+                            isCheatingLocked = false;
+                            const modal = document.getElementById('modal-cheating-lock');
+                            if (modal) modal.classList.add('hidden');
+                            sendStudentStatusToTeacher('受験中（管理者遠隔解除）', '', false);
+                            showToast('管理者によってロックが遠隔解除されました', 'success');
                         }
-                    } catch (e) {}
-                });
-
-                studentMqttClient.on('error', err => {
-                    clearTimeout(waitTimer);
-                    if (!connectedOnce && brokerIndex + 1 < MQTT_BROKER_URLS.length) {
-                        try { studentMqttClient.end(true); } catch (e) {}
-                        joinStudentMqttRoom(onConnectedCallback, brokerIndex + 1);
-                        return;
                     }
-                    const detail = err && err.message ? err.message : '接続エラー';
-                    const errMsg = `エラーが発生しました：MQTT接続エラー（${detail}）`;
-                    setStudentPeerError(errMsg);
-                    if (statusEl) statusEl.textContent = '';
-                    showToast(errMsg, 'error');
-                });
-            } catch (e) {
-                if (brokerIndex + 1 < MQTT_BROKER_URLS.length) {
-                    joinStudentMqttRoom(onConnectedCallback, brokerIndex + 1);
-                    return;
+                } catch (e) {}
+            });
+
+            studentMqttClient.on('error', () => {
+                if (brokerIdx + 1 < MQTT_BROKER_URLS.length) {
+                    try { studentMqttClient.end(true); } catch (e) {}
+                    connectStudentToMqttRoom(roomCode, brokerIdx + 1);
                 }
-                const detail = e && e.message ? e.message : '不明な例外';
-                const errMsg = `エラーが発生しました：MQTTクライアントの初期化中にエラーが発生しました（${detail}）。`;
-                setStudentPeerError(errMsg);
-                if (statusEl) statusEl.textContent = '';
-                showToast(errMsg, 'error');
-            }
+            });
         }
 
-        function applyReceivedQuizData(newQuizData, code, viaLabel) {
-            quizData = Object.assign(createEmptyQuizData(), newQuizData);
-            quizData.settings = Object.assign(createEmptyQuizData().settings, newQuizData.settings || {});
-            if (quizData.settings && quizData.settings.ntfyTopic) {
-                studentNtfyTopicInput = quizData.settings.ntfyTopic;
-            }
-            setStudentPeerError('');
-            const statusEl = document.getElementById('student-peer-status');
-            if (statusEl) statusEl.textContent = `部屋番号「${code}」から問題を受信しました（${viaLabel}）`;
-            if (!isAdminMode) {
+        function applyReceivedQuizData(incomingQuiz, roomCode, sourceLabel) {
+            if (!incomingQuiz || !Array.isArray(incomingQuiz.questions)) return;
+            const defaultSettings = createEmptyQuizData().settings;
+            quizData = Object.assign(createEmptyQuizData(), incomingQuiz);
+            quizData.settings = Object.assign(defaultSettings, incomingQuiz.settings || {});
+
+            if (!isAdminMode && currentMode === 'answer') {
                 renderAnswerView();
-            }
-            showToast(`最新の問題・設定がリアルタイムで反映されました（${viaLabel}）`, 'success');
-        }
-
-        function applyRemoteUnlockFromTeacher() {
-            if (!isCheatingLocked) return;
-            isCheatingLocked = false;
-            const modal = document.getElementById('modal-cheating-lock');
-            if (modal) modal.classList.add('hidden');
-            try {
-                if (document.documentElement.requestFullscreen) {
-                    document.documentElement.requestFullscreen().catch(() => {});
-                }
-            } catch (e) {}
-            sendStudentStatusToTeacher('受験中（管理者遠隔解除済）', '', false);
-            showToast('管理者により画面ロックが遠隔解除されました', 'success');
-        }
-
-        function sendStudentStatusToTeacher(status, scoreText = '', isLocked = false, score = null, totalPoints = null, submittedAt = '') {
-            if (!studentRoomCode) return;
-            const sid = getStudentSessionId();
-            const payload = {
-                studentId: sid,
-                studentName: studentName || '名前未入力',
-                status,
-                isLocked,
-                score,
-                totalPoints,
-                scoreText,
-                submittedAt,
-                ts: Date.now()
-            };
-            if (studentMqttClient && studentMqttClient.connected) {
-                const topic = `${MQTT_TOPIC_PREFIX}${studentRoomCode}/students/${sid}`;
-                studentMqttClient.publish(topic, JSON.stringify(payload), { qos: 0 });
+                showToast(`部屋「${roomCode}」の最新問題・設定を反映しました`, 'success');
             }
         }
 
-        // -------------------- 回答者画面（試験開始前・回答中・採点結果） --------------------
-        function getQuizUniqueKey() {
-            return SUBMITTED_LOCK_PREFIX + (quizData.title || 'untitled') + '_' + (quizData.questions ? quizData.questions.length : 0);
+        function sendStudentStatusToTeacher(statusText, scoreText = '', isAlert = false, earned = null, total = null, submittedTime = '') {
+            if (!studentRoomCode || !studentMqttClient || !studentMqttClient.connected) return;
+            const statusTopic = `${MQTT_TOPIC_PREFIX}${studentRoomCode}/status/${studentClientId}`;
+            studentMqttClient.publish(statusTopic, JSON.stringify({
+                clientId: studentClientId,
+                name: studentName || '名前未入力',
+                status: statusText,
+                score: scoreText,
+                earned: earned,
+                total: total,
+                submittedTime: submittedTime,
+                isAlert: isAlert
+            }), { qos: 1 });
+        }
+
+        // -------------------- 回答者画面レンダリング・操作 --------------------
+        function completeStudentSetup() {
+            const topicVal = (document.getElementById('student-input-topic')?.value || '').trim();
+            const roomVal = (document.getElementById('student-input-room')?.value || '').trim();
+
+            studentNtfyTopicInput = topicVal;
+            studentRoomCode = roomVal;
+            isStudentSetupDone = true;
+
+            if (roomVal) {
+                connectStudentToMqttRoom(roomVal, 0);
+            }
+            renderAnswerView();
         }
 
         function renderAnswerView() {
             const container = document.getElementById('view-answer');
             if (!container) return;
 
-            const totalPoints = (quizData.questions || []).reduce((sum, q) => sum + (Number(q.points) || 0), 0);
-            const displayTitle = (quizData.title && quizData.title.trim()) ? quizData.title : '無題のテスト';
-            const displayDesc = (quizData.description && quizData.description.trim()) ? quizData.description : '';
-            const isSubmitLockedByTime = !isAdminMode && isTestStarted && isSubmitTimeRestricted();
-            const submitBtnClass = isSubmitLockedByTime
-                ? 'px-8 py-3.5 rounded-xl bg-purple-300 text-white/90 font-bold text-base cursor-not-allowed opacity-70 transition'
-                : 'px-8 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-base shadow-md transition';
+            // 見直し（やり直し）モード中の場合
+            if (isReviewMode) {
+                renderReviewView();
+                return;
+            }
 
-            // ステップ1：回答者モード初期画面（通知用トピック名 / 4桁の部屋番号 / .jsonアップロード）
-            if (!isAdminMode && !isStudentSetupDone && !isTestStarted && !isTestSubmitted) {
-                const defaultTopic = studentNtfyTopicInput || (quizData.settings && quizData.settings.ntfyTopic) || '';
+            // 採点完了画面の場合
+            if (isTestSubmitted) {
+                const totalPoints = (quizData.questions || []).reduce((sum, q) => sum + (Number(q.points) || 0), 0);
+                renderResultView(container, quizData.title || '無題のテスト', totalPoints);
+                return;
+            }
+
+            // 回答済みロック（再アクセス防止）が有効な場合
+            if (!isAdminMode && isQuizAlreadySubmittedLocked()) {
                 container.innerHTML = `
-                    <div class="max-w-3xl mx-auto mt-6 bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-8 sm:p-12 space-y-7">
-                        <div class="space-y-2.5">
-                            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">通知用トピック名（合言葉）の入力</h1>
-                            <p class="text-sm sm:text-base text-gray-600 leading-relaxed">先生から指定された通知用トピック名（合言葉）を入力してください。また、配布された .json ファイルがある場合はここから読み込めます。</p>
+                    <div class="max-w-2xl mx-auto mt-6 bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-8 sm:p-10 text-center space-y-4">
+                        <div class="w-14 h-14 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center mx-auto">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-xl font-extrabold text-gray-900">このテストはすでに回答済みです</h2>
+                        <p class="text-sm text-gray-500">回答済みロックが有効になっているため、再回答や問題の再閲覧はできません。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // ステップ1：一般回答者で「通知用トピック名（合言葉）・部屋番号入力」未完了の場合
+            if (!isAdminMode && !isStudentSetupDone) {
+                const prefillTopic = studentNtfyTopicInput || (quizData?.settings?.ntfyTopic || '');
+                const prefillRoom = studentRoomCode || '';
+
+                container.innerHTML = `
+                    <div class="max-w-xl mx-auto mt-6 bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-7 sm:p-9 space-y-6">
+                        <div class="space-y-2">
+                            <h1 class="text-xl sm:text-2xl font-extrabold text-gray-900">通知用トピック名（合言葉）の入力</h1>
+                            <p class="text-xs sm:text-sm text-gray-500 leading-relaxed">
+                                先生から指定された通知用トピック名（合言葉）を入力してください。また、配布された .json ファイルがある場合はここから読み込めます。
+                            </p>
                         </div>
 
-                        <div class="space-y-2.5">
-                            <label class="block text-sm font-extrabold text-gray-800">通知用トピック名（合言葉）</label>
-                            <input id="input-student-ntfy-topic" type="text" value="${escapeHtml(defaultTopic)}"
-                                oninput="studentNtfyTopicInput = this.value"
+                        <div class="space-y-2">
+                            <label class="block text-xs font-extrabold text-gray-800">通知用トピック名（合言葉）</label>
+                            <input id="student-input-topic" type="text" value="${escapeHtml(prefillTopic)}"
                                 placeholder="例: test1456"
-                                class="w-full bg-white border border-gray-300 focus:border-purple-700 rounded-xl px-5 py-4 text-base font-medium text-gray-900 outline-none transition">
+                                class="w-full border border-gray-300 focus:border-purple-700 rounded-xl px-4 py-3 text-base font-medium text-gray-900 outline-none transition">
                         </div>
 
-                        <div class="flex items-center gap-4 text-sm text-gray-400">
+                        <div class="flex items-center gap-3">
                             <div class="flex-1 h-px bg-gray-200"></div>
-                            <span>または</span>
+                            <span class="text-xs font-bold text-gray-400">または</span>
                             <div class="flex-1 h-px bg-gray-200"></div>
                         </div>
 
-                        <div class="space-y-2.5">
-                            <label class="block text-sm font-extrabold text-gray-800">部屋番号（4桁または英数字・任意）</label>
-                            <input id="input-student-room-code" type="text" maxlength="24" value="${escapeHtml(studentRoomCode)}"
-                                oninput="studentRoomCode = this.value"
+                        <div class="space-y-2">
+                            <label class="block text-xs font-extrabold text-gray-800">部屋番号（任意・4桁または英数字）</label>
+                            <input id="student-input-room" type="text" maxlength="24" value="${escapeHtml(prefillRoom)}"
                                 placeholder="例: 1234 や class3A（先生配信時）"
-                                class="w-full bg-white border border-gray-300 focus:border-purple-700 rounded-xl px-5 py-4 text-base font-medium text-gray-900 outline-none transition">
-                            <p id="student-peer-status" class="text-sm font-bold text-emerald-700"></p>
-                            <p id="student-peer-error" class="hidden text-sm font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3"></p>
+                                class="w-full border border-gray-300 focus:border-purple-700 rounded-xl px-4 py-3 text-base font-medium text-gray-900 outline-none transition">
                         </div>
 
-                        <div class="pt-3 flex flex-wrap items-center justify-between gap-4">
-                            <label class="px-6 py-3.5 rounded-xl bg-purple-50/70 hover:bg-purple-100/80 text-purple-700 border border-purple-200 text-sm font-bold cursor-pointer transition">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                            <label class="px-5 py-3 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100/70 text-purple-700 text-xs sm:text-sm font-bold cursor-pointer transition">
                                 .jsonファイルをアップロード
-                                <input type="file" accept=".json,application/json" onchange="handleStudentJsonUpload(event)" class="hidden">
+                                <input type="file" accept=".json,application/json" onchange="importStudentJSON(event)" class="hidden">
                             </label>
-                            <button type="button" onclick="proceedFromStudentSetup()"
-                                class="px-8 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-sm transition">
+                            <button type="button" onclick="completeStudentSetup()"
+                                class="px-7 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
                                 設定して次へ
                             </button>
                         </div>
@@ -1721,98 +1734,87 @@
                 return;
             }
 
-            if (!isAdminMode && !isTestStarted && !isTestSubmitted && quizData.settings && quizData.settings.lockAfterSubmit) {
-                if (localStorage.getItem(getQuizUniqueKey()) === '1') {
-                    container.innerHTML = `
-                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-8 text-center space-y-3">
-                            <h2 class="text-xl font-extrabold text-gray-900">${escapeHtml(displayTitle)}</h2>
-                            <p class="text-sm font-bold text-red-600">このテストはすでに回答済みです</p>
-                            <p class="text-xs text-gray-500">再回答・再読み込みは制限されています。</p>
-                        </div>
-                    `;
-                    return;
-                }
-            }
+            const displayTitle = (quizData.title && quizData.title.trim()) ? quizData.title : '無題のテスト';
+            const displayDesc = (quizData.description && quizData.description.trim()) ? quizData.description : '';
+            const totalPoints = (quizData.questions || []).reduce((sum, q) => sum + (Number(q.points) || 0), 0);
 
-            if (isTestSubmitted && !isAdminMode) {
-                renderResultView(container, displayTitle, totalPoints);
-                return;
-            }
-
-            // ステップ2：テスト開始前の注意事項・氏名入力画面
-            if (!isAdminMode && !isTestStarted) {
-                const noticesText = (quizData.settings && quizData.settings.notices) || '';
-                const startTimeStr = quizData.settings && quizData.settings.startTime;
-                let canStartByTime = true;
-                let startTimeBanner = '';
-
-                if (startTimeStr) {
-                    const targetTime = new Date(startTimeStr).getTime();
-                    if (!isNaN(targetTime) && Date.now() < targetTime) {
-                        canStartByTime = false;
-                        startTimeBanner = `<div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs font-bold">開始予定時刻（${startTimeStr.replace('T', ' ')}）になるまで開始できません。</div>`;
+            // ステップ2：テスト開始前画面（氏名入力・注意事項・開始ボタン）
+            if (!isTestStarted) {
+                const startStr = quizData?.settings?.startDateTime || '';
+                let isBeforeStartTime = false;
+                let startDisplayLabel = '';
+                if (startStr) {
+                    const targetDate = new Date(startStr);
+                    if (!isNaN(targetDate.getTime())) {
+                        startDisplayLabel = `${targetDate.getFullYear()}/${String(targetDate.getMonth() + 1).padStart(2, '0')}/${String(targetDate.getDate()).padStart(2, '0')} ${String(targetDate.getHours()).padStart(2, '0')}:${String(targetDate.getMinutes()).padStart(2, '0')}`;
+                        if (Date.now() < targetDate.getTime() && !isAdminMode) {
+                            isBeforeStartTime = true;
+                        }
                     }
                 }
 
+                const noticesText = (quizData?.settings?.notices || '').trim();
+
                 container.innerHTML = `
-                    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-8 sm:p-11 space-y-7">
-                        <div class="space-y-2.5 border-b border-gray-100 pb-5">
-                            <div class="flex items-center justify-between gap-3">
-                                <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${escapeHtml(displayTitle)}</h1>
-                                <button type="button" onclick="isStudentSetupDone = false; renderAnswerView();"
-                                    class="text-sm font-bold text-gray-500 hover:text-purple-700 px-3.5 py-2 rounded-lg bg-gray-100 transition">
-                                    トピック・部屋番号変更
+                    <div class="max-w-3xl mx-auto space-y-6">
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-7 sm:p-9 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-700">
+                                    全 ${quizData.questions.length} 問 / 合計 ${totalPoints} 点
+                                </span>
+                                ${studentRoomCode ? `<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">配信部屋: ${escapeHtml(studentRoomCode)}</span>` : ''}
+                            </div>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${escapeHtml(displayTitle)}</h1>
+                            ${displayDesc ? `<p class="text-sm text-gray-600 leading-relaxed">${escapeHtml(displayDesc)}</p>` : ''}
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-7 sm:p-9 space-y-6">
+                            <div class="space-y-2">
+                                <label class="block text-sm font-extrabold text-gray-900">
+                                    受験者名（出席番号・氏名） <span class="text-red-600">*</span>
+                                </label>
+                                <input id="student-input-name" type="text" value="${escapeHtml(studentName)}"
+                                    oninput="studentName = this.value"
+                                    placeholder="例: 1年A組 15番 山田 太郎"
+                                    class="w-full border border-gray-300 focus:border-purple-700 rounded-xl px-4 py-3 text-base font-medium outline-none transition">
+                            </div>
+
+                            ${noticesText ? `
+                                <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-5 space-y-2">
+                                    <h3 class="text-sm font-extrabold text-amber-900">テスト開始前の注意事項</h3>
+                                    <p class="text-xs sm:text-sm text-amber-900/90 whitespace-pre-line leading-relaxed">${escapeHtml(noticesText)}</p>
+                                </div>
+                            ` : ''}
+
+                            ${startDisplayLabel ? `
+                                <div class="bg-purple-50 border border-purple-200 rounded-xl px-4 py-3 text-xs sm:text-sm font-bold text-purple-800">
+                                    指定開始時刻：${escapeHtml(startDisplayLabel)} ${isBeforeStartTime ? '（開始時刻になるまでお待ちください）' : '（開始可能です）'}
+                                </div>
+                            ` : ''}
+
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                                ${!isAdminMode ? `
+                                    <button type="button" onclick="isStudentSetupDone = false; renderAnswerView();"
+                                        class="px-5 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-bold transition">
+                                        合言葉・部屋番号を変更
+                                    </button>
+                                ` : '<div></div>'}
+                                <button type="button" onclick="startStudentTest()" ${isBeforeStartTime ? 'disabled' : ''}
+                                    class="px-8 py-3.5 rounded-xl font-bold text-sm sm:text-base shadow-md transition ${isBeforeStartTime ? 'bg-purple-300 text-white cursor-not-allowed opacity-70' : 'bg-purple-700 hover:bg-purple-800 text-white'}">
+                                    テストを開始する
                                 </button>
                             </div>
-                            ${displayDesc ? `<p class="text-base text-gray-600">${escapeHtml(displayDesc)}</p>` : ''}
-                            <div class="flex items-center justify-between text-sm text-gray-500 pt-1">
-                                <span>全 ${quizData.questions.length} 問</span>
-                                <span class="font-bold text-purple-700">合計: ${totalPoints} 点</span>
-                            </div>
                         </div>
-
-                        <!-- 受験者名入力 -->
-                        <div class="space-y-2">
-                            <label class="block text-sm font-bold text-gray-800">氏名・出席番号 <span class="text-red-500">*</span></label>
-                            <input id="input-student-name" type="text" value="${escapeHtml(studentName)}"
-                                oninput="studentName = this.value"
-                                placeholder="例：3年1組 12番 山田 太郎"
-                                class="w-full bg-gray-50 border border-gray-300 focus:bg-white focus:border-purple-700 rounded-xl px-5 py-4 text-base font-medium outline-none transition">
-                        </div>
-
-                        ${noticesText ? `
-                            <div class="bg-gray-50 border border-gray-200 rounded-xl p-5 space-y-2">
-                                <p class="text-sm font-bold text-gray-800">テスト開始前の注意事項</p>
-                                <p class="text-sm text-gray-600 whitespace-pre-line leading-relaxed">${escapeHtml(noticesText)}</p>
-                            </div>
-                        ` : ''}
-
-                        ${startTimeBanner}
-
-                        <button type="button" onclick="startStudentTest()" ${!canStartByTime ? 'disabled' : ''}
-                            class="w-full py-4 rounded-xl ${canStartByTime ? 'bg-purple-700 hover:bg-purple-800 text-white' : 'bg-gray-300 text-gray-500 cursor-not-allowed'} font-bold text-base shadow-sm transition">
-                            テストを開始する
-                        </button>
                     </div>
                 `;
                 return;
             }
 
-            let html = `
-                <div class="max-w-4xl mx-auto space-y-6">
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-7 sm:p-9 space-y-3">
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${escapeHtml(displayTitle)}</h1>
-                    ${displayDesc ? `<p class="text-base text-gray-600">${escapeHtml(displayDesc)}</p>` : ''}
-                    <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-sm">
-                        <span class="text-gray-500">* 必須の質問</span>
-                        <div class="flex items-center gap-4">
-                            <span class="text-gray-600 font-medium">全 ${quizData.questions.length} 問</span>
-                            <span class="text-purple-700 font-bold">合計: ${totalPoints} 点</span>
-                        </div>
-                    </div>
-                </div>
-            `;
+            // ステップ3：テスト受験中画面（問題一覧・回答選択・送信ボタン）
+            const minSubmitMins = (!isAdminMode && quizData.settings) ? (Number(quizData.settings.minSubmitMinutes) || 0) : 0;
+            const isSubmitLockedByTime = minSubmitMins > 0 && (Date.now() - testStartedTimestamp < minSubmitMins * 60 * 1000);
 
+            let questionsHtml = '';
             quizData.questions.forEach((q, qIdx) => {
                 const qText = (q.text && q.text.trim()) ? q.text : '（質問文が未入力です）';
                 const isMultiple = q.type === 'multiple';
@@ -1833,12 +1835,12 @@
                     `;
                 });
 
-                html += `
+                questionsHtml += `
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-7 sm:p-8 space-y-5">
                         <div class="flex items-start justify-between gap-3">
                             <div class="text-lg font-extrabold text-gray-900">
                                 <span class="text-purple-700 mr-2">Q${qIdx + 1}.</span>${escapeHtml(qText)}
-                                ${q.required ? '<span class="text-red-500 ml-1">*</span>' : ''}
+                                ${q.required ? '<span class="text-red-600 ml-1">*</span>' : ''}
                             </div>
                             <span class="px-3 py-1 rounded-lg bg-gray-100 text-gray-600 text-sm font-bold shrink-0">${q.points ?? 10} 点</span>
                         </div>
@@ -1849,118 +1851,91 @@
                 `;
             });
 
-            html += `
-                <div class="flex items-center justify-end gap-5 pt-2 pb-12">
-                    <button type="button" onclick="clearStudentAnswers()"
-                        class="text-sm font-bold text-purple-700 hover:text-purple-900 px-4 py-2.5 rounded-lg transition">
-                        回答をクリア
-                    </button>
-                    <button id="btn-submit-quiz" type="button" onclick="submitStudentAnswers()" ${isSubmitLockedByTime ? 'disabled' : ''}
-                        class="${submitBtnClass}">
-                        送信して採点する
-                    </button>
-                </div>
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-7 sm:p-9 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-gray-500">
+                            <span>受験者：${escapeHtml(studentName || 'ゲスト')}</span>
+                            <span class="text-purple-700">合計配点：${totalPoints} 点</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${escapeHtml(displayTitle)}</h1>
+                        ${displayDesc ? `<p class="text-sm text-gray-600">${escapeHtml(displayDesc)}</p>` : ''}
+                    </div>
+
+                    ${questionsHtml}
+
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-2 pb-12">
+                        <button type="button" onclick="clearStudentAnswers()"
+                            class="px-6 py-3.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-300 text-gray-700 font-bold text-sm transition">
+                            回答をクリア
+                        </button>
+                        <button id="btn-submit-student-quiz" type="button" onclick="submitStudentAnswers()"
+                            ${isSubmitLockedByTime ? 'disabled' : ''}
+                            class="px-9 py-4 rounded-xl font-bold text-base shadow-md transition ${isSubmitLockedByTime ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-purple-700 hover:bg-purple-800 text-white'}">
+                            送信して採点する
+                        </button>
+                    </div>
                 </div>
             `;
-
-            container.innerHTML = html;
-            startSubmitUnlockWatcher();
-        }
-
-        function isSubmitTimeRestricted() {
-            const minMinutes = Number((quizData.settings && quizData.settings.minSubmitMinutes) || 0);
-            if (minMinutes <= 0 || !testStartedTimestamp) return false;
-            return (Date.now() - testStartedTimestamp) < minMinutes * 60 * 1000;
-        }
-
-        function startSubmitUnlockWatcher() {
-            if (submitUnlockTimer) {
-                clearInterval(submitUnlockTimer);
-                submitUnlockTimer = null;
-            }
-            if (isAdminMode || !isTestStarted || isTestSubmitted || !isSubmitTimeRestricted()) return;
-
-            submitUnlockTimer = setInterval(() => {
-                if (!isSubmitTimeRestricted()) {
-                    clearInterval(submitUnlockTimer);
-                    submitUnlockTimer = null;
-                    const btn = document.getElementById('btn-submit-quiz');
-                    if (btn) {
-                        btn.disabled = false;
-                        btn.className = 'px-8 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-base shadow-md transition';
-                    }
-                }
-            }, 1000);
-        }
-
-        function handleStudentJsonUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (!parsed || !Array.isArray(parsed.questions)) {
-                        throw new Error('Invalid format');
-                    }
-                    quizData = Object.assign(createEmptyQuizData(), parsed);
-                    quizData.settings = Object.assign(createEmptyQuizData().settings, parsed.settings || {});
-                    if (!studentNtfyTopicInput && quizData.settings.ntfyTopic) {
-                        studentNtfyTopicInput = quizData.settings.ntfyTopic;
-                    }
-                    isStudentSetupDone = true;
-                    renderAnswerView();
-                    showToast('問題ファイルを読み込みました', 'success');
-                } catch (err) {
-                    showToast('JSONファイルの形式が正しくありません', 'error');
-                }
-                event.target.value = '';
-            };
-            reader.readAsText(file);
-        }
-
-        function proceedFromStudentSetup() {
-            const topicEl = document.getElementById('input-student-ntfy-topic');
-            const roomEl = document.getElementById('input-student-room-code');
-            studentNtfyTopicInput = (topicEl ? topicEl.value : '').trim();
-            const roomVal = sanitizeRoomCode(roomEl ? roomEl.value : '');
-
-            if (roomVal) {
-                studentRoomCode = roomVal;
-                joinStudentMqttRoom(() => {
-                    isStudentSetupDone = true;
-                    renderAnswerView();
-                });
-                return;
-            }
-
-            isStudentSetupDone = true;
-            renderAnswerView();
         }
 
         function startStudentTest() {
-            const nameInput = document.getElementById('input-student-name');
+            const nameInput = document.getElementById('student-input-name');
             if (nameInput) studentName = nameInput.value.trim();
-            if (!studentName) {
-                showToast('氏名・出席番号を入力してください', 'error');
+
+            if (!isAdminMode && !studentName) {
+                showToast('受験者名を入力してください', 'error');
                 if (nameInput) nameInput.focus();
                 return;
             }
 
+            if (!isAdminMode && quizData?.settings?.startDateTime) {
+                const targetDate = new Date(quizData.settings.startDateTime);
+                if (!isNaN(targetDate.getTime()) && Date.now() < targetDate.getTime()) {
+                    showToast('まだテスト開始時刻になっていません', 'error');
+                    return;
+                }
+            }
+
             isTestStarted = true;
+            isTestSubmitted = false;
+            isReviewMode = false;
             testStartedTimestamp = Date.now();
             studentAnswers = {};
 
-            try {
-                if (document.documentElement.requestFullscreen) {
-                    document.documentElement.requestFullscreen().catch(() => {});
-                }
-            } catch (e) {}
+            // 送信禁止時間が設定されている場合、時間経過でボタンを自動有効化
+            if (submitUnlockTimer) {
+                clearInterval(submitUnlockTimer);
+                submitUnlockTimer = null;
+            }
+            const minMins = (!isAdminMode && quizData?.settings) ? (Number(quizData.settings.minSubmitMinutes) || 0) : 0;
+            if (minMins > 0) {
+                const unlockAt = testStartedTimestamp + minMins * 60 * 1000;
+                submitUnlockTimer = setInterval(() => {
+                    if (Date.now() >= unlockAt) {
+                        clearInterval(submitUnlockTimer);
+                        submitUnlockTimer = null;
+                        const btn = document.getElementById('btn-submit-student-quiz');
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.className = 'px-9 py-4 rounded-xl font-bold text-base shadow-md transition bg-purple-700 hover:bg-purple-800 text-white';
+                        }
+                    }
+                }, 1000);
+            }
 
-            sendNtfyNotification('テスト開始', `受験者: ${studentName}\nテスト: ${quizData.title || '無題のテスト'}`);
-            sendStudentStatusToTeacher('受験中');
+            if (!isAdminMode) {
+                try {
+                    if (document.documentElement.requestFullscreen) {
+                        document.documentElement.requestFullscreen().catch(() => {});
+                    }
+                } catch (e) {}
+                sendNtfyNotification('テスト開始通知', `受験者: ${studentName}\nテスト名: ${quizData.title || '無題のテスト'}`);
+                sendStudentStatusToTeacher('受験中', '', false);
+            }
+
             updateAdminUI();
-            renderAnswerView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function selectStudentAnswer(qId, oIdx, isMultiple) {
@@ -1978,11 +1953,11 @@
         function clearStudentAnswers() {
             studentAnswers = {};
             renderAnswerView();
-            showToast('回答をクリアしました');
+            showToast('選択した回答をクリアしました', 'info');
         }
 
         function submitStudentAnswers() {
-            if (!isAdminMode && isTestStarted && quizData.settings && Number(quizData.settings.minSubmitMinutes) > 0) {
+            if (!isAdminMode && isTestStarted && !isReviewMode && quizData.settings && Number(quizData.settings.minSubmitMinutes) > 0) {
                 const minMs = Number(quizData.settings.minSubmitMinutes) * 60 * 1000;
                 if (Date.now() - testStartedTimestamp < minMs) {
                     showToast('まだ送信禁止時間が経過していないため提出できません', 'error');
@@ -2001,14 +1976,16 @@
                 }
             }
 
+            const wasReviewMode = isReviewMode;
             isTestSubmitted = true;
             isTestStarted = false;
+            isReviewMode = false;
             if (submitUnlockTimer) {
                 clearInterval(submitUnlockTimer);
                 submitUnlockTimer = null;
             }
 
-            if (!isAdminMode && quizData.settings && quizData.settings.lockAfterSubmit) {
+            if (!isAdminMode && !wasReviewMode && quizData.settings && quizData.settings.lockAfterSubmit) {
                 try {
                     localStorage.setItem(getQuizUniqueKey(), '1');
                 } catch (e) {}
@@ -2026,7 +2003,8 @@
                 }
             });
 
-            if (!isAdminMode) {
+            // 見直し（やり直し）時は先生へ通知やMQTT送信を行わない
+            if (!isAdminMode && !wasReviewMode) {
                 const now = new Date();
                 const submittedTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
                 sendNtfyNotification('テスト提出完了', `受験者: ${studentName || '不明'}\n得点: ${earned} / ${total} 点`);
@@ -2036,6 +2014,127 @@
             updateAdminUI();
             renderResultView(document.getElementById('view-answer'), quizData.title || '無題のテスト', total);
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startReviewMode() {
+            isReviewMode = true;
+            isTestSubmitted = false;
+            isTestStarted = true;
+            renderReviewView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function exitReviewToResult() {
+            isReviewMode = false;
+            isTestStarted = false;
+            isTestSubmitted = true;
+            const totalPoints = (quizData.questions || []).reduce((sum, q) => sum + (Number(q.points) || 0), 0);
+            renderResultView(document.getElementById('view-answer'), quizData.title || '無題のテスト', totalPoints);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function returnToAnswerTopScreen() {
+            isReviewMode = false;
+            isTestSubmitted = false;
+            isTestStarted = false;
+            isStudentSetupDone = false;
+            studentAnswers = {};
+            updateAdminUI();
+            renderAnswerView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderReviewView() {
+            const container = document.getElementById('view-answer');
+            if (!container) return;
+
+            const isLocked = Boolean(quizData.settings && quizData.settings.lockAfterSubmit);
+            const totalPoints = (quizData.questions || []).reduce((sum, q) => sum + (Number(q.points) || 0), 0);
+            const displayTitle = (quizData.title && quizData.title.trim()) ? quizData.title : '無題のテスト';
+
+            let html = `
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-7 sm:p-9 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${isLocked ? 'bg-amber-100 text-amber-800' : 'bg-purple-100 text-purple-700'}">
+                                ${isLocked ? '見直しモード（回答済みロック有効・変更不可）' : '見直し・やり直しモード（先生への通知なし）'}
+                            </span>
+                            <span class="text-sm font-bold text-purple-700">合計: ${totalPoints} 点</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${escapeHtml(displayTitle)}</h1>
+                        <p class="text-xs sm:text-sm text-gray-500">
+                            ${isLocked
+                                ? '回答済みロックが有効なため、回答内容の確認のみ可能です（やり直し・再送信はできません）。'
+                                : '選択肢を変更して「やり直して再採点する」を押すと自己採点できます（先生へは通知されません）。'}
+                        </p>
+                    </div>
+            `;
+
+            quizData.questions.forEach((q, qIdx) => {
+                const qText = (q.text && q.text.trim()) ? q.text : '（質問文が未入力です）';
+                const isMultiple = q.type === 'multiple';
+                const inputType = isMultiple ? 'checkbox' : 'radio';
+                const selectedList = studentAnswers[q.id] || [];
+
+                let optionsHtml = '';
+                q.options.forEach((opt, oIdx) => {
+                    const optLabel = (opt && opt.trim()) ? opt : `選択肢 ${oIdx + 1}`;
+                    const isSelected = selectedList.includes(oIdx);
+                    optionsHtml += `
+                        <label class="flex items-center gap-3.5 p-4 rounded-xl border ${isSelected ? 'border-purple-600 bg-purple-50/60' : 'border-gray-200'} ${isLocked ? 'cursor-default opacity-90' : 'hover:bg-gray-50 cursor-pointer'} transition select-none">
+                            <input type="${inputType}" name="rev_${q.id}" ${isSelected ? 'checked' : ''} ${isLocked ? 'disabled' : ''}
+                                onchange="selectReviewAnswer('${q.id}', ${oIdx}, ${isMultiple})"
+                                class="w-5 h-5 text-purple-700 border-gray-300 focus:ring-purple-600 ${isLocked ? 'cursor-not-allowed' : 'cursor-pointer'}">
+                            <span class="text-base font-medium text-gray-800">${escapeHtml(optLabel)}</span>
+                        </label>
+                    `;
+                });
+
+                html += `
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-7 sm:p-8 space-y-5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="text-lg font-extrabold text-gray-900">
+                                <span class="text-purple-700 mr-2">Q${qIdx + 1}.</span>${escapeHtml(qText)}
+                            </div>
+                            <span class="px-3 py-1 rounded-lg bg-gray-100 text-gray-600 text-sm font-bold shrink-0">${q.points ?? 10} 点</span>
+                        </div>
+                        <div class="space-y-3">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div class="flex flex-wrap items-center justify-end gap-4 pt-2 pb-12">
+                    <button type="button" onclick="exitReviewToResult()"
+                        class="px-6 py-3.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm transition">
+                        採点結果へ戻る
+                    </button>
+                    ${!isLocked ? `
+                        <button type="button" onclick="submitStudentAnswers()"
+                            class="px-8 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-base shadow-md transition">
+                            やり直して再採点する
+                        </button>
+                    ` : ''}
+                </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function selectReviewAnswer(qId, oIdx, isMultiple) {
+            if (quizData.settings && quizData.settings.lockAfterSubmit) return;
+            if (!Array.isArray(studentAnswers[qId])) studentAnswers[qId] = [];
+            if (isMultiple) {
+                const pos = studentAnswers[qId].indexOf(oIdx);
+                if (pos >= 0) studentAnswers[qId].splice(pos, 1);
+                else studentAnswers[qId].push(oIdx);
+            } else {
+                studentAnswers[qId] = [oIdx];
+            }
+            renderReviewView();
         }
 
         function renderResultView(container, displayTitle, totalPoints) {
@@ -2089,28 +2188,45 @@
                 `;
             });
 
+            const bottomActionsHtml = isAdminMode
+                ? `
+                    <div class="flex flex-wrap items-center justify-center gap-4 pt-2 pb-10">
+                        <button type="button" onclick="isTestSubmitted = false; studentAnswers = {}; renderAnswerView();"
+                            class="px-6 py-3 rounded-xl bg-white hover:bg-gray-50 border border-gray-300 text-sm font-bold text-gray-700 shadow-xs transition">
+                            回答者画面に戻る（プレビューリセット）
+                        </button>
+                    </div>
+                `
+                : `
+                    <div class="flex flex-wrap items-center justify-center gap-4 pt-2 pb-10">
+                        <button type="button" onclick="startReviewMode()"
+                            class="px-7 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-sm transition">
+                            見直しをする
+                        </button>
+                        <button type="button" onclick="returnToAnswerTopScreen()"
+                            class="px-7 py-3.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-300 text-gray-800 text-sm font-bold shadow-xs transition">
+                            回答者画面へ戻る
+                        </button>
+                    </div>
+                `;
+
             container.innerHTML = `
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-6 sm:p-8 text-center space-y-3">
-                    <p class="text-xs font-bold text-gray-500">${escapeHtml(displayTitle)}</p>
-                    <h2 class="text-xl font-extrabold text-gray-900">採点結果</h2>
-                    <div class="text-4xl font-extrabold text-purple-700">${earned} <span class="text-lg text-gray-500 font-bold">/ ${totalPoints} 点</span></div>
-                    ${studentName ? `<p class="text-xs text-gray-500">受験者：${escapeHtml(studentName)}</p>` : ''}
-                    ${isAdminMode ? `
-                        <div class="pt-2">
-                            <button type="button" onclick="isTestSubmitted = false; studentAnswers = {}; renderAnswerView();"
-                                class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 transition">
-                                回答者画面に戻る（プレビューリセット）
-                            </button>
-                        </div>
-                    ` : ''}
+                <div class="max-w-4xl mx-auto space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-6 sm:p-8 text-center space-y-3">
+                        <p class="text-xs font-bold text-gray-500">${escapeHtml(displayTitle)}</p>
+                        <h2 class="text-xl font-extrabold text-gray-900">採点結果</h2>
+                        <div class="text-4xl font-extrabold text-purple-700">${earned} <span class="text-lg text-gray-500 font-bold">/ ${totalPoints} 点</span></div>
+                        ${studentName ? `<p class="text-xs text-gray-500">受験者：${escapeHtml(studentName)}</p>` : ''}
+                    </div>
+                    ${cardsHtml}
+                    ${bottomActionsHtml}
                 </div>
-                ${cardsHtml}
             `;
         }
 
         // -------------------- 不正行為（画面離脱・コピー等）検知＆ロック --------------------
         function triggerCheatingLock(reason) {
-            if (isAdminMode || !isTestStarted || isTestSubmitted || isCheatingLocked) return;
+            if (isAdminMode || !isTestStarted || isTestSubmitted || isCheatingLocked || isReviewMode) return;
             isCheatingLocked = true;
             cheatingReason = reason;
             const now = new Date();
@@ -2161,13 +2277,13 @@
         });
 
         document.addEventListener('fullscreenchange', () => {
-            if (!document.fullscreenElement && isTestStarted && !isTestSubmitted && !isAdminMode) {
+            if (!document.fullscreenElement && isTestStarted && !isTestSubmitted && !isAdminMode && !isReviewMode) {
                 triggerCheatingLock('全画面表示の解除を検知しました');
             }
         });
 
         document.addEventListener('copy', e => {
-            if (!isAdminMode && isTestStarted && !isTestSubmitted) {
+            if (!isAdminMode && isTestStarted && !isTestSubmitted && !isReviewMode) {
                 e.preventDefault();
                 triggerCheatingLock('テスト中のコピー操作を検知しました');
             }
@@ -2213,7 +2329,7 @@
             }, 3000);
         }
 
-        // -------------------- 初期化 --------------------
+        // -------------------- 初期化・アプリアイコン＆マニフェスト --------------------
         function setupAppIconsAndManifest() {
             try {
                 const canvas = document.createElement('canvas');
@@ -2282,7 +2398,6 @@
 
                 const pngDataUrl = canvas.toDataURL('image/png');
 
-                // ファビコン＆Apple Touch Icon設定
                 const faviconEl = document.getElementById('app-favicon');
                 if (faviconEl) {
                     faviconEl.type = 'image/png';
@@ -2293,7 +2408,6 @@
                     appleIconEl.href = pngDataUrl;
                 }
 
-                // 動的 Web App Manifest（ページとしてインストール時のアイコン用）
                 const manifestObj = {
                     name: 'Forms Quiz - URLで共有できるテスト作成ツール',
                     short_name: 'Forms Quiz',
@@ -2325,6 +2439,216 @@
             } catch (e) {}
         }
 
+        // -------------------- 起動時新バージョン検知＆実データ取得進捗アップデート --------------------
+        let detectedUpdateInfo = null;
+
+        function computeAppSignature(text) {
+            let hash = 2166136261;
+            for (let i = 0; i < text.length; i++) {
+                hash ^= text.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return (hash >>> 0).toString(16) + '_' + text.length;
+        }
+
+        function getCurrentDocumentSignature() {
+            try {
+                const html = document.documentElement ? document.documentElement.outerHTML : '';
+                return computeAppSignature(html);
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function getCheckTargetUrl() {
+            const rawUrl = window.location.href.split('#')[0];
+            if (!rawUrl || rawUrl.startsWith('blob:') || rawUrl.startsWith('data:') || rawUrl.startsWith('about:')) {
+                return null;
+            }
+            return rawUrl;
+        }
+
+        async function checkForAppUpdateOnStartup() {
+            try {
+                const targetUrl = getCheckTargetUrl();
+                const currentSig = getCurrentDocumentSignature();
+                const savedSig = localStorage.getItem(APP_VERSION_STORAGE_KEY);
+
+                if (!savedSig && currentSig) {
+                    localStorage.setItem(APP_VERSION_STORAGE_KEY, currentSig);
+                }
+
+                // URLクエリパラメータ (?update=1 等) での明示テスト指定にも対応
+                const urlParams = new URLSearchParams(window.location.search);
+                const forceCheck = urlParams.get('checkUpdate') === '1';
+
+                if (!targetUrl) {
+                    if (forceCheck) {
+                        detectedUpdateInfo = { targetUrl: null, remoteSig: 'preview_next', remoteBytes: 0 };
+                        openAppUpdateModal();
+                    }
+                    return;
+                }
+
+                const sep = targetUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${targetUrl}${sep}_vcheck=${Date.now()}`, {
+                    cache: 'no-store'
+                });
+                if (!res.ok) return;
+
+                const remoteText = await res.text();
+                const remoteSig = computeAppSignature(remoteText);
+                const baselineSig = savedSig || currentSig;
+
+                if (forceCheck || (baselineSig && remoteSig && remoteSig !== baselineSig)) {
+                    detectedUpdateInfo = {
+                        targetUrl: targetUrl,
+                        remoteSig: remoteSig,
+                        remoteBytes: new TextEncoder().encode(remoteText).length
+                    };
+                    openAppUpdateModal();
+                }
+            } catch (e) {
+                // オフラインやローカルfile://環境などでfetch不可の場合は静かにスキップ
+            }
+        }
+
+        function openAppUpdateModal() {
+            const modal = document.getElementById('modal-app-update');
+            const promptStep = document.getElementById('app-update-prompt-step');
+            const progressStep = document.getElementById('app-update-progress-step');
+            if (!modal || !promptStep || !progressStep) return;
+
+            promptStep.classList.remove('hidden');
+            progressStep.classList.add('hidden');
+            modal.classList.remove('hidden');
+        }
+
+        function dismissAppUpdateModal() {
+            const modal = document.getElementById('modal-app-update');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function setUpdateProgressUI(percent, detailText) {
+            const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+            const bar = document.getElementById('app-update-progress-bar');
+            const pctText = document.getElementById('app-update-percent-text');
+            const detailEl = document.getElementById('app-update-status-detail');
+
+            if (bar) bar.style.width = `${clamped}%`;
+            if (pctText) pctText.textContent = `${clamped}%`;
+            if (detailEl && detailText) detailEl.textContent = detailText;
+        }
+
+        async function startAppUpdateDownload() {
+            const promptStep = document.getElementById('app-update-prompt-step');
+            const progressStep = document.getElementById('app-update-progress-step');
+            if (promptStep) promptStep.classList.add('hidden');
+            if (progressStep) progressStep.classList.remove('hidden');
+
+            setUpdateProgressUI(0, '最新データの取得準備中...');
+
+            const targetUrl = detectedUpdateInfo && detectedUpdateInfo.targetUrl;
+            if (!targetUrl) {
+                // インラインプレビュー環境等ではDOMシリアライズ実バイト処理の進捗を計測
+                const fullHtml = document.documentElement.outerHTML;
+                const totalLen = Math.max(1, fullHtml.length);
+                const chunkSize = Math.max(512, Math.ceil(totalLen / 16));
+                let processed = 0;
+
+                while (processed < totalLen) {
+                    processed = Math.min(totalLen, processed + chunkSize);
+                    const pct = (processed / totalLen) * 100;
+                    setUpdateProgressUI(pct, `データ処理中 (${processed.toLocaleString()} / ${totalLen.toLocaleString()} bytes)`);
+                    await new Promise(r => setTimeout(r, 35));
+                }
+                setUpdateProgressUI(100, '更新完了・再読み込みします...');
+                setTimeout(() => window.location.reload(), 300);
+                return;
+            }
+
+            try {
+                const sep = targetUrl.includes('?') ? '&' : '?';
+                const fetchUrl = `${targetUrl}${sep}_update=${Date.now()}`;
+                const response = await fetch(fetchUrl, { cache: 'reload' });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+
+                const contentLengthHeader = response.headers.get('Content-Length');
+                const estimatedTotal = contentLengthHeader
+                    ? parseInt(contentLengthHeader, 10)
+                    : (detectedUpdateInfo && detectedUpdateInfo.remoteBytes) || 0;
+
+                let receivedBytes = 0;
+                const chunks = [];
+
+                if (response.body && typeof response.body.getReader === 'function') {
+                    const reader = response.body.getReader();
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        if (value) {
+                            chunks.push(value);
+                            receivedBytes += value.byteLength;
+                            let pct = 0;
+                            if (estimatedTotal > 0) {
+                                // 受信フェーズは0〜90%まで実バイト割合で算出
+                                pct = Math.min(90, (receivedBytes / estimatedTotal) * 90);
+                            } else {
+                                // Content-Length不明時は受信量に応じた漸近実測値（最大88%）
+                                pct = Math.min(88, 90 * (1 - Math.exp(-receivedBytes / 32768)));
+                            }
+                            setUpdateProgressUI(
+                                pct,
+                                `データ受信中: ${receivedBytes.toLocaleString()}${estimatedTotal > 0 ? ' / ' + estimatedTotal.toLocaleString() : ''} bytes`
+                            );
+                        }
+                    }
+                } else {
+                    const buf = await response.arrayBuffer();
+                    chunks.push(new Uint8Array(buf));
+                    receivedBytes = buf.byteLength;
+                    setUpdateProgressUI(90, `データ受信完了: ${receivedBytes.toLocaleString()} bytes`);
+                }
+
+                // 受信した実データをデコードして署名保存・キャッシュ更新（90% -> 100%）
+                setUpdateProgressUI(94, '受信データの検証・保存中...');
+                const merged = new Uint8Array(receivedBytes);
+                let offset = 0;
+                for (const chunk of chunks) {
+                    merged.set(chunk, offset);
+                    offset += chunk.byteLength;
+                }
+                const decodedHtml = new TextDecoder('utf-8').decode(merged);
+                const newSig = computeAppSignature(decodedHtml);
+                try {
+                    localStorage.setItem(APP_VERSION_STORAGE_KEY, newSig);
+                } catch (e) {}
+
+                // Service Worker / Cache API が存在する場合は最新レスポンスでキャッシュを更新
+                if ('caches' in window) {
+                    try {
+                        const cacheNames = await caches.keys();
+                        for (const name of cacheNames) {
+                            const cache = await caches.open(name);
+                            await cache.put(targetUrl, new Response(decodedHtml, {
+                                headers: { 'Content-Type': 'text/html; charset=utf-8' }
+                            }));
+                        }
+                    } catch (e) {}
+                }
+
+                setUpdateProgressUI(100, '更新完了・再読み込みします...');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 300);
+            } catch (err) {
+                setUpdateProgressUI(100, '再読み込みして最新版を適用します...');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 350);
+            }
+        }
+
         window.onload = function () {
             setupAppIconsAndManifest();
             let loadedFromHash = false;
@@ -2352,6 +2676,7 @@
 
             syncSettingsInputs();
             updateAdminUI();
+            checkForAppUpdateOnStartup();
         };
     </script>
 </body>
