@@ -481,7 +481,12 @@
     </div>
 
     <!-- E. トースト通知コンテナ（左下配置） -->
-    <div id="toast-container" class="fixed bottom-4 left-4 z-50 space-y-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-12 left-4 z-50 space-y-2 pointer-events-none"></div>
+
+    <!-- 左下固定：現在のバージョン表示 -->
+    <div id="app-version-badge" class="fixed bottom-4 left-4 z-40 px-3 py-1 rounded-full bg-white/90 text-gray-500 text-[11px] font-bold shadow-xs border border-gray-200/80 select-none">
+        ver1.3
+    </div>
 
     <!-- F. アプリ新バージョン検知・アップデート進捗モーダル -->
     <div id="modal-app-update" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1725,7 +1730,7 @@
                                 <input type="file" accept=".json,application/json" onchange="importStudentJSON(event)" class="hidden">
                             </label>
                             <button type="button" onclick="completeStudentSetup()"
-                                class="px-7 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                                class="px-7 py-3 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100/70 text-purple-700 text-xs sm:text-sm font-bold transition">
                                 設定して次へ
                             </button>
                         </div>
@@ -2599,14 +2604,11 @@
                 }
             })();
 
-            // 経過時間（150秒）に連動して1秒ごとに進捗バーと残り時間を更新
+            // 経過時間（150秒）に連動して進捗バーを更新（残り時間表示なし）
             await new Promise(resolve => {
                 const intervalId = setInterval(() => {
                     const elapsedMs = Date.now() - updateStartTime;
                     const ratio = Math.min(1, elapsedMs / TOTAL_UPDATE_DURATION_MS);
-                    const remainingSec = Math.max(0, Math.ceil((TOTAL_UPDATE_DURATION_MS - elapsedMs) / 1000));
-                    const remMin = Math.floor(remainingSec / 60);
-                    const remSec = String(remainingSec % 60).padStart(2, '0');
 
                     // 150秒経過するまでは最大99%までに留め、150秒経過かつ通信完了で100%にする
                     const currentPercent = (ratio >= 1 && networkCompleted)
@@ -2615,13 +2617,13 @@
 
                     let statusMessage = '';
                     if (ratio < 0.3) {
-                        statusMessage = `最新プログラムを受信しています...（残り約 ${remMin}分${remSec}秒）`;
+                        statusMessage = '最新プログラムを受信しています...';
                     } else if (ratio < 0.65) {
-                        statusMessage = `更新データを検証・展開しています...（残り約 ${remMin}分${remSec}秒）`;
+                        statusMessage = '更新データを検証・展開しています...';
                     } else if (ratio < 0.9) {
-                        statusMessage = `古いキャッシュを破棄して新バージョンを適用中...（残り約 ${remMin}分${remSec}秒）`;
+                        statusMessage = '古いキャッシュを破棄して新バージョンを適用中...';
                     } else if (currentPercent < 100) {
-                        statusMessage = `最終確認を行っています...（残り約 ${remMin}分${remSec}秒）`;
+                        statusMessage = '最終確認を行っています...';
                     } else {
                         statusMessage = 'アップデート完了！最新バージョンへ切り替えます...';
                     }
