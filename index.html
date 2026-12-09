@@ -386,7 +386,7 @@
                             <div class="space-y-1.5">
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-lg font-extrabold text-gray-900">アプリのアップデート確認</h3>
-                                    <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">現在 ver2.4</span>
+                                    <span id="settings-version-badge" class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">現在 ver2.5</span>
                                 </div>
                                 <p class="text-sm text-gray-500">最新バージョンのプログラムが公開されているか手動で確認します。新しいバージョンが見つかった場合は更新画面が表示されます。</p>
                             </div>
@@ -545,7 +545,7 @@
 
     <!-- 左下固定：現在のバージョン表示 -->
     <div id="app-version-badge" class="fixed bottom-4 left-4 z-40 px-3 py-1 rounded-full bg-white/90 text-gray-500 text-[11px] font-bold shadow-xs border border-gray-200/80 select-none">
-        ver2.4
+        ver2.5
     </div>
 
     <!-- G. 回答者用：先生へ相談モーダル（配信部屋作成者のみに送信・他生徒閲覧不可） -->
@@ -682,6 +682,9 @@
     <script>
         // -------------------- グローバル定数・状態管理 --------------------
         const APP_VERSION_STORAGE_KEY = 'forms_quiz_installed_signature_v1';
+        const APP_INSTALLED_HTML_KEY = 'forms_quiz_installed_html_v1';
+        const APP_INSTALLED_VER_KEY = 'forms_quiz_installed_ver_v1';
+        const CURRENT_BUNDLE_VERSION = 'ver2.5';
         const LOCAL_QUIZ_STORAGE_KEY = 'forms_quiz_draft_v1';
         const SUBMITTED_LOCK_PREFIX = 'forms_quiz_submitted_';
         const MQTT_BROKER_URLS = [
@@ -3062,17 +3065,72 @@
             return rawUrl;
         }
 
+        function updateVersionBadgesUI(verText) {
+            const ver = verText || localStorage.getItem(APP_INSTALLED_VER_KEY) || CURRENT_BUNDLE_VERSION;
+            const bottomBadge = document.getElementById('app-version-badge');
+            const settingsBadge = document.getElementById('settings-version-badge');
+            if (bottomBadge) bottomBadge.textContent = ver;
+            if (settingsBadge) settingsBadge.textContent = `現在 ${ver}`;
+        }
+
+        // 未更新時に新しいHTMLが読み込まれていた場合、前回バージョンのHTMLを復元して実行する
+        function ensureRunningInstalledVersion() {
+            try {
+                if (window.__IS_RESTORED_PREV_VERSION__) {
+                    return false;
+                }
+                const currentHtml = document.documentElement ? document.documentElement.outerHTML : '';
+                const currentSig = computeAppSignature(currentHtml);
+                const savedSig = localStorage.getItem(APP_VERSION_STORAGE_KEY);
+                const savedHtml = localStorage.getItem(APP_INSTALLED_HTML_KEY);
+
+                // 初回起動時は現在のHTMLを「インストール済みバージョン」として保存
+                if (!savedSig || !savedHtml) {
+                    localStorage.setItem(APP_VERSION_STORAGE_KEY, currentSig);
+                    localStorage.setItem(APP_INSTALLED_HTML_KEY, currentHtml);
+                    localStorage.setItem(APP_INSTALLED_VER_KEY, CURRENT_BUNDLE_VERSION);
+                    return false;
+                }
+
+                // まだアップデートボタンを押していないのに新しいHTMLがサーバーから降ってきた場合
+                if (savedSig !== currentSig) {
+                    const targetUrl = getCheckTargetUrl();
+                    const verMatch = currentHtml.match(/CURRENT_BUNDLE_VERSION\s*=\s*['"]([^'"]+)['"]/);
+                    const nextVer = verMatch ? verMatch[1] : '最新バージョン';
+
+                    // 前回バージョンのHTMLへ画面・実行コードを完全に巻き戻し、起動後にアップデート通知を出す
+                    const pendingPayload = JSON.stringify({
+                        targetUrl: targetUrl,
+                        remoteSig: currentSig,
+                        remoteHtml: currentHtml,
+                        nextVer: nextVer
+                    });
+                    const injectScript = `<script>window.__IS_RESTORED_PREV_VERSION__=true;window.__PENDING_UPDATE_INFO__=${pendingPayload};<\/script>`;
+                    const restoredHtml = savedHtml.replace('<head>', '<head>' + injectScript);
+
+                    document.open();
+                    document.write(restoredHtml);
+                    document.close();
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
         async function checkForAppUpdateOnStartup() {
             try {
+                // 巻き戻し復元された直後なら、すでに検知済みの新バージョンモーダルを即座に表示
+                if (window.__PENDING_UPDATE_INFO__) {
+                    detectedUpdateInfo = window.__PENDING_UPDATE_INFO__;
+                    openAppUpdateModal();
+                    return;
+                }
+
                 const targetUrl = getCheckTargetUrl();
                 const currentSig = getCurrentDocumentSignature();
                 const savedSig = localStorage.getItem(APP_VERSION_STORAGE_KEY);
 
-                if (!savedSig && currentSig) {
-                    localStorage.setItem(APP_VERSION_STORAGE_KEY, currentSig);
-                }
-
-                // URLクエリパラメータ (?update=1 等) での明示テスト指定にも対応
+                // URLクエリパラメータ (?checkUpdate=1 等) での明示テスト指定にも対応
                 const urlParams = new URLSearchParams(window.location.search);
                 const forceCheck = urlParams.get('checkUpdate') === '1';
 
@@ -3095,9 +3153,12 @@
                 const baselineSig = savedSig || currentSig;
 
                 if (forceCheck || (baselineSig && remoteSig && remoteSig !== baselineSig)) {
+                    const verMatch = remoteText.match(/CURRENT_BUNDLE_VERSION\s*=\s*['"]([^'"]+)['"]/);
                     detectedUpdateInfo = {
                         targetUrl: targetUrl,
                         remoteSig: remoteSig,
+                        remoteHtml: remoteText,
+                        nextVer: verMatch ? verMatch[1] : '最新バージョン',
                         remoteBytes: new TextEncoder().encode(remoteText).length
                     };
                     openAppUpdateModal();
@@ -3127,34 +3188,42 @@
             let hasUpdate = false;
 
             try {
-                const targetUrl = getCheckTargetUrl();
-                const currentSig = getCurrentDocumentSignature();
-                const savedSig = localStorage.getItem(APP_VERSION_STORAGE_KEY);
-                const urlParams = new URLSearchParams(window.location.search);
-                const forceCheck = urlParams.get('checkUpdate') === '1';
-
-                if (!targetUrl) {
-                    if (forceCheck) {
-                        detectedUpdateInfo = { targetUrl: null, remoteSig: 'preview_next', remoteBytes: 0 };
-                        hasUpdate = true;
-                    }
+                if (window.__PENDING_UPDATE_INFO__) {
+                    detectedUpdateInfo = window.__PENDING_UPDATE_INFO__;
+                    hasUpdate = true;
                 } else {
-                    const sep = targetUrl.includes('?') ? '&' : '?';
-                    const res = await fetch(`${targetUrl}${sep}_vcheck=${Date.now()}`, {
-                        cache: 'no-store'
-                    });
-                    if (res.ok) {
-                        const remoteText = await res.text();
-                        const remoteSig = computeAppSignature(remoteText);
-                        const baselineSig = savedSig || currentSig;
+                    const targetUrl = getCheckTargetUrl();
+                    const currentSig = getCurrentDocumentSignature();
+                    const savedSig = localStorage.getItem(APP_VERSION_STORAGE_KEY);
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const forceCheck = urlParams.get('checkUpdate') === '1';
 
-                        if (forceCheck || (baselineSig && remoteSig && remoteSig !== baselineSig)) {
-                            detectedUpdateInfo = {
-                                targetUrl: targetUrl,
-                                remoteSig: remoteSig,
-                                remoteBytes: new TextEncoder().encode(remoteText).length
-                            };
+                    if (!targetUrl) {
+                        if (forceCheck) {
+                            detectedUpdateInfo = { targetUrl: null, remoteSig: 'preview_next', remoteBytes: 0 };
                             hasUpdate = true;
+                        }
+                    } else {
+                        const sep = targetUrl.includes('?') ? '&' : '?';
+                        const res = await fetch(`${targetUrl}${sep}_vcheck=${Date.now()}`, {
+                            cache: 'no-store'
+                        });
+                        if (res.ok) {
+                            const remoteText = await res.text();
+                            const remoteSig = computeAppSignature(remoteText);
+                            const baselineSig = savedSig || currentSig;
+
+                            if (forceCheck || (baselineSig && remoteSig && remoteSig !== baselineSig)) {
+                                const verMatch = remoteText.match(/CURRENT_BUNDLE_VERSION\s*=\s*['"]([^'"]+)['"]/);
+                                detectedUpdateInfo = {
+                                    targetUrl: targetUrl,
+                                    remoteSig: remoteSig,
+                                    remoteHtml: remoteText,
+                                    nextVer: verMatch ? verMatch[1] : '最新バージョン',
+                                    remoteBytes: new TextEncoder().encode(remoteText).length
+                                };
+                                hasUpdate = true;
+                            }
                         }
                     }
                 }
@@ -3175,7 +3244,7 @@
                         <svg class="w-5 h-5 text-purple-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                         </svg>
-                        <span>新しいアップデートが見つかりました。</span>
+                        <span>新しいバージョンが見つかりました。</span>
                     `;
                 }
                 openAppUpdateModal();
@@ -3251,7 +3320,8 @@
             // バックグラウンドで最新のHTMLデータを確実に取得（キャッシュ完全無効）
             const fetchLatestTask = (async () => {
                 if (!targetUrl) {
-                    fetchedLatestHtml = document.documentElement ? document.documentElement.outerHTML : '';
+                    fetchedLatestHtml = (detectedUpdateInfo && detectedUpdateInfo.remoteHtml)
+                        || (document.documentElement ? document.documentElement.outerHTML : '');
                     networkCompleted = true;
                     return;
                 }
@@ -3274,6 +3344,9 @@
                 } catch (e) {
                     // 通信エラー時もリロード処理へ進める
                 } finally {
+                    if (!fetchedLatestHtml && detectedUpdateInfo && detectedUpdateInfo.remoteHtml) {
+                        fetchedLatestHtml = detectedUpdateInfo.remoteHtml;
+                    }
                     networkCompleted = true;
                 }
             })();
@@ -3313,11 +3386,17 @@
 
             await fetchLatestTask;
 
-            // 取得した最新HTMLの署名を保存し、古いCache APIやService Workerをクリアして確実に最新版を反映
+            // 取得した最新HTMLの署名・本体を「インストール済みバージョン」として保存し、古いキャッシュを破棄してリロード
             try {
-                if (fetchedLatestHtml) {
-                    const newSig = computeAppSignature(fetchedLatestHtml);
+                const finalHtml = fetchedLatestHtml || (detectedUpdateInfo && detectedUpdateInfo.remoteHtml) || '';
+                if (finalHtml) {
+                    const newSig = computeAppSignature(finalHtml);
+                    const verMatch = finalHtml.match(/CURRENT_BUNDLE_VERSION\s*=\s*['"]([^'"]+)['"]/);
                     localStorage.setItem(APP_VERSION_STORAGE_KEY, newSig);
+                    localStorage.setItem(APP_INSTALLED_HTML_KEY, finalHtml);
+                    if (verMatch) {
+                        localStorage.setItem(APP_INSTALLED_VER_KEY, verMatch[1]);
+                    }
                 } else if (detectedUpdateInfo && detectedUpdateInfo.remoteSig) {
                     localStorage.setItem(APP_VERSION_STORAGE_KEY, detectedUpdateInfo.remoteSig);
                 }
@@ -3337,6 +3416,12 @@
         }
 
         window.onload = function () {
+            // 新バージョンが公開されていても、アップデートを実行するまでは前回バージョン（ver2.3）で実行
+            if (ensureRunningInstalledVersion()) {
+                return;
+            }
+
+            updateVersionBadgesUI();
             setupAppIconsAndManifest();
             let loadedFromHash = false;
             try {
