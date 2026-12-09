@@ -3,7 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#7e22ce">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Forms Quiz">
     <title>Forms Quiz - URLで共有できるテスト作成ツール</title>
+    <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237e22ce'/%3E%3Cpath d='M24 16H20a4 4 0 0 0-4 4v24a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4V20a4 4 0 0 0-4-4h-4M24 16a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4M24 16a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4m-13 18 4 4 9-9' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link id="app-apple-touch-icon" rel="apple-touch-icon" href="">
+    <link id="app-manifest" rel="manifest" href="">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- MQTT.js (MQTT over WebSocket) & LZ-String (URL圧縮) -->
@@ -241,13 +247,26 @@
                                     <select id="set-min-submit" onchange="updateSetting('minSubmitMinutes', parseInt(this.value, 10))"
                                         class="w-72 border-2 border-purple-600 rounded-xl px-4 py-3 text-base font-bold text-gray-900 outline-none bg-white">
                                         <option value="0">制限なし（すぐ送信可能）</option>
-                                        <option value="1">開始後 1 分間は送信禁止</option>
-                                        <option value="3">開始後 3 分間は送信禁止</option>
                                         <option value="5">開始後 5 分間は送信禁止</option>
                                         <option value="10">開始後 10 分間は送信禁止</option>
                                         <option value="15">開始後 15 分間は送信禁止</option>
                                         <option value="20">開始後 20 分間は送信禁止</option>
+                                        <option value="25">開始後 25 分間は送信禁止</option>
                                         <option value="30">開始後 30 分間は送信禁止</option>
+                                        <option value="35">開始後 35 分間は送信禁止</option>
+                                        <option value="40">開始後 40 分間は送信禁止</option>
+                                        <option value="45">開始後 45 分間は送信禁止</option>
+                                        <option value="50">開始後 50 分間は送信禁止</option>
+                                        <option value="55">開始後 55 分間は送信禁止</option>
+                                        <option value="60">開始後 60 分間は送信禁止</option>
+                                        <option value="65">開始後 65 分間は送信禁止</option>
+                                        <option value="70">開始後 70 分間は送信禁止</option>
+                                        <option value="75">開始後 75 分間は送信禁止</option>
+                                        <option value="80">開始後 80 分間は送信禁止</option>
+                                        <option value="85">開始後 85 分間は送信禁止</option>
+                                        <option value="90">開始後 90 分間は送信禁止</option>
+                                        <option value="95">開始後 95 分間は送信禁止</option>
+                                        <option value="100">開始後 100 分間は送信禁止</option>
                                     </select>
                                 </div>
                             </div>
@@ -300,16 +319,11 @@
                             </div>
 
                             <div class="border border-gray-200 rounded-2xl p-6 space-y-4">
-                                <div class="flex flex-wrap items-end justify-between gap-4">
-                                    <div class="space-y-1.5">
-                                        <label class="block text-xs font-bold text-gray-500">部屋番号（4桁または好きな英数字・空欄で自動発行）</label>
-                                        <div class="flex flex-wrap items-center gap-3">
-                                            <input id="input-teacher-room-code" type="text" maxlength="24" placeholder="例: 1234 や class3A"
-                                                class="w-56 border border-gray-300 focus:border-purple-700 rounded-xl px-4 py-2.5 text-lg font-extrabold text-purple-700 tracking-wider outline-none">
-                                            <span id="teacher-room-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600">未接続</span>
-                                        </div>
-                                    </div>
+                                <div class="space-y-1.5">
+                                    <label class="block text-xs font-bold text-gray-500">部屋番号（4桁または好きな英数字・空欄で自動発行）</label>
                                     <div class="flex flex-wrap items-center gap-3">
+                                        <input id="input-teacher-room-code" type="text" maxlength="24" placeholder="例: 1234 や class3A"
+                                            class="w-48 sm:w-52 border border-gray-300 focus:border-purple-700 rounded-xl px-4 py-2.5 text-lg font-extrabold text-purple-700 tracking-wider outline-none">
                                         <button type="button" onclick="createTeacherMqttRoom()"
                                             class="px-5 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow-sm transition">
                                             配信部屋を作成・開始
@@ -318,6 +332,7 @@
                                             class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
                                             問題・設定を全員に反映
                                         </button>
+                                        <span id="teacher-room-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600">未接続</span>
                                     </div>
                                 </div>
                                 <p id="teacher-room-code-display" class="text-xs font-bold text-gray-500">現在の配信部屋: 未作成</p>
@@ -609,7 +624,13 @@
                 if (badge) badge.classList.add('hidden');
                 if (actions) actions.classList.add('hidden');
                 if (tabs) tabs.classList.add('hidden');
-                if (loginBtn) loginBtn.classList.remove('hidden');
+                if (loginBtn) {
+                    if (isTestStarted && !isTestSubmitted) {
+                        loginBtn.classList.add('hidden');
+                    } else {
+                        loginBtn.classList.remove('hidden');
+                    }
+                }
                 currentMode = 'answer';
                 applyModeView('answer');
             }
@@ -617,7 +638,7 @@
 
         function switchMode(targetMode) {
             if (!isAdminMode && targetMode !== 'answer') return;
-            if (currentMode === 'settings' && targetMode !== 'settings' && hasUnsavedSettingsChanges) {
+            if (currentMode === 'settings' && targetMode !== 'settings') {
                 saveSettingsWithFeedback(() => {
                     applyModeView(targetMode);
                 });
@@ -699,12 +720,20 @@
         }
 
         function logoutAdmin() {
-            isAdminMode = false;
-            isTestStarted = false;
-            isTestSubmitted = false;
-            currentMode = 'answer';
-            updateAdminUI();
-            showToast('管理者モードを終了しました');
+            const finishLogout = () => {
+                isAdminMode = false;
+                isTestStarted = false;
+                isTestSubmitted = false;
+                currentMode = 'answer';
+                updateAdminUI();
+                showToast('管理者モードを終了しました');
+            };
+
+            if (currentMode === 'settings' || hasUnsavedSettingsChanges) {
+                saveSettingsWithFeedback(finishLogout);
+            } else {
+                saveSettingsWithFeedback(finishLogout);
+            }
         }
 
         // -------------------- 問題作成エディタ --------------------
@@ -1577,15 +1606,18 @@
         }
 
         function applyReceivedQuizData(newQuizData, code, viaLabel) {
-            quizData = newQuizData;
-            if (!studentNtfyTopicInput && quizData.settings && quizData.settings.ntfyTopic) {
+            quizData = Object.assign(createEmptyQuizData(), newQuizData);
+            quizData.settings = Object.assign(createEmptyQuizData().settings, newQuizData.settings || {});
+            if (quizData.settings && quizData.settings.ntfyTopic) {
                 studentNtfyTopicInput = quizData.settings.ntfyTopic;
             }
             setStudentPeerError('');
             const statusEl = document.getElementById('student-peer-status');
             if (statusEl) statusEl.textContent = `部屋番号「${code}」から問題を受信しました（${viaLabel}）`;
-            renderAnswerView();
-            showToast(`部屋番号「${code}」の問題・設定を受信しました`, 'success');
+            if (!isAdminMode) {
+                renderAnswerView();
+            }
+            showToast(`最新の問題・設定がリアルタイムで反映されました（${viaLabel}）`, 'success');
         }
 
         function applyRemoteUnlockFromTeacher() {
@@ -1895,6 +1927,7 @@
 
             sendNtfyNotification('テスト開始', `受験者: ${studentName}\nテスト: ${quizData.title || '無題のテスト'}`);
             sendStudentStatusToTeacher('受験中');
+            updateAdminUI();
             renderAnswerView();
         }
 
@@ -1964,6 +1997,7 @@
                 sendStudentStatusToTeacher('提出完了', `${earned}/${total}点`, false, earned, total, submittedTimeStr);
             }
 
+            updateAdminUI();
             renderResultView(document.getElementById('view-answer'), quizData.title || '無題のテスト', total);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -2103,6 +2137,17 @@
             }
         });
 
+        window.addEventListener('storage', e => {
+            if (!isAdminMode && studentRoomCode && e.key === LOCAL_ROOM_STORAGE_PREFIX + studentRoomCode && e.newValue) {
+                try {
+                    const parsed = JSON.parse(e.newValue);
+                    if (parsed && parsed.quizData) {
+                        applyReceivedQuizData(parsed.quizData, studentRoomCode, 'リアルタイム同期');
+                    }
+                } catch (err) {}
+            }
+        });
+
         // -------------------- ユーティリティ --------------------
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
@@ -2133,7 +2178,119 @@
         }
 
         // -------------------- 初期化 --------------------
+        function setupAppIconsAndManifest() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                // 背景の紫角丸スクエア (#7e22ce)
+                const r = 112;
+                ctx.fillStyle = '#7e22ce';
+                ctx.beginPath();
+                ctx.moveTo(r, 0);
+                ctx.lineTo(512 - r, 0);
+                ctx.quadraticCurveTo(512, 0, 512, r);
+                ctx.lineTo(512, 512 - r);
+                ctx.quadraticCurveTo(512, 512, 512 - r, 512);
+                ctx.lineTo(r, 512);
+                ctx.quadraticCurveTo(0, 512, 0, 512 - r);
+                ctx.lineTo(0, r);
+                ctx.quadraticCurveTo(0, 0, r, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                // 白いクリップボード＋チェックマークを描画
+                ctx.save();
+                ctx.scale(512 / 24, 512 / 24);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.lineCap = 'round';
+                ctx.lineLinejoin = 'round';
+
+                // クリップボード外枠
+                ctx.beginPath();
+                ctx.moveTo(9, 5);
+                ctx.lineTo(7, 5);
+                ctx.arcTo(5, 5, 5, 7, 2);
+                ctx.lineTo(5, 19);
+                ctx.arcTo(5, 21, 7, 21, 2);
+                ctx.lineTo(17, 21);
+                ctx.arcTo(19, 21, 19, 19, 2);
+                ctx.lineTo(19, 7);
+                ctx.arcTo(19, 5, 17, 5, 2);
+                ctx.lineTo(15, 5);
+                ctx.stroke();
+
+                // 上部クリップ部分
+                ctx.beginPath();
+                ctx.moveTo(9, 5);
+                ctx.arcTo(9, 7, 11, 7, 2);
+                ctx.lineTo(13, 7);
+                ctx.arcTo(15, 7, 15, 5, 2);
+                ctx.arcTo(15, 3, 13, 3, 2);
+                ctx.lineTo(11, 3);
+                ctx.arcTo(9, 3, 9, 5, 2);
+                ctx.closePath();
+                ctx.stroke();
+
+                // チェックマーク
+                ctx.beginPath();
+                ctx.moveTo(9, 14);
+                ctx.lineTo(11, 16);
+                ctx.lineTo(15, 12);
+                ctx.stroke();
+                ctx.restore();
+
+                const pngDataUrl = canvas.toDataURL('image/png');
+
+                // ファビコン＆Apple Touch Icon設定
+                const faviconEl = document.getElementById('app-favicon');
+                if (faviconEl) {
+                    faviconEl.type = 'image/png';
+                    faviconEl.href = pngDataUrl;
+                }
+                const appleIconEl = document.getElementById('app-apple-touch-icon');
+                if (appleIconEl) {
+                    appleIconEl.href = pngDataUrl;
+                }
+
+                // 動的 Web App Manifest（ページとしてインストール時のアイコン用）
+                const manifestObj = {
+                    name: 'Forms Quiz - URLで共有できるテスト作成ツール',
+                    short_name: 'Forms Quiz',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#f0ebf8',
+                    theme_color: '#7e22ce',
+                    icons: [
+                        {
+                            src: pngDataUrl,
+                            sizes: '192x192',
+                            type: 'image/png',
+                            purpose: 'any maskable'
+                        },
+                        {
+                            src: pngDataUrl,
+                            sizes: '512x512',
+                            type: 'image/png',
+                            purpose: 'any maskable'
+                        }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestEl = document.getElementById('app-manifest');
+                if (manifestEl) {
+                    manifestEl.href = manifestUrl;
+                }
+            } catch (e) {}
+        }
+
         window.onload = function () {
+            setupAppIconsAndManifest();
             let loadedFromHash = false;
             try {
                 const hash = window.location.hash || '';
