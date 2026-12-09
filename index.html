@@ -164,6 +164,10 @@
                                 class="w-full text-left px-4 py-3 rounded-xl text-base font-bold text-gray-700 hover:bg-gray-100 transition">
                                 配信部屋を作る（MQTT）
                             </button>
+                            <button id="stab-update" type="button" onclick="switchSettingsTab('update')"
+                                class="w-full text-left px-4 py-3 rounded-xl text-base font-bold text-gray-700 hover:bg-gray-100 transition">
+                                アップデートを確認
+                            </button>
                         </nav>
 
                         <div class="pt-6 mt-6 border-t border-gray-200/60">
@@ -357,6 +361,29 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- タブ6：アップデートを確認 -->
+                        <div id="spanel-update" class="hidden space-y-6">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-lg font-extrabold text-gray-900">アプリのアップデート確認</h3>
+                                    <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">現在 ver1.4</span>
+                                </div>
+                                <p class="text-sm text-gray-500">最新バージョンのプログラムが公開されているか手動で確認します。新しいバージョンが見つかった場合は更新画面が表示されます。</p>
+                            </div>
+
+                            <div class="border border-gray-200 rounded-2xl p-6 space-y-4">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <button id="btn-manual-update-check" type="button" onclick="manualCheckForAppUpdate()"
+                                        class="px-6 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow-sm transition">
+                                        アップデートを確認
+                                    </button>
+                                </div>
+
+                                <!-- 確認結果のわかりやすい表示エリア -->
+                                <div id="manual-update-result-box" class="hidden rounded-xl border px-5 py-4 text-sm font-bold flex items-center gap-3"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -485,7 +512,7 @@
 
     <!-- 左下固定：現在のバージョン表示 -->
     <div id="app-version-badge" class="fixed bottom-4 left-4 z-40 px-3 py-1 rounded-full bg-white/90 text-gray-500 text-[11px] font-bold shadow-xs border border-gray-200/80 select-none">
-        ver1.3
+        ver1.4
     </div>
 
     <!-- F. アプリ新バージョン検知・アップデート進捗モーダル -->
@@ -989,7 +1016,7 @@
         // -------------------- 設定画面ロジック --------------------
         function switchSettingsTab(tabName) {
             currentSettingsTab = tabName;
-            ['security', 'schedule', 'ntfy', 'notices', 'peer'].forEach(t => {
+            ['security', 'schedule', 'ntfy', 'notices', 'peer', 'update'].forEach(t => {
                 const btn = document.getElementById('stab-' + t);
                 const panel = document.getElementById('spanel-' + t);
                 if (btn) {
@@ -2515,6 +2542,91 @@
                 }
             } catch (e) {
                 // オフラインやローカルfile://環境などでfetch不可の場合は静かにスキップ
+            }
+        }
+
+        async function manualCheckForAppUpdate() {
+            const btn = document.getElementById('btn-manual-update-check');
+            const resultBox = document.getElementById('manual-update-result-box');
+
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '確認中...';
+                btn.classList.add('opacity-70', 'cursor-not-allowed');
+            }
+            if (resultBox) {
+                resultBox.className = 'rounded-xl border border-purple-200 bg-purple-50 text-purple-800 px-5 py-4 text-sm font-bold flex items-center gap-3';
+                resultBox.innerHTML = `
+                    <div class="w-4 h-4 border-2 border-purple-300 border-t-purple-700 rounded-full animate-spin shrink-0"></div>
+                    <span>最新バージョンを確認しています...</span>
+                `;
+            }
+
+            let hasUpdate = false;
+
+            try {
+                const targetUrl = getCheckTargetUrl();
+                const currentSig = getCurrentDocumentSignature();
+                const savedSig = localStorage.getItem(APP_VERSION_STORAGE_KEY);
+                const urlParams = new URLSearchParams(window.location.search);
+                const forceCheck = urlParams.get('checkUpdate') === '1';
+
+                if (!targetUrl) {
+                    if (forceCheck) {
+                        detectedUpdateInfo = { targetUrl: null, remoteSig: 'preview_next', remoteBytes: 0 };
+                        hasUpdate = true;
+                    }
+                } else {
+                    const sep = targetUrl.includes('?') ? '&' : '?';
+                    const res = await fetch(`${targetUrl}${sep}_vcheck=${Date.now()}`, {
+                        cache: 'no-store'
+                    });
+                    if (res.ok) {
+                        const remoteText = await res.text();
+                        const remoteSig = computeAppSignature(remoteText);
+                        const baselineSig = savedSig || currentSig;
+
+                        if (forceCheck || (baselineSig && remoteSig && remoteSig !== baselineSig)) {
+                            detectedUpdateInfo = {
+                                targetUrl: targetUrl,
+                                remoteSig: remoteSig,
+                                remoteBytes: new TextEncoder().encode(remoteText).length
+                            };
+                            hasUpdate = true;
+                        }
+                    }
+                }
+            } catch (e) {
+                hasUpdate = false;
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'アップデートを確認';
+                    btn.classList.remove('opacity-70', 'cursor-not-allowed');
+                }
+            }
+
+            if (hasUpdate) {
+                if (resultBox) {
+                    resultBox.className = 'rounded-xl border border-purple-200 bg-purple-50 text-purple-800 px-5 py-4 text-sm font-bold flex items-center gap-3';
+                    resultBox.innerHTML = `
+                        <svg class="w-5 h-5 text-purple-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        <span>新しいアップデートが見つかりました。</span>
+                    `;
+                }
+                openAppUpdateModal();
+            } else {
+                if (resultBox) {
+                    resultBox.className = 'rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 px-5 py-4 text-sm font-bold flex items-center gap-3';
+                    resultBox.innerHTML = `
+                        <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span>現在利用できるアップデートはありません。</span>
+                    `;
+                }
             }
         }
 
