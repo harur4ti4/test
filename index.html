@@ -12,8 +12,8 @@
     <link id="app-manifest" rel="manifest" href="">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- MQTT.js (MQTT over WebSocket) & LZ-String (URL圧縮) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
+    <!-- Gun.js (分散リアルタイム同期エンジン) & LZ-String (URL圧縮) -->
+    <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
     <!-- Google Fonts: Inter & Noto Sans JP -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -343,17 +343,17 @@
                         <div id="spanel-peer" class="hidden space-y-6">
                             <div class="space-y-1.5">
                                 <div class="flex items-center gap-2">
-                                    <h3 class="text-lg font-extrabold text-gray-900">ライブ配信部屋を作る（MQTT over WebSocket）</h3>
-                                    <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">軽量リアルタイム通信</span>
+                                    <h3 class="text-lg font-extrabold text-gray-900">ライブ配信部屋を作る（Gun.js）</h3>
+                                    <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">分散リアルタイム通信</span>
                                 </div>
-                                <p class="text-sm text-gray-500">4桁の部屋番号や好きな英数字を指定して配信部屋を作成し、同じ部屋番号を入力した生徒へ問題・設定を一斉配信します。回答結果・点数の自動回収や遠隔ロック解除も行えます。</p>
+                                <p class="text-sm text-gray-500">4〜6桁の部屋番号や好きな合言葉を指定して配信部屋を作成し、同じ部屋番号を入力した生徒へ問題・設定を一斉配信します。回答結果・点数の自動回収や遠隔ロック解除も行えます。</p>
                             </div>
 
                             <div class="border border-gray-200 rounded-2xl p-6 space-y-4">
                                 <div class="space-y-1.5">
-                                    <label class="block text-xs font-bold text-gray-500">部屋番号（4桁または好きな英数字・空欄で自動発行）</label>
+                                    <label class="block text-xs font-bold text-gray-500">部屋番号（6桁または好きな合言葉・空欄で自動発行）</label>
                                     <div class="flex flex-wrap items-center gap-3">
-                                        <input id="input-teacher-room-code" type="text" maxlength="24" placeholder="例: 1234 や class3A"
+                                        <input id="input-teacher-room-code" type="text" maxlength="24" placeholder="例: 123456 や class3A"
                                             class="w-48 sm:w-52 border border-gray-300 focus:border-purple-700 rounded-xl px-4 py-2.5 text-lg font-extrabold text-purple-700 tracking-wider outline-none">
                                         <button type="button" onclick="createTeacherMqttRoom()"
                                             class="px-5 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow-sm transition">
@@ -369,7 +369,7 @@
                                 <p id="teacher-room-code-display" class="text-xs font-bold text-gray-500">現在の配信部屋: 未作成</p>
                             </div>
 
-                            <!-- MQTT接続エラー表示エリア -->
+                            <!-- 通信接続エラー表示エリア -->
                             <div id="teacher-peer-error" class="hidden text-sm font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3"></div>
 
                             <div class="space-y-2.5">
@@ -437,24 +437,24 @@
                             </div>
 
                             <div class="space-y-3.5">
-                                <!-- 1. MQTT.js -->
+                                <!-- 1. Gun.js -->
                                 <div class="border border-gray-200 rounded-2xl p-5 bg-gray-50/40 space-y-1.5">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <span class="text-base font-extrabold text-gray-900">MQTT.js（MQTT over WebSocket クライアント）</span>
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">MIT License</span>
+                                        <span class="text-base font-extrabold text-gray-900">Gun.js（分散リアルタイムデータベース・同期エンジン）</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">MIT / Apache 2.0 / Zlib</span>
                                     </div>
-                                    <p class="text-xs text-gray-600">配信部屋における先生・生徒間のリアルタイム問題配信、回答回収、遠隔ロック解除、個別相談通信に使用しています。</p>
-                                    <p class="text-xs text-gray-500">出典：<a href="https://github.com/mqttjs/MQTT.js" target="_blank" rel="noopener noreferrer" class="text-purple-700 underline hover:text-purple-900 break-all">https://github.com/mqttjs/MQTT.js</a></p>
+                                    <p class="text-xs text-gray-600">配信部屋における先生・生徒間のリアルタイム問題配信、回答回収、画面離脱通知、遠隔ロック解除、個別相談通信に使用しています。</p>
+                                    <p class="text-xs text-gray-500">出典：<a href="https://github.com/amark/gun" target="_blank" rel="noopener noreferrer" class="text-purple-700 underline hover:text-purple-900 break-all">https://github.com/amark/gun</a></p>
                                 </div>
 
-                                <!-- 2. EMQX / HiveMQ Public MQTT Broker -->
+                                <!-- 2. Gun Public Relay Peers -->
                                 <div class="border border-gray-200 rounded-2xl p-5 bg-gray-50/40 space-y-1.5">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <span class="text-base font-extrabold text-gray-900">EMQX Public MQTT Broker / HiveMQ Public MQTT Broker</span>
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">外部連携ブローカーAPI</span>
+                                        <span class="text-base font-extrabold text-gray-900">Gun Public Relay Peers（公開リレーピア）</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">外部連携リレーAPI</span>
                                     </div>
-                                    <p class="text-xs text-gray-600">WebSocket（WSS）経由でMQTTメッセージを中継する公開ブローカーサービスとして連携しています。</p>
-                                    <p class="text-xs text-gray-500">出典：<a href="https://www.emqx.com/en/mqtt/public-mqtt5-broker" target="_blank" rel="noopener noreferrer" class="text-purple-700 underline hover:text-purple-900 break-all">https://www.emqx.com/en/mqtt/public-mqtt5-broker</a> / <a href="https://www.hivemq.com/mqtt/public-mqtt-broker/" target="_blank" rel="noopener noreferrer" class="text-purple-700 underline hover:text-purple-900 break-all">https://www.hivemq.com/mqtt/public-mqtt-broker/</a></p>
+                                    <p class="text-xs text-gray-600">HTTPS/WebSocket経由でGun.jsのグラフデータを中継する公開リレーサーバーとして連携しています。</p>
+                                    <p class="text-xs text-gray-500">出典：<a href="https://gun.eco/docs/Relay-Peer" target="_blank" rel="noopener noreferrer" class="text-purple-700 underline hover:text-purple-900 break-all">https://gun.eco/docs/Relay-Peer</a></p>
                                 </div>
 
                                 <!-- 3. ntfy -->
@@ -833,11 +833,13 @@
         const CURRENT_BUNDLE_VERSION = 'ver2.9';
         const LOCAL_QUIZ_STORAGE_KEY = 'forms_quiz_draft_v1';
         const SUBMITTED_LOCK_PREFIX = 'forms_quiz_submitted_';
-        const MQTT_BROKER_URLS = [
-            'wss://broker.emqx.io:8084/mqtt',
-            'wss://broker.hivemq.com:8884/mqtt'
+        const GUN_RELAY_PEERS = [
+            'https://gun-manhattan.herokuapp.com/gun',
+            'https://peer.wallie.io/gun',
+            'https://gun-us.herokuapp.com/gun',
+            'https://relay.peer.ooo/gun'
         ];
-        const MQTT_TOPIC_PREFIX = 'forms-quiz-live-2026-v2/';
+        const GUN_ROOM_KEY_PREFIX = 'harur4ti4-quiz-';
         const LOCAL_ROOM_STORAGE_PREFIX = 'forms_quiz_local_room_';
 
         let quizData = null;
@@ -864,18 +866,24 @@
         let cheatingReason = '';
         let cheatingTime = '';
 
-        // MQTT over WebSocket 通信状態
-        let teacherMqttClient = null;
+        // Gun.js リアルタイム通信状態
+        let teacherGunInstance = null;
+        let teacherGunRoomNode = null;
         let teacherRoomCode = '';
-        let teacherBrokerIndex = 0;
         let teacherConnectTimeoutTimer = null;
+        let teacherHeartbeatTimer = null;
         let connectedStudents = {}; // { clientId: { clientId, name, status, score, earned, total, submittedTime, isAlert, updatedAt } }
+        let processedTeacherConsultIds = {};
         let studentRenderThrottleTimer = null;
 
-        let studentMqttClient = null;
-        let studentBrokerIndex = 0;
+        let studentGunInstance = null;
+        let studentGunRoomNode = null;
         let studentConnectTimeoutTimer = null;
+        let studentHeartbeatTimer = null;
         let studentMqttRestrictionMessage = '';
+        let lastAppliedQuizTs = 0;
+        let lastAppliedUnlockTs = 0;
+        let processedTeacherReplyIds = {};
         const studentClientId = 'stu_' + Math.random().toString(36).slice(2, 10);
 
         // 個別相談（生徒 -> 配信部屋作成者のみ）状態管理
@@ -1645,37 +1653,83 @@
             const topic = getActiveNtfyTopic();
             if (!topic) return false;
             try {
-                await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
                     method: 'POST',
                     headers: {
-                        'Title': encodeURIComponent(title),
+                        'Title': title,
                         'Priority': priority
                     },
                     body: message
                 });
-                return true;
+                return res.ok;
             } catch (e) {
                 return false;
             }
         }
 
         async function sendTestNtfyNotification() {
-            const topic = (document.getElementById('set-ntfy-topic')?.value || '').trim();
+            const topic = getActiveNtfyTopic();
             if (!topic) {
-                showToast('先にトピック名（合言葉）を入力してください', 'error');
+                showToast('ntfy トピック名を入力してください', 'error');
                 return;
             }
-            updateSetting('ntfyTopic', topic);
-            const ok = await sendNtfyNotification('Forms Quiz テスト通知', 'ntfy プッシュ通知の連携テストに成功しました。', 'default');
-            if (ok) showToast(`トピック「${topic}」へテスト通知を送信しました`, 'success');
-            else showToast('通知の送信に失敗しました（ネットワークを確認してください）', 'error');
+            const ok = await sendNtfyNotification('Forms Quiz テスト通知', 'ntfy プッシュ通知の連携テストに成功しました。');
+            if (ok) {
+                showToast(`トピック「${topic}」へテスト通知を送信しました`, 'success');
+            } else {
+                showToast('通知の送信に失敗しました（ネットワークまたはトピック名を確認してください）', 'error');
+            }
         }
 
-        // -------------------- MQTT over WebSocket リアルタイム通信 --------------------
-        function getMqttConnectFn() {
-            if (window.mqtt && typeof window.mqtt.connect === 'function') return window.mqtt.connect.bind(window.mqtt);
-            if (window.mqtt && window.mqtt.default && typeof window.mqtt.default.connect === 'function') return window.mqtt.default.connect.bind(window.mqtt.default);
-            return null;
+        // -------------------- Gun.js リアルタイム通信 --------------------
+        function createGunClient() {
+            if (typeof window.Gun !== 'function') return null;
+            try {
+                return window.Gun({
+                    peers: GUN_RELAY_PEERS,
+                    localStorage: false,
+                    radisk: false
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function checkGunRelayConnectivity(gunInst, timeoutMs = 4500) {
+            return new Promise(resolve => {
+                if (!gunInst) {
+                    resolve(false);
+                    return;
+                }
+                let settled = false;
+                const finish = (ok) => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    resolve(ok);
+                };
+                const timer = setTimeout(() => {
+                    // Gun内部で接続済みピアが1つでもあれば接続成功とみなす
+                    try {
+                        const peers = gunInst._.opt && gunInst._.opt.peers ? Object.values(gunInst._.opt.peers) : [];
+                        const hasOpenWire = peers.some(p => p && p.wire && p.wire.readyState === 1);
+                        finish(hasOpenWire);
+                    } catch (e) {
+                        finish(false);
+                    }
+                }, timeoutMs);
+
+                try {
+                    gunInst.on('hi', () => {
+                        finish(true);
+                    });
+                } catch (e) {}
+
+                // ping書き込みでピア接続を即座にトリガー
+                try {
+                    gunInst.get('harur4ti4-quiz-ping').put({ ts: Date.now() });
+                } catch (e) {}
+            });
         }
 
         function showTeacherMqttError(msg) {
@@ -1690,28 +1744,23 @@
             }
         }
 
-        function createTeacherMqttRoom(brokerIdx = 0) {
+        async function createTeacherMqttRoom() {
             showTeacherMqttError('');
             if (teacherConnectTimeoutTimer) {
                 clearTimeout(teacherConnectTimeoutTimer);
                 teacherConnectTimeoutTimer = null;
             }
-
-            const connectFn = getMqttConnectFn();
-            if (!connectFn) {
-                const errMsg = 'MQTTクライアントライブラリの読み込みに失敗しました。ページを再読み込みしてください。';
-                showTeacherMqttError(errMsg);
-                showToast(errMsg, 'error');
-                return;
+            if (teacherHeartbeatTimer) {
+                clearInterval(teacherHeartbeatTimer);
+                teacherHeartbeatTimer = null;
             }
 
             const rawInput = (document.getElementById('input-teacher-room-code')?.value || '').trim();
-            const roomCode = rawInput || String(Math.floor(1000 + Math.random() * 9000));
+            const roomCode = rawInput || String(Math.floor(100000 + Math.random() * 900000));
             const inputEl = document.getElementById('input-teacher-room-code');
             if (inputEl) inputEl.value = roomCode;
 
             teacherRoomCode = roomCode;
-            teacherBrokerIndex = brokerIdx;
             saveDraftToLocal();
 
             // 同一ブラウザ内即時同期ストレージにも保存
@@ -1722,161 +1771,149 @@
                 }));
             } catch (e) {}
 
-            if (teacherMqttClient) {
-                try { teacherMqttClient.end(true); } catch (e) {}
-                teacherMqttClient = null;
-            }
-
             const badge = document.getElementById('teacher-room-status-badge');
             const display = document.getElementById('teacher-room-code-display');
             if (badge) {
-                badge.textContent = brokerIdx === 0 ? '接続中…' : '予備サーバーへ再接続中…';
+                badge.textContent = '接続中…';
                 badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
             }
             if (display) {
                 display.textContent = `現在の配信部屋: ${roomCode}`;
             }
 
-            const brokerUrl = MQTT_BROKER_URLS[brokerIdx % MQTT_BROKER_URLS.length];
-            const clientId = 'formsquiz_teacher_' + Math.random().toString(36).slice(2, 10);
-            let isSettled = false;
-
-            const handleFallbackOrFail = () => {
-                if (isSettled) return;
-                isSettled = true;
-                if (teacherConnectTimeoutTimer) {
-                    clearTimeout(teacherConnectTimeoutTimer);
-                    teacherConnectTimeoutTimer = null;
+            const gunInst = createGunClient();
+            if (!gunInst) {
+                const restrictedMsg = '通信制限のため下の『.jsonファイルをアップロード』から開始してください';
+                showTeacherMqttError(restrictedMsg);
+                if (badge) {
+                    badge.textContent = '通信制限・未接続';
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700';
                 }
-                if (teacherMqttClient) {
-                    try { teacherMqttClient.end(true); } catch (e) {}
-                    teacherMqttClient = null;
-                }
-                if (brokerIdx + 1 < MQTT_BROKER_URLS.length) {
-                    createTeacherMqttRoom(brokerIdx + 1);
-                } else {
-                    const restrictedMsg = '通信が制限されています。下の『.jsonファイルをアップロード』から開始してください';
-                    showTeacherMqttError(restrictedMsg);
-                    if (badge) {
-                        badge.textContent = '通信制限・未接続';
-                        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700';
-                    }
-                    showToast(restrictedMsg, 'error');
-                }
-            };
-
-            // 4秒以内にconnectイベントが完了しない場合は予備ブローカーへ切り替え・最終案内表示
-            teacherConnectTimeoutTimer = setTimeout(handleFallbackOrFail, 4000);
-
-            try {
-                teacherMqttClient = connectFn(brokerUrl, {
-                    clientId: clientId,
-                    clean: true,
-                    connectTimeout: 4000,
-                    reconnectPeriod: 0
-                });
-            } catch (err) {
-                handleFallbackOrFail();
+                showToast(restrictedMsg, 'error');
                 return;
             }
 
-            const quizTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/quiz`;
-            const statusWildcardTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/status/+`;
-            const consultWildcardTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/consult/+`;
+            teacherGunInstance = gunInst;
+            const roomNode = gunInst.get(GUN_ROOM_KEY_PREFIX + roomCode);
+            teacherGunRoomNode = roomNode;
 
-            teacherMqttClient.on('connect', () => {
-                if (isSettled) return;
-                isSettled = true;
-                if (teacherConnectTimeoutTimer) {
-                    clearTimeout(teacherConnectTimeoutTimer);
-                    teacherConnectTimeoutTimer = null;
+            // 生徒のリアルタイム状況・回答回収・画面離脱通知を購読
+            roomNode.get('students').map().on((data, stuId) => {
+                if (!data || typeof data !== 'object') return;
+                const clientId = data.clientId || stuId;
+                if (!clientId) return;
+
+                if (data.status === 'offline' || data.left === true) {
+                    if (connectedStudents[clientId]) {
+                        delete connectedStudents[clientId];
+                        if (activeTeacherReplyTargetId === clientId) {
+                            activeTeacherReplyTargetId = '';
+                            closeModal('modal-teacher-consult-reply');
+                        }
+                        scheduleRenderTeacherStudentList();
+                    }
+                    return;
                 }
+
+                const prev = connectedStudents[clientId];
+                connectedStudents[clientId] = Object.assign({}, prev || {}, {
+                    clientId: clientId,
+                    name: data.name || (prev && prev.name) || '名前未入力',
+                    status: data.status || '入室済',
+                    score: data.score || '',
+                    earned: data.earned ?? null,
+                    total: data.total ?? null,
+                    submittedTime: data.submittedTime || '',
+                    isAlert: Boolean(data.isAlert),
+                    updatedAt: Date.now()
+                });
+
+                if (data.isAlert && (!prev || !prev.isAlert || data.status !== prev.status)) {
+                    showToast(`【警告】${data.name || '生徒'}: ${data.status || '不正操作を検知しました'}`, 'error');
+                }
+                scheduleRenderTeacherStudentList();
+            });
+
+            // 生徒からの個別相談メッセージを購読
+            roomNode.get('consult').map().on((data, msgKey) => {
+                if (!data || typeof data !== 'object' || !data.clientId || !data.text) return;
+                const uniqueKey = msgKey || `${data.clientId}_${data.ts || data.time}_${data.text}`;
+                if (processedTeacherConsultIds[uniqueKey]) return;
+                processedTeacherConsultIds[uniqueKey] = true;
+
+                const prev = connectedStudents[data.clientId] || {
+                    clientId: data.clientId,
+                    name: data.name || '名前未入力',
+                    status: '入室済'
+                };
+                const messages = Array.isArray(prev.consultMessages) ? prev.consultMessages : [];
+                messages.push({
+                    sender: 'student',
+                    text: data.text,
+                    time: data.time || ''
+                });
+                connectedStudents[data.clientId] = Object.assign({}, prev, {
+                    name: data.name || prev.name || '名前未入力',
+                    consultMessages: messages,
+                    hasUnreadConsult: true,
+                    updatedAt: Date.now()
+                });
+                showToast(`【相談通知】${data.name || '生徒'} から個別相談が届きました`, 'info');
+                scheduleRenderTeacherStudentList();
+                if (activeTeacherReplyTargetId === data.clientId) {
+                    renderTeacherConsultThread();
+                }
+            });
+
+            // 問題・設定データをGunルートキーへ即時書き込み
+            publishQuizToMqttRoom(true);
+
+            // 公開リレーサーバーへの接続確認（全サーバー接続不可時のみ制限案内を表示）
+            const isConnected = await checkGunRelayConnectivity(gunInst, 4500);
+            if (isConnected) {
                 showTeacherMqttError('');
                 if (badge) {
                     badge.textContent = `配信中（部屋: ${roomCode}）`;
                     badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
                 }
-                teacherMqttClient.subscribe([statusWildcardTopic, consultWildcardTopic]);
-                publishQuizToMqttRoom(true);
                 showToast(`配信部屋「${roomCode}」を開始しました`, 'success');
-            });
+            } else {
+                const restrictedMsg = '通信制限のため下の『.jsonファイルをアップロード』から開始してください';
+                showTeacherMqttError(restrictedMsg);
+                if (badge) {
+                    badge.textContent = '通信制限・未接続';
+                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700';
+                }
+                showToast(restrictedMsg, 'error');
+            }
 
-            teacherMqttClient.on('message', (topic, message) => {
-                try {
-                    const rawStr = message.toString();
-                    if (!rawStr) return;
-                    const data = JSON.parse(rawStr);
-                    if (topic.includes('/status/') && data && data.clientId) {
-                        if (data.status === 'offline' || data.left === true) {
-                            if (connectedStudents[data.clientId]) {
-                                delete connectedStudents[data.clientId];
-                                if (activeTeacherReplyTargetId === data.clientId) {
-                                    activeTeacherReplyTargetId = '';
-                                    closeModal('modal-teacher-consult-reply');
-                                }
-                                scheduleRenderTeacherStudentList();
-                            }
-                            return;
-                        }
-                        const prev = connectedStudents[data.clientId];
-                        connectedStudents[data.clientId] = Object.assign({}, prev || {}, data, {
-                            updatedAt: Date.now()
-                        });
-                        if (data.isAlert && (!prev || !prev.isAlert || data.status !== prev.status)) {
-                            showToast(`【警告】${data.name || '生徒'}: ${data.status || '不正操作を検知しました'}`, 'error');
-                        }
-                        scheduleRenderTeacherStudentList();
-                    } else if (topic.includes('/consult/') && data && data.clientId && data.text) {
-                        const prev = connectedStudents[data.clientId] || {
-                            clientId: data.clientId,
-                            name: data.name || '名前未入力',
-                            status: '入室済'
-                        };
-                        const messages = Array.isArray(prev.consultMessages) ? prev.consultMessages : [];
-                        messages.push({
-                            sender: 'student',
-                            text: data.text,
-                            time: data.time || ''
-                        });
-                        connectedStudents[data.clientId] = Object.assign({}, prev, {
-                            name: data.name || prev.name || '名前未入力',
-                            consultMessages: messages,
-                            hasUnreadConsult: true,
-                            updatedAt: Date.now()
-                        });
-                        showToast(`【相談通知】${data.name || '生徒'} から個別相談が届きました`, 'info');
-                        scheduleRenderTeacherStudentList();
-                        if (activeTeacherReplyTargetId === data.clientId) {
-                            renderTeacherConsultThread();
-                        }
-                    }
-                } catch (e) {}
-            });
-
-            teacherMqttClient.on('error', () => {
-                handleFallbackOrFail();
-            });
+            // 後から入室した生徒も確実に最新問題を受け取れるよう定期的にheartbeat更新
+            teacherHeartbeatTimer = setInterval(() => {
+                if (teacherRoomCode && teacherGunRoomNode) {
+                    publishQuizToMqttRoom(true);
+                }
+            }, 15000);
         }
 
         function publishQuizToMqttRoom(silent = false) {
             if (!teacherRoomCode) return;
             saveDraftToLocal();
 
+            const updatedAt = Date.now();
             // 同一ブラウザ別タブ用即時同期
             try {
                 localStorage.setItem(LOCAL_ROOM_STORAGE_PREFIX + teacherRoomCode, JSON.stringify({
-                    updatedAt: Date.now(),
+                    updatedAt: updatedAt,
                     quizData: quizData
                 }));
             } catch (e) {}
 
-            if (teacherMqttClient && teacherMqttClient.connected) {
-                const quizTopic = `${MQTT_TOPIC_PREFIX}${teacherRoomCode}/quiz`;
-                const payload = JSON.stringify({
-                    updatedAt: Date.now(),
-                    quizData: quizData
+            if (teacherGunRoomNode) {
+                // Gun.jsはネスト配列をそのまま入れるとグラフ展開されるためJSON文字列として格納し完全性を保証
+                teacherGunRoomNode.get('quiz').put({
+                    updatedAt: updatedAt,
+                    payloadJson: JSON.stringify(quizData)
                 });
-                teacherMqttClient.publish(quizTopic, payload, { qos: 1, retain: true });
                 if (!silent) {
                     showToast(`部屋「${teacherRoomCode}」の全生徒へ問題・設定を一斉配信しました`, 'success');
                 }
@@ -1887,8 +1924,8 @@
 
         function broadcastSettingsToStudents() {
             saveSettingsWithFeedback(() => {
-                if (!teacherRoomCode) {
-                    createTeacherMqttRoom(0);
+                if (!teacherRoomCode || !teacherGunRoomNode) {
+                    createTeacherMqttRoom();
                 } else {
                     publishQuizToMqttRoom(false);
                 }
@@ -1896,15 +1933,15 @@
         }
 
         function remoteUnlockStudent(targetClientId) {
-            if (!teacherRoomCode || !teacherMqttClient || !teacherMqttClient.connected) {
+            if (!teacherRoomCode || !teacherGunRoomNode) {
                 showToast('配信部屋が接続されていません', 'error');
                 return;
             }
-            const cmdTopic = `${MQTT_TOPIC_PREFIX}${teacherRoomCode}/cmd/${targetClientId}`;
-            teacherMqttClient.publish(cmdTopic, JSON.stringify({
+            const unlockTs = Date.now();
+            teacherGunRoomNode.get('cmd').get(targetClientId).put({
                 action: 'unlock',
-                ts: Date.now()
-            }), { qos: 1 });
+                ts: unlockTs
+            });
 
             if (connectedStudents[targetClientId]) {
                 connectedStudents[targetClientId].isAlert = false;
@@ -2027,19 +2064,21 @@
             const text = (inputEl?.value || '').trim();
             if (!text || !activeTeacherReplyTargetId) return;
 
-            if (!teacherRoomCode || !teacherMqttClient || !teacherMqttClient.connected) {
+            if (!teacherRoomCode || !teacherGunRoomNode) {
                 showToast('配信部屋が接続されていません', 'error');
                 return;
             }
 
             const now = new Date();
             const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-            // 該当する生徒の専用トピックにのみ送信するため、他の生徒は絶対に閲覧できない
-            const replyTopic = `${MQTT_TOPIC_PREFIX}${teacherRoomCode}/reply/${activeTeacherReplyTargetId}`;
-            teacherMqttClient.publish(replyTopic, JSON.stringify({
+            const msgId = 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            // 該当する生徒の専用ノードにのみ送信
+            teacherGunRoomNode.get('reply').get(activeTeacherReplyTargetId).get(msgId).put({
+                id: msgId,
                 text: text,
-                time: timeStr
-            }), { qos: 1 });
+                time: timeStr,
+                ts: Date.now()
+            });
 
             const st = connectedStudents[activeTeacherReplyTargetId];
             if (st) {
@@ -2084,16 +2123,17 @@
             showToast('回収結果をCSVでダウンロードしました', 'success');
         }
 
-        function connectStudentToMqttRoom(roomCode, brokerIdx = 0) {
+        async function connectStudentToMqttRoom(roomCode) {
             if (!roomCode) return;
             studentRoomCode = roomCode;
-            studentBrokerIndex = brokerIdx;
-            if (brokerIdx === 0) {
-                studentMqttRestrictionMessage = '';
-            }
+            studentMqttRestrictionMessage = '';
             if (studentConnectTimeoutTimer) {
                 clearTimeout(studentConnectTimeoutTimer);
                 studentConnectTimeoutTimer = null;
+            }
+            if (studentHeartbeatTimer) {
+                clearInterval(studentHeartbeatTimer);
+                studentHeartbeatTimer = null;
             }
 
             // 同一ブラウザ内に配信部屋データがあれば即座に反映
@@ -2102,124 +2142,89 @@
                 if (localRaw) {
                     const parsed = JSON.parse(localRaw);
                     if (parsed && parsed.quizData) {
+                        lastAppliedQuizTs = parsed.updatedAt || Date.now();
                         applyReceivedQuizData(parsed.quizData, roomCode, 'ローカル同期');
                     }
                 }
             } catch (e) {}
 
-            const connectFn = getMqttConnectFn();
-            if (!connectFn) {
-                studentMqttRestrictionMessage = '通信が制限されています。下の『.jsonファイルをアップロード』から開始してください';
+            const gunInst = createGunClient();
+            if (!gunInst) {
+                studentMqttRestrictionMessage = '通信制限のため下の『.jsonファイルをアップロード』から開始してください';
                 renderStudentMqttRestrictionNotice();
                 return;
             }
 
-            if (studentMqttClient) {
-                try { studentMqttClient.end(true); } catch (e) {}
-                studentMqttClient = null;
-            }
+            studentGunInstance = gunInst;
+            const roomNode = gunInst.get(GUN_ROOM_KEY_PREFIX + roomCode);
+            studentGunRoomNode = roomNode;
 
-            const brokerUrl = MQTT_BROKER_URLS[brokerIdx % MQTT_BROKER_URLS.length];
-            const statusTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/status/${studentClientId}`;
-            let isSettled = false;
-
-            const handleStudentFallbackOrFail = () => {
-                if (isSettled) return;
-                isSettled = true;
-                if (studentConnectTimeoutTimer) {
-                    clearTimeout(studentConnectTimeoutTimer);
-                    studentConnectTimeoutTimer = null;
-                }
-                if (studentMqttClient) {
-                    try { studentMqttClient.end(true); } catch (e) {}
-                    studentMqttClient = null;
-                }
-                if (brokerIdx + 1 < MQTT_BROKER_URLS.length) {
-                    connectStudentToMqttRoom(roomCode, brokerIdx + 1);
-                } else {
-                    studentMqttRestrictionMessage = '通信が制限されています。下の『.jsonファイルをアップロード』から開始してください';
-                    renderStudentMqttRestrictionNotice();
-                    showToast(studentMqttRestrictionMessage, 'error');
-                }
-            };
-
-            // 4秒以内にconnectイベントが完了しない場合は予備ブローカーへ切り替え・最終案内表示
-            studentConnectTimeoutTimer = setTimeout(handleStudentFallbackOrFail, 4000);
-
-            try {
-                studentMqttClient = connectFn(brokerUrl, {
-                    clientId: 'formsquiz_stu_' + studentClientId,
-                    clean: true,
-                    connectTimeout: 4000,
-                    reconnectPeriod: 0,
-                    will: {
-                        topic: statusTopic,
-                        payload: JSON.stringify({
-                            clientId: studentClientId,
-                            status: 'offline',
-                            left: true
-                        }),
-                        qos: 1,
-                        retain: false
-                    }
-                });
-            } catch (e) {
-                handleStudentFallbackOrFail();
-                return;
-            }
-
-            const quizTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/quiz`;
-            const cmdTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/cmd/${studentClientId}`;
-            const replyTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/reply/${studentClientId}`;
-
-            studentMqttClient.on('connect', () => {
-                if (isSettled) return;
-                isSettled = true;
-                if (studentConnectTimeoutTimer) {
-                    clearTimeout(studentConnectTimeoutTimer);
-                    studentConnectTimeoutTimer = null;
-                }
-                studentMqttRestrictionMessage = '';
-                renderStudentMqttRestrictionNotice();
-                studentMqttClient.subscribe([quizTopic, cmdTopic, replyTopic]);
-                sendStudentStatusToTeacher(isTestStarted ? '受験中' : '入室済', '', isCheatingLocked);
-            });
-
-            studentMqttClient.on('message', (topic, message) => {
+            // 1. 問題・設定データの一斉配信を購読
+            roomNode.get('quiz').on((data) => {
+                if (!data || !data.payloadJson) return;
+                const ts = Number(data.updatedAt) || 0;
+                if (ts && ts <= lastAppliedQuizTs) return;
                 try {
-                    const data = JSON.parse(message.toString());
-                    if (topic === quizTopic && data && data.quizData) {
-                        applyReceivedQuizData(data.quizData, roomCode, 'リアルタイム受信');
-                    } else if (topic === cmdTopic && data && data.action === 'unlock') {
-                        if (isCheatingLocked) {
-                            isCheatingLocked = false;
-                            const modal = document.getElementById('modal-cheating-lock');
-                            if (modal) modal.classList.add('hidden');
-                            sendStudentStatusToTeacher('受験中（管理者遠隔解除）', '', false);
-                            showToast('管理者によってロックが遠隔解除されました', 'success');
-                        }
-                    } else if (topic === replyTopic && data && data.text) {
-                        studentConsultHistory.push({
-                            sender: 'teacher',
-                            text: data.text,
-                            time: data.time || ''
-                        });
-                        const consultModal = document.getElementById('modal-student-consult');
-                        if (consultModal && !consultModal.classList.contains('hidden')) {
-                            renderStudentConsultMessages();
-                        } else {
-                            hasUnreadTeacherReply = true;
-                            const badge = document.getElementById('student-consult-unread-badge');
-                            if (badge) badge.classList.remove('hidden');
-                            showToast(`先生から個別メッセージが届きました: ${data.text}`, 'info');
-                        }
+                    const parsedQuiz = JSON.parse(data.payloadJson);
+                    if (parsedQuiz && Array.isArray(parsedQuiz.questions)) {
+                        lastAppliedQuizTs = ts || Date.now();
+                        applyReceivedQuizData(parsedQuiz, roomCode, 'リアルタイム受信');
                     }
                 } catch (e) {}
             });
 
-            studentMqttClient.on('error', () => {
-                handleStudentFallbackOrFail();
+            // 2. 先生からの遠隔ロック解除コマンドを購読
+            roomNode.get('cmd').get(studentClientId).on((data) => {
+                if (!data || data.action !== 'unlock') return;
+                const ts = Number(data.ts) || 0;
+                if (ts && ts <= lastAppliedUnlockTs) return;
+                lastAppliedUnlockTs = ts || Date.now();
+                if (isCheatingLocked) {
+                    isCheatingLocked = false;
+                    const modal = document.getElementById('modal-cheating-lock');
+                    if (modal) modal.classList.add('hidden');
+                    sendStudentStatusToTeacher('受験中（管理者遠隔解除）', '', false);
+                    showToast('管理者によってロックが遠隔解除されました', 'success');
+                }
             });
+
+            // 3. 先生からの個別返信を購読
+            roomNode.get('reply').get(studentClientId).map().on((data, repKey) => {
+                if (!data || typeof data !== 'object' || !data.text) return;
+                const uniqueKey = repKey || data.id || `${data.ts || data.time}_${data.text}`;
+                if (processedTeacherReplyIds[uniqueKey]) return;
+                processedTeacherReplyIds[uniqueKey] = true;
+
+                studentConsultHistory.push({
+                    sender: 'teacher',
+                    text: data.text,
+                    time: data.time || ''
+                });
+                const consultModal = document.getElementById('modal-student-consult');
+                if (consultModal && !consultModal.classList.contains('hidden')) {
+                    renderStudentConsultMessages();
+                } else {
+                    hasUnreadTeacherReply = true;
+                    const badge = document.getElementById('student-consult-unread-badge');
+                    if (badge) badge.classList.remove('hidden');
+                    showToast(`先生から個別メッセージが届きました: ${data.text}`, 'info');
+                }
+            });
+
+            // 入室ステータスを送信
+            sendStudentStatusToTeacher(isTestStarted ? '受験中' : '入室済', '', isCheatingLocked);
+
+            // 全リレーサーバーに接続できない場合のみ案内を表示
+            const isConnected = await checkGunRelayConnectivity(gunInst, 4500);
+            if (isConnected) {
+                studentMqttRestrictionMessage = '';
+                renderStudentMqttRestrictionNotice();
+                sendStudentStatusToTeacher(isTestStarted ? '受験中' : '入室済', '', isCheatingLocked);
+            } else {
+                studentMqttRestrictionMessage = '通信制限のため下の『.jsonファイルをアップロード』から開始してください';
+                renderStudentMqttRestrictionNotice();
+                showToast(studentMqttRestrictionMessage, 'error');
+            }
         }
 
         function renderStudentMqttRestrictionNotice() {
@@ -2247,9 +2252,8 @@
         }
 
         function sendStudentStatusToTeacher(statusText, scoreText = '', isAlert = false, earned = null, total = null, submittedTime = '') {
-            if (!studentRoomCode || !studentMqttClient || !studentMqttClient.connected) return;
-            const statusTopic = `${MQTT_TOPIC_PREFIX}${studentRoomCode}/status/${studentClientId}`;
-            studentMqttClient.publish(statusTopic, JSON.stringify({
+            if (!studentRoomCode || !studentGunRoomNode) return;
+            studentGunRoomNode.get('students').get(studentClientId).put({
                 clientId: studentClientId,
                 name: studentName || '名前未入力',
                 status: statusText,
@@ -2257,8 +2261,10 @@
                 earned: earned,
                 total: total,
                 submittedTime: submittedTime,
-                isAlert: isAlert
-            }), { qos: 1 });
+                isAlert: Boolean(isAlert),
+                left: statusText === 'offline',
+                updatedAt: Date.now()
+            });
         }
 
         function openStudentConsultModal() {
@@ -2313,7 +2319,7 @@
                 showToast('部屋番号が未設定のため先生へ送信できません', 'error');
                 return;
             }
-            if (!studentMqttClient || !studentMqttClient.connected) {
+            if (!studentGunRoomNode) {
                 showToast('配信部屋へ接続中です。少し待ってから再度送信してください', 'error');
                 return;
             }
@@ -2325,14 +2331,15 @@
 
             const now = new Date();
             const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-            // 配信部屋作成者（先生）のみが購読するトピックへ送信（他の生徒は一切購読しないため閲覧不可）
-            const consultTopic = `${MQTT_TOPIC_PREFIX}${studentRoomCode}/consult/${studentClientId}`;
-            studentMqttClient.publish(consultTopic, JSON.stringify({
+            const msgId = 'con_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            // 配信部屋作成者（先生）が購読するconsultノードへ送信
+            studentGunRoomNode.get('consult').get(msgId).put({
                 clientId: studentClientId,
                 name: studentName || '名前未入力',
                 text: text,
-                time: timeStr
-            }), { qos: 1 });
+                time: timeStr,
+                ts: Date.now()
+            });
 
             studentConsultHistory.push({
                 sender: 'student',
@@ -2354,7 +2361,7 @@
             isStudentSetupDone = true;
 
             if (roomVal) {
-                connectStudentToMqttRoom(roomVal, 0);
+                connectStudentToMqttRoom(roomVal);
             }
             updateAdminUI();
         }
@@ -3108,15 +3115,14 @@
         });
 
         function notifyStudentTabClosed() {
-            if (!isAdminMode && studentRoomCode && studentMqttClient && studentMqttClient.connected) {
+            if (!isAdminMode && studentRoomCode && studentGunRoomNode) {
                 try {
-                    const statusTopic = `${MQTT_TOPIC_PREFIX}${studentRoomCode}/status/${studentClientId}`;
-                    studentMqttClient.publish(statusTopic, JSON.stringify({
+                    studentGunRoomNode.get('students').get(studentClientId).put({
                         clientId: studentClientId,
                         status: 'offline',
-                        left: true
-                    }), { qos: 0 });
-                    studentMqttClient.end(true);
+                        left: true,
+                        updatedAt: Date.now()
+                    });
                 } catch (e) {}
             }
         }
