@@ -386,7 +386,7 @@
                             <div class="space-y-1.5">
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-lg font-extrabold text-gray-900">アプリのアップデート確認</h3>
-                                    <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">現在 ver1.9</span>
+                                    <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">現在 ver2.3</span>
                                 </div>
                                 <p class="text-sm text-gray-500">最新バージョンのプログラムが公開されているか手動で確認します。新しいバージョンが見つかった場合は更新画面が表示されます。</p>
                             </div>
@@ -545,7 +545,7 @@
 
     <!-- 左下固定：現在のバージョン表示 -->
     <div id="app-version-badge" class="fixed bottom-4 left-4 z-40 px-3 py-1 rounded-full bg-white/90 text-gray-500 text-[11px] font-bold shadow-xs border border-gray-200/80 select-none">
-        ver1.9
+        ver2.3
     </div>
 
     <!-- G. 回答者用：先生へ相談モーダル（配信部屋作成者のみに送信・他生徒閲覧不可） -->
@@ -996,32 +996,57 @@
             let html = '';
             quizData.questions.forEach((q, qIdx) => {
                 const isMultiple = q.type === 'multiple';
+                const isText = q.type === 'text';
                 const inputType = isMultiple ? 'checkbox' : 'radio';
 
-                let optionsHtml = '';
-                q.options.forEach((opt, oIdx) => {
-                    const isCorrect = (q.correct || []).includes(oIdx);
-                    optionsHtml += `
-                        <div class="flex items-center gap-2.5">
-                            <input type="${inputType}" name="correct_${q.id}" ${isCorrect ? 'checked' : ''}
-                                onchange="toggleCorrectOption(${qIdx}, ${oIdx})"
-                                title="正解としてマーク"
-                                class="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500 cursor-pointer shrink-0">
-                            <input type="text" value="${escapeHtml(opt)}"
-                                oninput="updateOptionText(${qIdx}, ${oIdx}, this.value)"
-                                placeholder="選択肢 ${oIdx + 1}"
-                                class="flex-1 border border-gray-200 focus:border-purple-700 rounded-xl px-3.5 py-2 text-sm text-gray-800 outline-none transition">
-                            ${q.options.length > 2 ? `
-                                <button type="button" onclick="removeOption(${qIdx}, ${oIdx})" title="選択肢を削除"
-                                    class="p-1.5 text-gray-400 hover:text-red-600 rounded-lg transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                    </svg>
-                                </button>
-                            ` : ''}
+                let answerAreaHtml = '';
+                if (isText) {
+                    answerAreaHtml = `
+                        <div class="space-y-2">
+                            <p class="text-[11px] font-bold text-gray-400">模範解答（自動採点用・完全一致で正答となります。空欄の場合は手動採点扱い）</p>
+                            <input type="text" value="${escapeHtml(q.correctText || '')}"
+                                oninput="updateQuestionCorrectText(${qIdx}, this.value)"
+                                placeholder="模範解答のテキストを入力（例: HyperText Markup Language）"
+                                class="w-full border border-emerald-300 bg-emerald-50/40 focus:border-emerald-600 rounded-xl px-3.5 py-2.5 text-sm font-bold text-gray-800 outline-none transition">
                         </div>
                     `;
-                });
+                } else {
+                    let optionsHtml = '';
+                    (q.options || []).forEach((opt, oIdx) => {
+                        const isCorrect = (q.correct || []).includes(oIdx);
+                        optionsHtml += `
+                            <div class="flex items-center gap-2.5">
+                                <input type="${inputType}" name="correct_${q.id}" ${isCorrect ? 'checked' : ''}
+                                    onchange="toggleCorrectOption(${qIdx}, ${oIdx})"
+                                    title="正解としてマーク"
+                                    class="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500 cursor-pointer shrink-0">
+                                <input type="text" value="${escapeHtml(opt)}"
+                                    oninput="updateOptionText(${qIdx}, ${oIdx}, this.value)"
+                                    placeholder="選択肢 ${oIdx + 1}"
+                                    class="flex-1 border border-gray-200 focus:border-purple-700 rounded-xl px-3.5 py-2 text-sm text-gray-800 outline-none transition">
+                                ${q.options.length > 2 ? `
+                                    <button type="button" onclick="removeOption(${qIdx}, ${oIdx})" title="選択肢を削除"
+                                        class="p-1.5 text-gray-400 hover:text-red-600 rounded-lg transition">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                        </svg>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        `;
+                    });
+
+                    answerAreaHtml = `
+                        <div class="space-y-2.5">
+                            <p class="text-[11px] font-bold text-gray-400">左の丸・四角にチェックを入れると「正解」に設定されます</p>
+                            ${optionsHtml}
+                            <button type="button" onclick="addOption(${qIdx})"
+                                class="text-xs font-bold text-purple-700 hover:text-purple-800 pt-1 inline-flex items-center gap-1">
+                                + 選択肢を追加
+                            </button>
+                        </div>
+                    `;
+                }
 
                 html += `
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-6 space-y-4">
@@ -1032,6 +1057,7 @@
                                     class="border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-bold text-gray-700 bg-gray-50 outline-none">
                                     <option value="single" ${q.type === 'single' ? 'selected' : ''}>単一選択（ラジオボタン）</option>
                                     <option value="multiple" ${q.type === 'multiple' ? 'selected' : ''}>複数選択（チェックボックス）</option>
+                                    <option value="text" ${q.type === 'text' ? 'selected' : ''}>記述問題（テキスト入力）</option>
                                 </select>
                                 <div class="flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1">
                                     <span class="text-[11px] font-bold text-gray-500">配点:</span>
@@ -1062,14 +1088,7 @@
                             placeholder="質問文を入力してください"
                             class="w-full text-base font-bold text-gray-900 border-b border-gray-200 focus:border-purple-700 pb-2 outline-none bg-transparent">
 
-                        <div class="space-y-2.5">
-                            <p class="text-[11px] font-bold text-gray-400">左の丸・四角にチェックを入れると「正解」に設定されます</p>
-                            ${optionsHtml}
-                            <button type="button" onclick="addOption(${qIdx})"
-                                class="text-xs font-bold text-purple-700 hover:text-purple-800 pt-1 inline-flex items-center gap-1">
-                                + 選択肢を追加
-                            </button>
-                        </div>
+                        ${answerAreaHtml}
 
                         <div class="pt-2 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
                             <input type="text" value="${escapeHtml(q.explanation || '')}"
@@ -1129,15 +1148,27 @@
 
         function changeQuestionType(qIdx, val) {
             quizData.questions[qIdx].type = val;
-            if (val === 'single' && quizData.questions[qIdx].correct.length > 1) {
-                quizData.questions[qIdx].correct = [quizData.questions[qIdx].correct[0]];
+            if (val === 'text') {
+                if (typeof quizData.questions[qIdx].correctText !== 'string') {
+                    quizData.questions[qIdx].correctText = '';
+                }
+            } else {
+                if (!Array.isArray(quizData.questions[qIdx].options) || quizData.questions[qIdx].options.length < 2) {
+                    quizData.questions[qIdx].options = ['', ''];
+                }
+                if (!Array.isArray(quizData.questions[qIdx].correct)) {
+                    quizData.questions[qIdx].correct = [0];
+                }
+                if (val === 'single' && quizData.questions[qIdx].correct.length > 1) {
+                    quizData.questions[qIdx].correct = [quizData.questions[qIdx].correct[0]];
+                }
             }
             saveDraftToLocal();
             renderQuestionsEditor();
         }
 
-        function updateQuestionPoints(qIdx, val) {
-            quizData.questions[qIdx].points = Math.max(0, parseInt(val, 10) || 0);
+        function updateQuestionCorrectText(qIdx, val) {
+            quizData.questions[qIdx].correctText = val;
             saveDraftToLocal();
         }
 
@@ -1587,14 +1618,27 @@
 
             teacherMqttClient.on('message', (topic, message) => {
                 try {
-                    const data = JSON.parse(message.toString());
+                    const rawStr = message.toString();
+                    if (!rawStr) return;
+                    const data = JSON.parse(rawStr);
                     if (topic.includes('/status/') && data && data.clientId) {
+                        if (data.status === 'offline' || data.left === true) {
+                            if (connectedStudents[data.clientId]) {
+                                delete connectedStudents[data.clientId];
+                                if (activeTeacherReplyTargetId === data.clientId) {
+                                    activeTeacherReplyTargetId = '';
+                                    closeModal('modal-teacher-consult-reply');
+                                }
+                                scheduleRenderTeacherStudentList();
+                            }
+                            return;
+                        }
                         const prev = connectedStudents[data.clientId];
                         connectedStudents[data.clientId] = Object.assign({}, prev || {}, data, {
                             updatedAt: Date.now()
                         });
-                        if (data.isAlert && (!prev || !prev.isAlert)) {
-                            showToast(`【警告】${data.name || '生徒'} が画面離脱しました`, 'error');
+                        if (data.isAlert && (!prev || !prev.isAlert || data.status !== prev.status)) {
+                            showToast(`【警告】${data.name || '生徒'}: ${data.status || '不正操作を検知しました'}`, 'error');
                         }
                         scheduleRenderTeacherStudentList();
                     } else if (topic.includes('/consult/') && data && data.clientId && data.text) {
@@ -1890,12 +1934,23 @@
             }
 
             const brokerUrl = MQTT_BROKER_URLS[brokerIdx % MQTT_BROKER_URLS.length];
+            const statusTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/status/${studentClientId}`;
             try {
                 studentMqttClient = connectFn(brokerUrl, {
                     clientId: 'formsquiz_stu_' + studentClientId,
                     clean: true,
                     connectTimeout: 8000,
-                    reconnectPeriod: 3000
+                    reconnectPeriod: 3000,
+                    will: {
+                        topic: statusTopic,
+                        payload: JSON.stringify({
+                            clientId: studentClientId,
+                            status: 'offline',
+                            left: true
+                        }),
+                        qos: 1,
+                        retain: false
+                    }
                 });
             } catch (e) {
                 return;
@@ -2241,22 +2296,33 @@
             quizData.questions.forEach((q, qIdx) => {
                 const qText = (q.text && q.text.trim()) ? q.text : '（質問文が未入力です）';
                 const isMultiple = q.type === 'multiple';
+                const isText = q.type === 'text';
                 const inputType = isMultiple ? 'checkbox' : 'radio';
-                const selectedList = studentAnswers[q.id] || [];
 
-                let optionsHtml = '';
-                q.options.forEach((opt, oIdx) => {
-                    const optLabel = (opt && opt.trim()) ? opt : `選択肢 ${oIdx + 1}`;
-                    const isSelected = selectedList.includes(oIdx);
-                    optionsHtml += `
-                        <label class="flex items-center gap-3.5 p-4 rounded-xl border ${isSelected ? 'border-purple-600 bg-purple-50/60' : 'border-gray-200 hover:bg-gray-50'} cursor-pointer transition select-none">
-                            <input type="${inputType}" name="ans_${q.id}" ${isSelected ? 'checked' : ''}
-                                onchange="selectStudentAnswer('${q.id}', ${oIdx}, ${isMultiple})"
-                                class="w-5 h-5 text-purple-700 border-gray-300 focus:ring-purple-600 cursor-pointer">
-                            <span class="text-base font-medium text-gray-800">${escapeHtml(optLabel)}</span>
-                        </label>
+                let answerInputHtml = '';
+                if (isText) {
+                    const currentVal = typeof studentAnswers[q.id] === 'string' ? studentAnswers[q.id] : '';
+                    answerInputHtml = `
+                        <textarea rows="3"
+                            oninput="inputStudentTextAnswer('${q.id}', this.value)"
+                            placeholder="回答を入力してください"
+                            class="w-full border border-gray-300 focus:border-purple-700 rounded-xl px-4 py-3 text-base font-medium text-gray-900 outline-none transition resize-y">${escapeHtml(currentVal)}</textarea>
                     `;
-                });
+                } else {
+                    const selectedList = Array.isArray(studentAnswers[q.id]) ? studentAnswers[q.id] : [];
+                    (q.options || []).forEach((opt, oIdx) => {
+                        const optLabel = (opt && opt.trim()) ? opt : `選択肢 ${oIdx + 1}`;
+                        const isSelected = selectedList.includes(oIdx);
+                        answerInputHtml += `
+                            <label class="flex items-center gap-3.5 p-4 rounded-xl border ${isSelected ? 'border-purple-600 bg-purple-50/60' : 'border-gray-200 hover:bg-gray-50'} cursor-pointer transition select-none">
+                                <input type="${inputType}" name="ans_${q.id}" ${isSelected ? 'checked' : ''}
+                                    onchange="selectStudentAnswer('${q.id}', ${oIdx}, ${isMultiple})"
+                                    class="w-5 h-5 text-purple-700 border-gray-300 focus:ring-purple-600 cursor-pointer">
+                                <span class="text-base font-medium text-gray-800">${escapeHtml(optLabel)}</span>
+                            </label>
+                        `;
+                    });
+                }
 
                 questionsHtml += `
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-7 sm:p-8 space-y-5">
@@ -2268,7 +2334,7 @@
                             <span class="px-3 py-1 rounded-lg bg-gray-100 text-gray-600 text-sm font-bold shrink-0">${q.points ?? 10} 点</span>
                         </div>
                         <div class="space-y-3">
-                            ${optionsHtml}
+                            ${answerInputHtml}
                         </div>
                     </div>
                 `;
@@ -2276,13 +2342,19 @@
 
             container.innerHTML = `
                 <div class="max-w-4xl mx-auto space-y-6">
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-7 sm:p-9 space-y-2">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 border-t-8 border-t-purple-700 p-7 sm:p-9 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-gray-500">
                             <span>受験者：${escapeHtml(studentName || 'ゲスト')}</span>
                             <span class="text-purple-700">合計配点：${totalPoints} 点</span>
                         </div>
                         <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${escapeHtml(displayTitle)}</h1>
                         ${displayDesc ? `<p class="text-sm text-gray-600">${escapeHtml(displayDesc)}</p>` : ''}
+                        <div id="student-clipboard-warning-banner" class="hidden flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold">
+                            <svg class="w-4 h-4 shrink-0 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01M10.29 3.86l-8.4 14.54A1.5 1.5 0 003.19 20.5h17.62a1.5 1.5 0 001.3-2.1L13.71 3.86a1.5 1.5 0 00-2.42 0z"></path>
+                            </svg>
+                            <span>貼り付け・コピーは禁止されています。</span>
+                        </div>
                     </div>
 
                     ${questionsHtml}
@@ -2373,10 +2445,25 @@
             renderAnswerView();
         }
 
+        function inputStudentTextAnswer(qId, val) {
+            studentAnswers[qId] = val;
+        }
+
         function clearStudentAnswers() {
             studentAnswers = {};
             renderAnswerView();
             showToast('選択した回答をクリアしました', 'info');
+        }
+
+        function isQuestionAnsweredCorrectly(q, rawAns) {
+            if (q.type === 'text') {
+                const expected = (q.correctText || '').trim();
+                const actual = (typeof rawAns === 'string' ? rawAns : '').trim();
+                return expected.length > 0 && actual === expected;
+            }
+            const corr = [...(q.correct || [])].sort((a, b) => a - b);
+            const ans = [...(Array.isArray(rawAns) ? rawAns : [])].sort((a, b) => a - b);
+            return corr.length > 0 && corr.length === ans.length && corr.every((v, idx) => v === ans[idx]);
         }
 
         function submitStudentAnswers() {
@@ -2392,7 +2479,12 @@
                 const q = quizData.questions[i];
                 if (q.required) {
                     const ans = studentAnswers[q.id];
-                    if (!ans || ans.length === 0) {
+                    if (q.type === 'text') {
+                        if (!ans || typeof ans !== 'string' || ans.trim().length === 0) {
+                            showToast(`Q${i + 1} は必須の質問です`, 'error');
+                            return;
+                        }
+                    } else if (!ans || ans.length === 0) {
                         showToast(`Q${i + 1} は必須の質問です`, 'error');
                         return;
                     }
@@ -2419,9 +2511,7 @@
             quizData.questions.forEach(q => {
                 const pts = Number(q.points) || 0;
                 total += pts;
-                const corr = [...(q.correct || [])].sort((a, b) => a - b);
-                const ans = [...(studentAnswers[q.id] || [])].sort((a, b) => a - b);
-                if (corr.length > 0 && corr.length === ans.length && corr.every((v, idx) => v === ans[idx])) {
+                if (isQuestionAnsweredCorrectly(q, studentAnswers[q.id])) {
                     earned += pts;
                 }
             });
@@ -2496,22 +2586,33 @@
             quizData.questions.forEach((q, qIdx) => {
                 const qText = (q.text && q.text.trim()) ? q.text : '（質問文が未入力です）';
                 const isMultiple = q.type === 'multiple';
+                const isText = q.type === 'text';
                 const inputType = isMultiple ? 'checkbox' : 'radio';
-                const selectedList = studentAnswers[q.id] || [];
 
-                let optionsHtml = '';
-                q.options.forEach((opt, oIdx) => {
-                    const optLabel = (opt && opt.trim()) ? opt : `選択肢 ${oIdx + 1}`;
-                    const isSelected = selectedList.includes(oIdx);
-                    optionsHtml += `
-                        <label class="flex items-center gap-3.5 p-4 rounded-xl border ${isSelected ? 'border-purple-600 bg-purple-50/60' : 'border-gray-200'} ${isLocked ? 'cursor-default opacity-90' : 'hover:bg-gray-50 cursor-pointer'} transition select-none">
-                            <input type="${inputType}" name="rev_${q.id}" ${isSelected ? 'checked' : ''} ${isLocked ? 'disabled' : ''}
-                                onchange="selectReviewAnswer('${q.id}', ${oIdx}, ${isMultiple})"
-                                class="w-5 h-5 text-purple-700 border-gray-300 focus:ring-purple-600 ${isLocked ? 'cursor-not-allowed' : 'cursor-pointer'}">
-                            <span class="text-base font-medium text-gray-800">${escapeHtml(optLabel)}</span>
-                        </label>
+                let answerInputHtml = '';
+                if (isText) {
+                    const currentVal = typeof studentAnswers[q.id] === 'string' ? studentAnswers[q.id] : '';
+                    answerInputHtml = `
+                        <textarea rows="3" ${isLocked ? 'disabled' : ''}
+                            oninput="inputReviewTextAnswer('${q.id}', this.value)"
+                            placeholder="回答を入力してください"
+                            class="w-full border border-gray-300 focus:border-purple-700 rounded-xl px-4 py-3 text-base font-medium text-gray-900 outline-none transition resize-y ${isLocked ? 'bg-gray-100 cursor-not-allowed opacity-90' : ''}">${escapeHtml(currentVal)}</textarea>
                     `;
-                });
+                } else {
+                    const selectedList = Array.isArray(studentAnswers[q.id]) ? studentAnswers[q.id] : [];
+                    (q.options || []).forEach((opt, oIdx) => {
+                        const optLabel = (opt && opt.trim()) ? opt : `選択肢 ${oIdx + 1}`;
+                        const isSelected = selectedList.includes(oIdx);
+                        answerInputHtml += `
+                            <label class="flex items-center gap-3.5 p-4 rounded-xl border ${isSelected ? 'border-purple-600 bg-purple-50/60' : 'border-gray-200'} ${isLocked ? 'cursor-default opacity-90' : 'hover:bg-gray-50 cursor-pointer'} transition select-none">
+                                <input type="${inputType}" name="rev_${q.id}" ${isSelected ? 'checked' : ''} ${isLocked ? 'disabled' : ''}
+                                    onchange="selectReviewAnswer('${q.id}', ${oIdx}, ${isMultiple})"
+                                    class="w-5 h-5 text-purple-700 border-gray-300 focus:ring-purple-600 ${isLocked ? 'cursor-not-allowed' : 'cursor-pointer'}">
+                                <span class="text-base font-medium text-gray-800">${escapeHtml(optLabel)}</span>
+                            </label>
+                        `;
+                    });
+                }
 
                 html += `
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-7 sm:p-8 space-y-5">
@@ -2522,7 +2623,7 @@
                             <span class="px-3 py-1 rounded-lg bg-gray-100 text-gray-600 text-sm font-bold shrink-0">${q.points ?? 10} 点</span>
                         </div>
                         <div class="space-y-3">
-                            ${optionsHtml}
+                            ${answerInputHtml}
                         </div>
                     </div>
                 `;
@@ -2560,38 +2661,64 @@
             renderReviewView();
         }
 
+        function inputReviewTextAnswer(qId, val) {
+            if (quizData.settings && quizData.settings.lockAfterSubmit) return;
+            studentAnswers[qId] = val;
+        }
+
         function renderResultView(container, displayTitle, totalPoints) {
             let earned = 0;
             let cardsHtml = '';
 
             quizData.questions.forEach((q, qIdx) => {
                 const pts = Number(q.points) || 0;
-                const corr = [...(q.correct || [])].sort((a, b) => a - b);
-                const ans = [...(studentAnswers[q.id] || [])].sort((a, b) => a - b);
-                const isCorrect = corr.length > 0 && corr.length === ans.length && corr.every((v, idx) => v === ans[idx]);
+                const isCorrect = isQuestionAnsweredCorrectly(q, studentAnswers[q.id]);
                 if (isCorrect) earned += pts;
 
                 const qText = (q.text && q.text.trim()) ? q.text : '（質問文が未入力です）';
-                const optsHtml = q.options.map((opt, oIdx) => {
-                    const optLabel = (opt && opt.trim()) ? opt : `選択肢 ${oIdx + 1}`;
-                    const picked = ans.includes(oIdx);
-                    const right = corr.includes(oIdx);
-                    let cls = 'border-gray-200 text-gray-700';
-                    let badge = '';
-                    if (right) {
-                        cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
-                        badge = '<span class="text-[11px] font-bold text-emerald-700 ml-auto">正解</span>';
-                    } else if (picked && !right) {
-                        cls = 'border-red-400 bg-red-50 text-red-900 font-bold';
-                        badge = '<span class="text-[11px] font-bold text-red-600 ml-auto">あなたの回答</span>';
-                    }
-                    return `
-                        <div class="flex items-center gap-2 p-3 rounded-xl border ${cls} text-sm">
-                            <span>${escapeHtml(optLabel)}</span>
-                            ${badge}
+                let bodyHtml = '';
+
+                if (q.type === 'text') {
+                    const userAns = (typeof studentAnswers[q.id] === 'string' ? studentAnswers[q.id] : '').trim();
+                    const expectedAns = (q.correctText || '').trim();
+                    bodyHtml = `
+                        <div class="space-y-2 text-sm">
+                            <div class="p-3 rounded-xl border ${isCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-red-400 bg-red-50 text-red-900'}">
+                                <span class="text-xs font-bold block mb-0.5">あなたの回答：</span>
+                                <span class="font-bold whitespace-pre-wrap">${escapeHtml(userAns || '（未回答）')}</span>
+                            </div>
+                            ${expectedAns ? `
+                                <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 text-emerald-900">
+                                    <span class="text-xs font-bold block mb-0.5">模範解答：</span>
+                                    <span class="font-bold whitespace-pre-wrap">${escapeHtml(expectedAns)}</span>
+                                </div>
+                            ` : ''}
                         </div>
                     `;
-                }).join('');
+                } else {
+                    const corr = [...(q.correct || [])].sort((a, b) => a - b);
+                    const ans = [...(Array.isArray(studentAnswers[q.id]) ? studentAnswers[q.id] : [])].sort((a, b) => a - b);
+                    bodyHtml = `<div class="space-y-2">` + (q.options || []).map((opt, oIdx) => {
+                        const optLabel = (opt && opt.trim()) ? opt : `選択肢 ${oIdx + 1}`;
+                        const picked = ans.includes(oIdx);
+                        const right = corr.includes(oIdx);
+                        let cls = 'border-gray-200 text-gray-700';
+                        let badge = '';
+                        if (right) {
+                            cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
+                            badge = '<span class="text-[11px] font-bold text-emerald-700 ml-auto">正解</span>';
+                        } else if (picked && !right) {
+                            cls = 'border-red-400 bg-red-50 text-red-900 font-bold';
+                            badge = '<span class="text-[11px] font-bold text-red-600 ml-auto">あなたの回答</span>';
+                        }
+                        return `
+                            <div class="flex items-center gap-2 p-3 rounded-xl border ${cls} text-sm">
+                                <span>${escapeHtml(optLabel)}</span>
+                                ${badge}
+                            </div>
+                        `;
+                    }).join('') + `</div>`;
+                }
 
                 cardsHtml += `
                     <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-6 space-y-3">
@@ -2601,7 +2728,7 @@
                                 ${isCorrect ? `正解 (+${pts}点)` : '不正解 (0点)'}
                             </span>
                         </div>
-                        <div class="space-y-2">${optsHtml}</div>
+                        ${bodyHtml}
                         ${q.explanation ? `
                             <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-700">
                                 <span class="font-bold text-gray-900">解説：</span>${escapeHtml(q.explanation)}
@@ -2705,12 +2832,60 @@
             }
         });
 
+        function notifyTeacherClipboardViolation(actionLabel) {
+            if (isAdminMode || isReviewMode) return;
+            const warningBanner = document.getElementById('student-clipboard-warning-banner');
+            if (warningBanner) {
+                warningBanner.classList.remove('hidden');
+            }
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            showToast('貼り付け・コピーは禁止されています。（先生へ通知されました）', 'error');
+            sendNtfyNotification(
+                `【警告】${actionLabel}操作検知`,
+                `受験者: ${studentName || '名前未入力'}\n検知時刻: ${timeStr}\n内容: ${actionLabel}操作が行われました`,
+                'high'
+            );
+            sendStudentStatusToTeacher(`${actionLabel}検知（${timeStr}）`, '', true);
+        }
+
         document.addEventListener('copy', e => {
-            if (!isAdminMode && isTestStarted && !isTestSubmitted && !isReviewMode) {
+            if (!isAdminMode) {
                 e.preventDefault();
-                triggerCheatingLock('テスト中のコピー操作を検知しました');
+                notifyTeacherClipboardViolation('コピー');
             }
         });
+
+        document.addEventListener('cut', e => {
+            if (!isAdminMode) {
+                e.preventDefault();
+                notifyTeacherClipboardViolation('切り取り');
+            }
+        });
+
+        document.addEventListener('paste', e => {
+            if (!isAdminMode) {
+                e.preventDefault();
+                notifyTeacherClipboardViolation('貼り付け');
+            }
+        });
+
+        function notifyStudentTabClosed() {
+            if (!isAdminMode && studentRoomCode && studentMqttClient && studentMqttClient.connected) {
+                try {
+                    const statusTopic = `${MQTT_TOPIC_PREFIX}${studentRoomCode}/status/${studentClientId}`;
+                    studentMqttClient.publish(statusTopic, JSON.stringify({
+                        clientId: studentClientId,
+                        status: 'offline',
+                        left: true
+                    }), { qos: 0 });
+                    studentMqttClient.end(true);
+                } catch (e) {}
+            }
+        }
+
+        window.addEventListener('pagehide', notifyStudentTabClosed);
+        window.addEventListener('beforeunload', notifyStudentTabClosed);
 
         window.addEventListener('storage', e => {
             if (!isAdminMode && studentRoomCode && e.key === LOCAL_ROOM_STORAGE_PREFIX + studentRoomCode && e.newValue) {
