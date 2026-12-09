@@ -367,7 +367,7 @@
                             <div class="space-y-1.5">
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-lg font-extrabold text-gray-900">アプリのアップデート確認</h3>
-                                    <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">現在 ver1.4</span>
+                                    <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-700">現在 ver1.5</span>
                                 </div>
                                 <p class="text-sm text-gray-500">最新バージョンのプログラムが公開されているか手動で確認します。新しいバージョンが見つかった場合は更新画面が表示されます。</p>
                             </div>
@@ -393,14 +393,25 @@
         <section id="view-answer" class="space-y-5 animate-fade-in"></section>
     </main>
 
-    <!-- ==================== 右下固定：管理者ログインボタン（丸形ピル） ==================== -->
-    <button id="btn-open-admin-login" type="button" onclick="openAdminLoginModal()"
-        class="fixed bottom-4 right-4 z-40 px-4 py-2.5 rounded-full bg-white hover:bg-gray-50 text-purple-700 text-xs font-bold shadow-md border border-purple-100 flex items-center gap-1.5 transition">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-        </svg>
-        <span>管理者はこちら</span>
-    </button>
+    <!-- ==================== 右下固定：先生へ相談ボタン＆管理者ログインボタン ==================== -->
+    <div class="fixed bottom-4 right-4 z-40 flex items-center gap-2">
+        <button id="btn-open-student-consult" type="button" onclick="openStudentConsultModal()"
+            class="hidden px-4 py-2.5 rounded-full bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+            </svg>
+            <span>先生へ相談</span>
+            <span id="student-consult-unread-badge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-300 text-purple-950 text-[10px] font-extrabold">NEW</span>
+        </button>
+
+        <button id="btn-open-admin-login" type="button" onclick="openAdminLoginModal()"
+            class="px-4 py-2.5 rounded-full bg-white hover:bg-gray-50 text-purple-700 text-xs font-bold shadow-md border border-purple-100 flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+            <span>管理者はこちら</span>
+        </button>
+    </div>
 
     <!-- ==================== モーダル群 ==================== -->
 
@@ -512,7 +523,85 @@
 
     <!-- 左下固定：現在のバージョン表示 -->
     <div id="app-version-badge" class="fixed bottom-4 left-4 z-40 px-3 py-1 rounded-full bg-white/90 text-gray-500 text-[11px] font-bold shadow-xs border border-gray-200/80 select-none">
-        ver1.4
+        ver1.5
+    </div>
+
+    <!-- G. 回答者用：先生へ相談モーダル（配信部屋作成者のみに送信・他生徒閲覧不可） -->
+    <div id="modal-student-consult" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-t-8 border-t-purple-700 space-y-4 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-extrabold text-gray-900">先生へ相談する</h3>
+                    <p id="student-consult-room-label" class="text-xs text-gray-500 mt-0.5">送信先：配信部屋を作成した先生のみ（他の生徒には見えません）</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-student-consult')"
+                    class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 相談履歴表示エリア -->
+            <div id="student-consult-messages" class="h-56 overflow-y-auto border border-gray-200 rounded-xl p-3.5 bg-gray-50/70 space-y-2.5 text-xs">
+                <p class="text-center text-gray-400 py-8">相談内容を入力して送信すると、この部屋の先生だけに直接届きます。</p>
+            </div>
+
+            <!-- メッセージ入力フォーム -->
+            <div class="space-y-2">
+                <textarea id="input-student-consult-text" rows="2"
+                    onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendStudentConsultation(); }"
+                    placeholder="先生への質問や相談内容を入力してください..."
+                    class="w-full border border-gray-300 focus:border-purple-700 rounded-xl px-3.5 py-2.5 text-sm outline-none transition resize-none"></textarea>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-student-consult')"
+                        class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 transition">
+                        閉じる
+                    </button>
+                    <button type="button" onclick="sendStudentConsultation()"
+                        class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-xs font-bold text-white shadow-sm transition">
+                        先生へ送信
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- H. 管理者用：生徒からの個別相談確認＆返信モーダル -->
+    <div id="modal-teacher-consult-reply" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-t-8 border-t-purple-700 space-y-4 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">個別相談（本人のみ閲覧可能）</span>
+                    <h3 id="teacher-consult-student-title" class="text-lg font-extrabold text-gray-900 mt-0.5">生徒との相談</h3>
+                </div>
+                <button type="button" onclick="closeModal('modal-teacher-consult-reply')"
+                    class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="teacher-consult-thread" class="h-60 overflow-y-auto border border-gray-200 rounded-xl p-3.5 bg-gray-50/70 space-y-2.5 text-xs"></div>
+
+            <div class="space-y-2">
+                <textarea id="input-teacher-consult-reply" rows="2"
+                    onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendTeacherConsultReply(); }"
+                    placeholder="この生徒だけに届く返信を入力..."
+                    class="w-full border border-gray-300 focus:border-purple-700 rounded-xl px-3.5 py-2.5 text-sm outline-none transition resize-none"></textarea>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-teacher-consult-reply')"
+                        class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 transition">
+                        閉じる
+                    </button>
+                    <button type="button" onclick="sendTeacherConsultReply()"
+                        class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-xs font-bold text-white shadow-sm transition">
+                        返信を送信
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- F. アプリ新バージョン検知・アップデート進捗モーダル -->
@@ -614,6 +703,11 @@
         let studentBrokerIndex = 0;
         const studentClientId = 'stu_' + Math.random().toString(36).slice(2, 10);
 
+        // 個別相談（生徒 -> 配信部屋作成者のみ）状態管理
+        let studentConsultHistory = []; // [{ sender: 'student'|'teacher', text, time }]
+        let hasUnreadTeacherReply = false;
+        let activeTeacherReplyTargetId = '';
+
         // -------------------- 初期データ生成・保存 --------------------
         function createEmptyQuizData() {
             return {
@@ -682,6 +776,7 @@
             const actions = document.getElementById('admin-header-actions');
             const tabs = document.getElementById('admin-header-tabs');
             const loginBtn = document.getElementById('btn-open-admin-login');
+            const consultBtn = document.getElementById('btn-open-student-consult');
             const mainContainer = document.getElementById('main-container');
 
             if (isAdminMode) {
@@ -689,6 +784,7 @@
                 if (actions) actions.classList.remove('hidden');
                 if (tabs) tabs.classList.remove('hidden');
                 if (loginBtn) loginBtn.classList.add('hidden');
+                if (consultBtn) consultBtn.classList.add('hidden');
             } else {
                 if (badge) badge.classList.add('hidden');
                 if (actions) actions.classList.add('hidden');
@@ -699,6 +795,14 @@
                         loginBtn.classList.add('hidden');
                     } else {
                         loginBtn.classList.remove('hidden');
+                    }
+                }
+                // 一般回答者画面（部屋番号設定完了後）では「先生へ相談」ボタンを表示
+                if (consultBtn) {
+                    if (isStudentSetupDone && !isTestSubmitted) {
+                        consultBtn.classList.remove('hidden');
+                    } else {
+                        consultBtn.classList.add('hidden');
                     }
                 }
                 currentMode = 'answer';
@@ -1395,6 +1499,7 @@
 
             const quizTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/quiz`;
             const statusWildcardTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/status/+`;
+            const consultWildcardTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/consult/+`;
 
             teacherMqttClient.on('connect', () => {
                 showTeacherMqttError('');
@@ -1402,7 +1507,7 @@
                     badge.textContent = `配信中（部屋: ${roomCode}）`;
                     badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
                 }
-                teacherMqttClient.subscribe(statusWildcardTopic);
+                teacherMqttClient.subscribe([statusWildcardTopic, consultWildcardTopic]);
                 publishQuizToMqttRoom(true);
                 showToast(`配信部屋「${roomCode}」を開始しました`, 'success');
             });
@@ -1419,6 +1524,29 @@
                             showToast(`【警告】${data.name || '生徒'} が画面離脱しました`, 'error');
                         }
                         scheduleRenderTeacherStudentList();
+                    } else if (topic.includes('/consult/') && data && data.clientId && data.text) {
+                        const prev = connectedStudents[data.clientId] || {
+                            clientId: data.clientId,
+                            name: data.name || '名前未入力',
+                            status: '入室済'
+                        };
+                        const messages = Array.isArray(prev.consultMessages) ? prev.consultMessages : [];
+                        messages.push({
+                            sender: 'student',
+                            text: data.text,
+                            time: data.time || ''
+                        });
+                        connectedStudents[data.clientId] = Object.assign({}, prev, {
+                            name: data.name || prev.name || '名前未入力',
+                            consultMessages: messages,
+                            hasUnreadConsult: true,
+                            updatedAt: Date.now()
+                        });
+                        showToast(`【相談通知】${data.name || '生徒'} から個別相談が届きました`, 'info');
+                        scheduleRenderTeacherStudentList();
+                        if (activeTeacherReplyTargetId === data.clientId) {
+                            renderTeacherConsultThread();
+                        }
                     }
                 } catch (e) {}
             });
@@ -1519,21 +1647,35 @@
             listEl.innerHTML = entries.map(st => {
                 const isAlert = Boolean(st.isAlert);
                 const isDone = st.status && st.status.includes('提出完了');
+                const consultMsgs = Array.isArray(st.consultMessages) ? st.consultMessages : [];
+                const latestConsult = consultMsgs.length > 0 ? consultMsgs[consultMsgs.length - 1] : null;
                 let badgeCls = 'bg-blue-50 text-blue-700 border-blue-200';
                 if (isAlert) badgeCls = 'bg-red-100 text-red-700 border-red-200';
                 else if (isDone) badgeCls = 'bg-emerald-100 text-emerald-700 border-emerald-200';
 
                 return `
                     <div class="p-4 flex flex-wrap items-center justify-between gap-3 ${isAlert ? 'bg-red-50/50' : 'bg-white'}">
-                        <div class="space-y-0.5">
-                            <div class="flex items-center gap-2">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <span class="text-sm font-extrabold text-gray-900">${escapeHtml(st.name || '名前未入力')}</span>
                                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeCls}">${escapeHtml(st.status || '入室済')}</span>
+                                ${st.hasUnreadConsult ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-purple-600 text-white animate-pulse">相談あり</span>` : ''}
                             </div>
                             ${st.submittedTime ? `<p class="text-xs text-gray-500">提出時刻: ${escapeHtml(st.submittedTime)}</p>` : ''}
+                            ${latestConsult ? `
+                                <p class="text-xs text-purple-800 bg-purple-50 border border-purple-200/80 rounded-lg px-2.5 py-1 mt-1">
+                                    <span class="font-bold">最新相談（${escapeHtml(latestConsult.time)}）：</span>${escapeHtml(latestConsult.text)}
+                                </p>
+                            ` : ''}
                         </div>
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2.5">
                             ${st.score ? `<span class="text-base font-extrabold text-purple-700">${escapeHtml(st.score)}</span>` : ''}
+                            ${consultMsgs.length > 0 ? `
+                                <button type="button" onclick="openTeacherConsultReplyModal('${escapeHtml(st.clientId)}')"
+                                    class="px-3.5 py-1.5 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold transition">
+                                    相談を確認・返信 (${consultMsgs.length})
+                                </button>
+                            ` : ''}
                             ${isAlert ? `
                                 <button type="button" onclick="remoteUnlockStudent('${escapeHtml(st.clientId)}')"
                                     class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-xs transition">
@@ -1544,6 +1686,81 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function openTeacherConsultReplyModal(targetClientId) {
+            const st = connectedStudents[targetClientId];
+            if (!st) return;
+            activeTeacherReplyTargetId = targetClientId;
+            st.hasUnreadConsult = false;
+            scheduleRenderTeacherStudentList();
+
+            const titleEl = document.getElementById('teacher-consult-student-title');
+            if (titleEl) titleEl.textContent = `${st.name || '名前未入力'} さんとの個別相談`;
+            const inputEl = document.getElementById('input-teacher-consult-reply');
+            if (inputEl) inputEl.value = '';
+
+            renderTeacherConsultThread();
+            const modal = document.getElementById('modal-teacher-consult-reply');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function renderTeacherConsultThread() {
+            const threadEl = document.getElementById('teacher-consult-thread');
+            const st = connectedStudents[activeTeacherReplyTargetId];
+            if (!threadEl || !st) return;
+
+            const msgs = Array.isArray(st.consultMessages) ? st.consultMessages : [];
+            if (msgs.length === 0) {
+                threadEl.innerHTML = '<p class="text-center text-gray-400 py-8">相談メッセージはまだありません。</p>';
+                return;
+            }
+
+            threadEl.innerHTML = msgs.map(m => {
+                const isTeacher = m.sender === 'teacher';
+                return `
+                    <div class="flex flex-col ${isTeacher ? 'items-end' : 'items-start'}">
+                        <span class="text-[10px] font-bold text-gray-400 mb-0.5">${isTeacher ? 'あなた（先生）' : escapeHtml(st.name || '生徒')} • ${escapeHtml(m.time || '')}</span>
+                        <div class="max-w-[85%] px-3.5 py-2 rounded-2xl ${isTeacher ? 'bg-purple-700 text-white rounded-br-xs' : 'bg-white border border-gray-200 text-gray-800 rounded-bl-xs'} whitespace-pre-wrap leading-relaxed">
+                            ${escapeHtml(m.text)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            threadEl.scrollTop = threadEl.scrollHeight;
+        }
+
+        function sendTeacherConsultReply() {
+            const inputEl = document.getElementById('input-teacher-consult-reply');
+            const text = (inputEl?.value || '').trim();
+            if (!text || !activeTeacherReplyTargetId) return;
+
+            if (!teacherRoomCode || !teacherMqttClient || !teacherMqttClient.connected) {
+                showToast('配信部屋が接続されていません', 'error');
+                return;
+            }
+
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            // 該当する生徒の専用トピックにのみ送信するため、他の生徒は絶対に閲覧できない
+            const replyTopic = `${MQTT_TOPIC_PREFIX}${teacherRoomCode}/reply/${activeTeacherReplyTargetId}`;
+            teacherMqttClient.publish(replyTopic, JSON.stringify({
+                text: text,
+                time: timeStr
+            }), { qos: 1 });
+
+            const st = connectedStudents[activeTeacherReplyTargetId];
+            if (st) {
+                if (!Array.isArray(st.consultMessages)) st.consultMessages = [];
+                st.consultMessages.push({
+                    sender: 'teacher',
+                    text: text,
+                    time: timeStr
+                });
+                renderTeacherConsultThread();
+                scheduleRenderTeacherStudentList();
+            }
+            if (inputEl) inputEl.value = '';
         }
 
         function exportStudentResultsCSV() {
@@ -1611,9 +1828,10 @@
 
             const quizTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/quiz`;
             const cmdTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/cmd/${studentClientId}`;
+            const replyTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/reply/${studentClientId}`;
 
             studentMqttClient.on('connect', () => {
-                studentMqttClient.subscribe([quizTopic, cmdTopic]);
+                studentMqttClient.subscribe([quizTopic, cmdTopic, replyTopic]);
                 sendStudentStatusToTeacher(isTestStarted ? '受験中' : '入室済', '', isCheatingLocked);
             });
 
@@ -1629,6 +1847,21 @@
                             if (modal) modal.classList.add('hidden');
                             sendStudentStatusToTeacher('受験中（管理者遠隔解除）', '', false);
                             showToast('管理者によってロックが遠隔解除されました', 'success');
+                        }
+                    } else if (topic === replyTopic && data && data.text) {
+                        studentConsultHistory.push({
+                            sender: 'teacher',
+                            text: data.text,
+                            time: data.time || ''
+                        });
+                        const consultModal = document.getElementById('modal-student-consult');
+                        if (consultModal && !consultModal.classList.contains('hidden')) {
+                            renderStudentConsultMessages();
+                        } else {
+                            hasUnreadTeacherReply = true;
+                            const badge = document.getElementById('student-consult-unread-badge');
+                            if (badge) badge.classList.remove('hidden');
+                            showToast('先生から相談への返信が届きました', 'info');
                         }
                     }
                 } catch (e) {}
@@ -1669,6 +1902,89 @@
             }), { qos: 1 });
         }
 
+        function openStudentConsultModal() {
+            if (isAdminMode) return;
+            hasUnreadTeacherReply = false;
+            const badge = document.getElementById('student-consult-unread-badge');
+            if (badge) badge.classList.add('hidden');
+
+            const labelEl = document.getElementById('student-consult-room-label');
+            if (labelEl) {
+                labelEl.textContent = studentRoomCode
+                    ? `送信先：配信部屋「${studentRoomCode}」を作成した先生のみ（他の生徒には見えません）`
+                    : '※部屋番号が未入力のため送信できません（前の画面で部屋番号を入力してください）';
+            }
+
+            renderStudentConsultMessages();
+            const modal = document.getElementById('modal-student-consult');
+            if (modal) modal.classList.remove('hidden');
+            setTimeout(() => {
+                const input = document.getElementById('input-student-consult-text');
+                if (input) input.focus();
+            }, 50);
+        }
+
+        function renderStudentConsultMessages() {
+            const box = document.getElementById('student-consult-messages');
+            if (!box) return;
+            if (studentConsultHistory.length === 0) {
+                box.innerHTML = '<p class="text-center text-gray-400 py-8">相談内容を入力して送信すると、この部屋の先生だけに直接届きます（他の生徒からは見られません）。</p>';
+                return;
+            }
+            box.innerHTML = studentConsultHistory.map(m => {
+                const isMine = m.sender === 'student';
+                return `
+                    <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
+                        <span class="text-[10px] font-bold text-gray-400 mb-0.5">${isMine ? 'あなた' : '先生'} • ${escapeHtml(m.time || '')}</span>
+                        <div class="max-w-[85%] px-3.5 py-2 rounded-2xl ${isMine ? 'bg-purple-700 text-white rounded-br-xs' : 'bg-white border border-purple-200 text-gray-800 rounded-bl-xs'} whitespace-pre-wrap leading-relaxed">
+                            ${escapeHtml(m.text)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendStudentConsultation() {
+            const inputEl = document.getElementById('input-student-consult-text');
+            const text = (inputEl?.value || '').trim();
+            if (!text) return;
+
+            if (!studentRoomCode) {
+                showToast('部屋番号が未設定のため先生へ送信できません', 'error');
+                return;
+            }
+            if (!studentMqttClient || !studentMqttClient.connected) {
+                showToast('配信部屋へ接続中です。少し待ってから再度送信してください', 'error');
+                return;
+            }
+
+            const nameInput = document.getElementById('student-input-name');
+            if (nameInput && nameInput.value.trim()) {
+                studentName = nameInput.value.trim();
+            }
+
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            // 配信部屋作成者（先生）のみが購読するトピックへ送信（他の生徒は一切購読しないため閲覧不可）
+            const consultTopic = `${MQTT_TOPIC_PREFIX}${studentRoomCode}/consult/${studentClientId}`;
+            studentMqttClient.publish(consultTopic, JSON.stringify({
+                clientId: studentClientId,
+                name: studentName || '名前未入力',
+                text: text,
+                time: timeStr
+            }), { qos: 1 });
+
+            studentConsultHistory.push({
+                sender: 'student',
+                text: text,
+                time: timeStr
+            });
+            if (inputEl) inputEl.value = '';
+            renderStudentConsultMessages();
+            showToast('先生へ相談を送信しました（他の生徒には表示されません）', 'success');
+        }
+
         // -------------------- 回答者画面レンダリング・操作 --------------------
         function completeStudentSetup() {
             const topicVal = (document.getElementById('student-input-topic')?.value || '').trim();
@@ -1681,7 +1997,7 @@
             if (roomVal) {
                 connectStudentToMqttRoom(roomVal, 0);
             }
-            renderAnswerView();
+            updateAdminUI();
         }
 
         function renderAnswerView() {
