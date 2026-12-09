@@ -868,11 +868,14 @@
         let teacherMqttClient = null;
         let teacherRoomCode = '';
         let teacherBrokerIndex = 0;
+        let teacherConnectTimeoutTimer = null;
         let connectedStudents = {}; // { clientId: { clientId, name, status, score, earned, total, submittedTime, isAlert, updatedAt } }
         let studentRenderThrottleTimer = null;
 
         let studentMqttClient = null;
         let studentBrokerIndex = 0;
+        let studentConnectTimeoutTimer = null;
+        let studentMqttRestrictionMessage = '';
         const studentClientId = 'stu_' + Math.random().toString(36).slice(2, 10);
 
         // 個別相談（生徒 -> 配信部屋作成者のみ）状態管理
@@ -1689,6 +1692,11 @@
 
         function createTeacherMqttRoom(brokerIdx = 0) {
             showTeacherMqttError('');
+            if (teacherConnectTimeoutTimer) {
+                clearTimeout(teacherConnectTimeoutTimer);
+                teacherConnectTimeoutTimer = null;
+            }
+
             const connectFn = getMqttConnectFn();
             if (!connectFn) {
                 const errMsg = 'MQTTクライアントライブラリの読み込みに失敗しました。ページを再読み込みしてください。';
@@ -1722,7 +1730,7 @@
             const badge = document.getElementById('teacher-room-status-badge');
             const display = document.getElementById('teacher-room-code-display');
             if (badge) {
-                badge.textContent = '接続中...';
+                badge.textContent = brokerIdx === 0 ? '接続中…' : '予備サーバーへ再接続中…';
                 badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
             }
             if (display) {
@@ -1731,18 +1739,44 @@
 
             const brokerUrl = MQTT_BROKER_URLS[brokerIdx % MQTT_BROKER_URLS.length];
             const clientId = 'formsquiz_teacher_' + Math.random().toString(36).slice(2, 10);
+            let isSettled = false;
+
+            const handleFallbackOrFail = () => {
+                if (isSettled) return;
+                isSettled = true;
+                if (teacherConnectTimeoutTimer) {
+                    clearTimeout(teacherConnectTimeoutTimer);
+                    teacherConnectTimeoutTimer = null;
+                }
+                if (teacherMqttClient) {
+                    try { teacherMqttClient.end(true); } catch (e) {}
+                    teacherMqttClient = null;
+                }
+                if (brokerIdx + 1 < MQTT_BROKER_URLS.length) {
+                    createTeacherMqttRoom(brokerIdx + 1);
+                } else {
+                    const restrictedMsg = '通信が制限されています。下の『.jsonファイルをアップロード』から開始してください';
+                    showTeacherMqttError(restrictedMsg);
+                    if (badge) {
+                        badge.textContent = '通信制限・未接続';
+                        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700';
+                    }
+                    showToast(restrictedMsg, 'error');
+                }
+            };
+
+            // 4秒以内にconnectイベントが完了しない場合は予備ブローカーへ切り替え・最終案内表示
+            teacherConnectTimeoutTimer = setTimeout(handleFallbackOrFail, 4000);
 
             try {
                 teacherMqttClient = connectFn(brokerUrl, {
                     clientId: clientId,
                     clean: true,
-                    connectTimeout: 8000,
-                    reconnectPeriod: 3000
+                    connectTimeout: 4000,
+                    reconnectPeriod: 0
                 });
             } catch (err) {
-                const errText = `MQTTクライアントの初期化中にエラーが発生しました: ${err.message || err}`;
-                showTeacherMqttError(errText);
-                showToast('MQTTクライアントの初期化中にエラーが発生しました', 'error');
+                handleFallbackOrFail();
                 return;
             }
 
@@ -1751,6 +1785,12 @@
             const consultWildcardTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/consult/+`;
 
             teacherMqttClient.on('connect', () => {
+                if (isSettled) return;
+                isSettled = true;
+                if (teacherConnectTimeoutTimer) {
+                    clearTimeout(teacherConnectTimeoutTimer);
+                    teacherConnectTimeoutTimer = null;
+                }
                 showTeacherMqttError('');
                 if (badge) {
                     badge.textContent = `配信中（部屋: ${roomCode}）`;
@@ -1813,18 +1853,8 @@
                 } catch (e) {}
             });
 
-            teacherMqttClient.on('error', err => {
-                if (brokerIdx + 1 < MQTT_BROKER_URLS.length) {
-                    try { teacherMqttClient.end(true); } catch (e) {}
-                    createTeacherMqttRoom(brokerIdx + 1);
-                } else {
-                    const errText = `MQTTブローカー接続エラー: ${err?.message || '接続できませんでした'}`;
-                    showTeacherMqttError(errText);
-                    if (badge) {
-                        badge.textContent = '接続エラー';
-                        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700';
-                    }
-                }
+            teacherMqttClient.on('error', () => {
+                handleFallbackOrFail();
             });
         }
 
@@ -2058,6 +2088,13 @@
             if (!roomCode) return;
             studentRoomCode = roomCode;
             studentBrokerIndex = brokerIdx;
+            if (brokerIdx === 0) {
+                studentMqttRestrictionMessage = '';
+            }
+            if (studentConnectTimeoutTimer) {
+                clearTimeout(studentConnectTimeoutTimer);
+                studentConnectTimeoutTimer = null;
+            }
 
             // 同一ブラウザ内に配信部屋データがあれば即座に反映
             try {
@@ -2071,7 +2108,11 @@
             } catch (e) {}
 
             const connectFn = getMqttConnectFn();
-            if (!connectFn) return;
+            if (!connectFn) {
+                studentMqttRestrictionMessage = '通信が制限されています。下の『.jsonファイルをアップロード』から開始してください';
+                renderStudentMqttRestrictionNotice();
+                return;
+            }
 
             if (studentMqttClient) {
                 try { studentMqttClient.end(true); } catch (e) {}
@@ -2080,12 +2121,37 @@
 
             const brokerUrl = MQTT_BROKER_URLS[brokerIdx % MQTT_BROKER_URLS.length];
             const statusTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/status/${studentClientId}`;
+            let isSettled = false;
+
+            const handleStudentFallbackOrFail = () => {
+                if (isSettled) return;
+                isSettled = true;
+                if (studentConnectTimeoutTimer) {
+                    clearTimeout(studentConnectTimeoutTimer);
+                    studentConnectTimeoutTimer = null;
+                }
+                if (studentMqttClient) {
+                    try { studentMqttClient.end(true); } catch (e) {}
+                    studentMqttClient = null;
+                }
+                if (brokerIdx + 1 < MQTT_BROKER_URLS.length) {
+                    connectStudentToMqttRoom(roomCode, brokerIdx + 1);
+                } else {
+                    studentMqttRestrictionMessage = '通信が制限されています。下の『.jsonファイルをアップロード』から開始してください';
+                    renderStudentMqttRestrictionNotice();
+                    showToast(studentMqttRestrictionMessage, 'error');
+                }
+            };
+
+            // 4秒以内にconnectイベントが完了しない場合は予備ブローカーへ切り替え・最終案内表示
+            studentConnectTimeoutTimer = setTimeout(handleStudentFallbackOrFail, 4000);
+
             try {
                 studentMqttClient = connectFn(brokerUrl, {
                     clientId: 'formsquiz_stu_' + studentClientId,
                     clean: true,
-                    connectTimeout: 8000,
-                    reconnectPeriod: 3000,
+                    connectTimeout: 4000,
+                    reconnectPeriod: 0,
                     will: {
                         topic: statusTopic,
                         payload: JSON.stringify({
@@ -2098,6 +2164,7 @@
                     }
                 });
             } catch (e) {
+                handleStudentFallbackOrFail();
                 return;
             }
 
@@ -2106,6 +2173,14 @@
             const replyTopic = `${MQTT_TOPIC_PREFIX}${roomCode}/reply/${studentClientId}`;
 
             studentMqttClient.on('connect', () => {
+                if (isSettled) return;
+                isSettled = true;
+                if (studentConnectTimeoutTimer) {
+                    clearTimeout(studentConnectTimeoutTimer);
+                    studentConnectTimeoutTimer = null;
+                }
+                studentMqttRestrictionMessage = '';
+                renderStudentMqttRestrictionNotice();
                 studentMqttClient.subscribe([quizTopic, cmdTopic, replyTopic]);
                 sendStudentStatusToTeacher(isTestStarted ? '受験中' : '入室済', '', isCheatingLocked);
             });
@@ -2143,11 +2218,20 @@
             });
 
             studentMqttClient.on('error', () => {
-                if (brokerIdx + 1 < MQTT_BROKER_URLS.length) {
-                    try { studentMqttClient.end(true); } catch (e) {}
-                    connectStudentToMqttRoom(roomCode, brokerIdx + 1);
-                }
+                handleStudentFallbackOrFail();
             });
+        }
+
+        function renderStudentMqttRestrictionNotice() {
+            const box = document.getElementById('student-mqtt-restriction-box');
+            if (!box) return;
+            if (!studentMqttRestrictionMessage) {
+                box.classList.add('hidden');
+                box.textContent = '';
+            } else {
+                box.textContent = studentMqttRestrictionMessage;
+                box.classList.remove('hidden');
+            }
         }
 
         function applyReceivedQuizData(incomingQuiz, roomCode, sourceLabel) {
@@ -2342,6 +2426,10 @@
                                 class="w-full border border-gray-300 focus:border-purple-700 rounded-xl px-4 py-3 text-base font-medium text-gray-900 outline-none transition">
                         </div>
 
+                        <div id="student-mqtt-restriction-box" class="${studentMqttRestrictionMessage ? '' : 'hidden'} text-xs sm:text-sm font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+                            ${escapeHtml(studentMqttRestrictionMessage)}
+                        </div>
+
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
                             <label class="px-5 py-3 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100/70 text-purple-700 text-xs sm:text-sm font-bold cursor-pointer transition">
                                 .jsonファイルをアップロード
@@ -2392,6 +2480,10 @@
                         </div>
 
                         <div class="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-7 sm:p-9 space-y-6">
+                            <div id="student-mqtt-restriction-box" class="${studentMqttRestrictionMessage ? '' : 'hidden'} text-xs sm:text-sm font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+                                ${escapeHtml(studentMqttRestrictionMessage)}
+                            </div>
+
                             <div class="space-y-2">
                                 <label class="block text-sm font-extrabold text-gray-900">
                                     受験者名（出席番号・氏名） <span class="text-red-600">*</span>
